@@ -69,12 +69,14 @@ nav button.on{color:var(--accent);background:#5fd38a14}
   nav{justify-content:center} nav button{flex:0 0 86px}
 }
 .pane{display:none}.pane.show{display:block}
-@media (min-width:900px){ body.tp-open #sheet{right:min(300px,88vw)} }
+/* with the Turn panel out, other panels slide out over it from the same edge (phone, tablet and computer alike) */
+body.tp-open #sheet{left:auto;right:0;top:52px;bottom:calc(var(--tabh) + var(--safe-b));width:min(380px,92vw);max-height:none;border-radius:0;transform:translateX(105%);box-shadow:-10px 0 30px #0009}
+body.tp-open #sheet.open{transform:none}
 /* a closed panel is hidden completely once it has slid away — it used to stop part-way and cover the Turn panel */
 #sheet,#turnpanel{transition:transform .22s ease,visibility 0s linear .22s}
 #sheet:not(.open),#turnpanel:not(.open){visibility:hidden;pointer-events:none}
 #sheet.open,#turnpanel.open{transition:transform .22s ease,visibility 0s}
-@media (min-width:900px){ body.tp-open #sheet:not(.open){transform:translateX(calc(100% + 340px))} }
+
 #turnpanel{position:fixed;top:48px;right:0;bottom:calc(var(--tabh) + var(--safe-b));width:min(300px,88vw);z-index:22;background:var(--panel);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column}
 #turnpanel.open{transform:none}
 #turnpanel .tp-top{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line)}
@@ -1329,7 +1331,7 @@ const TITLES={team:"Team",mission:"Mission",builder:"Menu",ref:"Reference cards"
 const SUBS={team:"Everyone's characters — stats, Focus tokens and equipment.",mission:"Objective, status, campaign and the mission log.",builder:"Campaign screens, builder tools and settings.",build:"For setting up or fixing the map: add pieces, paint squares, walls and arrows. Not needed in normal play.",piece:"Tap a piece on the board to see everything about it here.",game:"Rules check, the Guard Order deck, cameras, sight lines and saves. Turns are in the 🎯 Turn panel.",dice:"A free dice roller. Actions roll their own dice automatically.",log:"Each round, newest first, grouped by who moved. Tap a round to copy it and share it.",map:"Stage layout, backdrop picture, and save/load files.",net:"Share one board live between two phones.",ai:"Copy the board for an AI player and run the moves it sends back.",ref:"Character dashboards, equipment and bosses."};
 const sheet=document.getElementById("sheet");
 function openSheet(n){
-  { const tp=document.getElementById("turnpanel"); if(tp&&tp.classList.contains("open")&&innerWidth<900){ S.tpRestore=true; openTurnPanel(false); } ["menu","hist","seats"].forEach(id=>{ const e=document.getElementById(id); if(e) e.classList.remove("open"); }); }
+  { const tp=document.getElementById("turnpanel"); ["menu","hist","seats"].forEach(id=>{ const e=document.getElementById(id); if(e) e.classList.remove("open"); }); }
   S.pane=n; sheet.classList.add("open"); sheet.setAttribute("aria-hidden","false");
   document.getElementById("sheet-title").textContent=TITLES[n]; document.getElementById("sheet-sub").textContent=(n==="mission"?missionSub():SUBS[n])||"";
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.pane===n));
@@ -1385,9 +1387,12 @@ const aiCopy=(quick)=>{ const who=document.getElementById("ai-who").value, t=boa
 document.getElementById("ai-copy").onclick=()=>aiCopy(false); document.getElementById("ai-quick").onclick=()=>aiCopy(true);
 document.getElementById("ai-apply").onclick=async()=>{ const btn=document.getElementById("ai-apply"), out=document.getElementById("ai-out"), txt=document.getElementById("ai-in").value;
   if(btn.disabled) return; btn.disabled=true; btn.textContent="Running…"; out.innerHTML="";
-  if(innerWidth<900) closeSheet();
+  if(!txt.trim()){ btn.disabled=false; btn.textContent="Run the turn"; toast("Paste the AI's reply first"); return; }
+  closeSheet();   // the AI panel slides away; the Turn panel (if it was out) is right underneath
   const show=m=>{ out.innerHTML+=esc(m)+"<br>"; };
   try{ await runScript(txt, show); } finally { btn.disabled=false; btn.textContent="Run the turn"; }
+  // if something in the reply was refused, bring the AI panel back so the reason is visible
+  if(/✗/.test(out.textContent)){ if(S.pane!=="ai") openSheet("ai"); out.scrollIntoView({block:"nearest"}); return; }
   document.getElementById("ai-in").value=""; };
 function renderBuildPane(){
   const el=document.getElementById("pane-build");
@@ -3252,7 +3257,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="9.7";
+const APP_VERSION="9.8";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
@@ -3687,7 +3692,7 @@ function hudClick(what){ if(S.modal&&what!=="map"){ alertMsg("Finish the pop-up 
   if(what==="map"){ closeAll(); S.sel=null; S.zoneView=null; fitView(); refresh(); return; }
   if(what==="codec"){ closeAll(true); openCodec(); return; }
   if(what==="turn"){ const tp=document.getElementById("turnpanel"), open=tp.classList.contains("open"); closeAll(); if(!open) openTurnPanel(true); return; }
-  const pane={team:"team",mission:"mission",dice:"dice",ai:"ai",net:"net",log:"log"}[what]||"net"; const was=S.pane===pane; closeAll(); if(!was) openSheet(pane);
+  const pane={team:"team",mission:"mission",dice:"dice",ai:"ai",net:"net",log:"log"}[what]||"net"; const was=S.pane===pane, tpOn=document.getElementById("turnpanel").classList.contains("open"); closeAll(tpOn); if(!was) openSheet(pane);
   if(pane==="ai"){ const sel=document.getElementById("ai-who"), mine=S.st.pieces.find(p=>isPlayer(p)&&isMine(p)&&seatObj(p)); if(sel&&mine&&!sel.dataset.picked){ sel.value=mine.label; } } }
 // ---------- Team: everyone can look; only your own character has buttons ----------
 // Meryl's Disguise reference card (in our own words) — her Gain Disguise action plus how the disguise works
@@ -3766,7 +3771,7 @@ renderTurnPanel=function(){
   el.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>{ try{ startTurn(P(+b.dataset.start)); S.steps=[]; S.sel=+b.dataset.start; S.openedFor=S.sel; refresh(); }catch(e){ toast("✗ "+e); } });
   el.querySelectorAll("[data-fp]").forEach(b=>b.onclick=()=>focusPanel(P(+b.dataset.fp)));
   el.querySelectorAll("[data-ma]").forEach(b=>b.onclick=()=>{ const a=S.myActs&&S.myActs.acts[+b.dataset.ma]; if(a) a.run(); });
-  el.querySelectorAll("[data-ai]").forEach(b=>b.onclick=()=>{ closeAll(); openSheet("ai"); const sel=document.getElementById("ai-who"); sel.value=b.dataset.ai; sel.dataset.picked="1"; });
+  el.querySelectorAll("[data-ai]").forEach(b=>b.onclick=()=>{ if(S.pane) closeSheet(); openSheet("ai"); const sel=document.getElementById("ai-who"); sel.value=b.dataset.ai; sel.dataset.picked="1"; });
   on("tp-hand",()=>handMode(!S.handMode));
   on("tp-step",undoStep); on("tp-undo",()=>{ revertTurn(); S.steps=[]; }); on("tp-end",async()=>{ await confirmTurn(); S.steps=[]; }); on("tp-guards",startGuards); on("tp-gundo",revertGuards); on("tp-gok",confirmGuards);
 };
