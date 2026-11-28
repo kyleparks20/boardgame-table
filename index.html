@@ -70,6 +70,11 @@ nav button.on{color:var(--accent);background:#5fd38a14}
 }
 .pane{display:none}.pane.show{display:block}
 @media (min-width:900px){ body.tp-open #sheet{right:min(300px,88vw)} }
+/* a closed panel is hidden completely once it has slid away — it used to stop part-way and cover the Turn panel */
+#sheet,#turnpanel{transition:transform .22s ease,visibility 0s linear .22s}
+#sheet:not(.open),#turnpanel:not(.open){visibility:hidden;pointer-events:none}
+#sheet.open,#turnpanel.open{transition:transform .22s ease,visibility 0s}
+@media (min-width:900px){ body.tp-open #sheet:not(.open){transform:translateX(calc(100% + 340px))} }
 #turnpanel{position:fixed;top:48px;right:0;bottom:calc(var(--tabh) + var(--safe-b));width:min(300px,88vw);z-index:22;background:var(--panel);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column}
 #turnpanel.open{transform:none}
 #turnpanel .tp-top{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line)}
@@ -3247,7 +3252,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="9.6";
+const APP_VERSION="9.7";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
