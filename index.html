@@ -3324,7 +3324,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="10.6";
+const APP_VERSION="10.9";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
@@ -4017,7 +4017,7 @@ function cardHtml(kind,c,extra){
   return ""; }
 function patternHtml(p){ return `<div class="patt">${p.map(row=>[...row].map(ch=>`<i class="${ch==="R"?"r":""}"></i>`).join("")).join("")}</div>`; }
 function aiCopyRow(){ return `<div class="row" style="margin:2px 0"><button class="sm" data-aicopy="1">🤖 Copy for AI</button></div>`; }
-function wireAiCopy(box){ const b=box.querySelector("[data-aicopy]"); if(!b) return; b.onclick=()=>{ const c=box.cloneNode(true); c.querySelectorAll("button,input,select").forEach(x=>x.remove());
+function wireAiCopy(box){ const b=box.querySelector("[data-aicopy]"); if(!b) return; b.onclick=()=>{ const c=box.cloneNode(true); c.querySelectorAll("[data-codec]").forEach(x=>x.replaceWith(` (codec ${x.dataset.codec}) `)); c.querySelectorAll("button,input,select").forEach(x=>x.remove());
     c.querySelectorAll("div,p,b").forEach(d=>{ if(d.tagName==="B") d.append(" "); else d.append("\n"); }); const txt=c.textContent.replace(/[ \t]+/g," ").replace(/ *\n */g,"\n").replace(/\n{2,}/g,"\n").trim(), st=S.st, ps=st.pieces.filter(isPlayer).map(p=>`${nameOf(p)} ${sq(p.r,p.c)} ${Math.max(0,p.hp-(p.dmg||0))}/${p.hp}`).join(" · ");
     copyText(`[${st.stage||"stage"} · round ${st.round} · ${st.phase} phase]\n${txt}\nPlayers: ${ps}`,"Copied for the AI"); }; }
 function cardPopup(kind,card,extra,title){ return new Promise(res=>{ modalOn(); const box=document.getElementById("rollbox");
@@ -4364,7 +4364,7 @@ function ocTargets(spec){ const o=bossPiece(), pls=S.st.pieces.filter(isPlayer),
   if(spec.attack==="notLine") return {pls:pls.filter(pl=>!line(pl)),cells:allCells().filter(([r,c])=>r!==o.r&&c!==o.c)};
   return {pls:[],cells:[]}; }
 const allCells=()=>{ const a=[]; for(let r=0;r<S.st.rows;r++) for(let c=0;c<S.st.cols;c++) a.push([r,c]); return a; };
-async function ocAttack(spec,why){ const T=ocTargets(spec); setHi(T.cells.map(([r,c])=>key(r,c)),why); refresh(); await sleep(500);
+async function ocAttack(spec,why){ const T=ocTargets(spec); setHi(T.cells.map(([r,c])=>key(r,c)),why); refresh(); await sleep(500); if(T.pls.length) await ocFx(spec.attack==="line"?"line":"rico",{to:T.pls.map(p=>({r:p.r,c:p.c}))});
   if(!T.pls.length){ addLog(`${bossPiece().label} — ${why}: nobody in the line of fire`); return; } await bossAttack(T.pls,why); }
 async function runBossCard(card,mode,info){ const b=bossPiece(); if(!b) return;
   if(b.boss==="tank") return runTankCard(card,mode,info);
@@ -4375,7 +4375,7 @@ async function runBossCard(card,mode,info){ const b=bossPiece(); if(!b) return;
     else if(R.counter) addLog(`No counter attack — ${o.label} took only ${info.dmg||0} damage`);
     return; }
   const A=card.action||{};
-  if(A.awayDie){ const r=await rollPrompt({kind:"boss",w:1,b:0,vs:null,why:`${o.label} RELOADS — the white die sets how far he moves away`}); const n=r?numOf(r.dice[0].v):0;
+  if(A.awayDie){ await ocFx("reload"); const r=await rollPrompt({kind:"boss",w:1,b:0,vs:null,why:`${o.label} RELOADS — the white die sets how far he moves away`}); const n=r?numOf(r.dice[0].v):0;
     await ocAway(n,nearestPl(o),"reloads and backs off"); await hostageHit(A.hostageDmg||1,`${o.label} reloads`); return; }
   if(A.dash==="chevronInLine"){ const i=ocIdx(o), L=ocLoop(), pls=S.st.pieces.filter(isPlayer); let best=null;
     for(const s of [1,2]) for(const d of [1,-1]){ const j=ocStep(i,d,s), [r,c]=L[j], hit=pls.filter(pl=>pl.r===r||pl.c===c); if(hit.length&&(!best||s<best.s)) best={j,s,hit}; }
@@ -4402,11 +4402,11 @@ async function runTankCard(card,mode){ let t=bossPiece(); if(mode!=="action") re
   for(const [d,n] of card.moves||[]){ addLog(`Tank moves ${n}${ARW[d]}`); await tankMove(t,d,n,card.runoverBonus); t=P(t.id); }
   for(const pl of S.st.pieces.filter(isPlayer).filter(pl=>Math.abs(pl.r-t.r)<=1&&Math.abs(pl.c-t.c)<=1)){ const e=nearestEmpty(pl.r,pl.c); if(e) commit(s=>{ const q=s.pieces.find(x=>x.id===pl.id); q.r=e.r; q.c=e.c; }, `${nameOf(pl)} scrambles out from under the Tank to ${sq(e.r,e.c)}`); }
   t=P(t.id); const pls=S.st.pieces.filter(isPlayer);
-  if(card.attack==="row"){ const cells=allCells().filter(([r,c])=>Math.abs(r-t.r)<=1&&!(Math.abs(c-t.c)<=1)).map(([r,c])=>key(r,c)); setHi(cells,"Heavy machine gun"); refresh(); await sleep(500);
+  if(card.attack==="row"){ const cells=allCells().filter(([r,c])=>Math.abs(r-t.r)<=1&&!(Math.abs(c-t.c)<=1)).map(([r,c])=>key(r,c)); setHi(cells,"Heavy machine gun"); refresh(); await sleep(500); await tkFx("mg",{tos:pls.filter(pl=>Math.abs(pl.r-t.r)<=1).map(p=>({r:p.r,c:p.c}))});
     const tg=pls.filter(pl=>Math.abs(pl.r-t.r)<=1); if(!tg.length) addLog("Heavy machine gun: nobody in the Tank's rows"); else await bossAttack(tg,"sprays its rows with the heavy machine gun"); }
   if(card.attack==="columnFarthest"){ const cells=allCells().filter(([r,c])=>Math.abs(c-t.c)<=1&&!(Math.abs(r-t.r)<=1)).map(([r,c])=>key(r,c)); setHi(cells,"Main gun"); refresh(); await sleep(500);
     const inCol=pls.filter(pl=>Math.abs(pl.c-t.c)<=1).sort((a,b)=>Math.abs(b.r-t.r)-Math.abs(a.r-t.r)); if(!inCol.length){ addLog("Main gun: nobody in the Tank's columns"); return; }
-    const tg=inCol[0]; await bossAttack([tg],"fires the main gun"); const pl=P(tg.id); if(!pl) return;
+    const tg=inCol[0]; await tkFx("cannon",{to:{r:tg.r,c:tg.c}}); await bossAttack([tg],"fires the main gun"); const pl=P(tg.id); if(!pl) return;
     const d=pl.r<t.r?0:2; let moved=0; for(let i=0;i<(card.push||3);i++){ const q=P(pl.id), r2=q.r+DR[d]; if(!inBounds(r2,q.c)||blocked(r2,q.c)||figureAt(r2,q.c,q.id)) break; commit(s=>{ s.pieces.find(x=>x.id===q.id).r=r2; }); moved++; await sleep(120); }
     addLog(`The blast throws ${nameOf(pl)} ${moved} space${moved===1?"":"s"} away from the Tank`); if(moved<(card.push||3)){ addLog(`${nameOf(pl)} slams into something: +1 damage`); hurt(P(pl.id),1); } } }
 function tankGrenade(t,r,c){ const v=TANK_GRENADE[r-t.r+1][c-t.c+1], n=parseInt(v), star=/\*/.test(v); let bonus=0;
@@ -4438,21 +4438,38 @@ function drawOverlays(){ const st=S.st, now=performance.now()/1000; try{ drawS6(
       ctx.fillStyle="#000c"; rr(hx-32,y+6,64,14,4); ctx.fill(); ctx.fillStyle="#ffd400"; ctx.font="bold 9px system-ui"; ctx.fillText("HOSTAGE",hx,y+13);
       for(let i=0;i<H.hp;i++){ const on=i<H.hp-(H.dmg||0); ctx.fillStyle=on?"#e0533f":"#333"; ctx.beginPath(); ctx.arc(hx-(H.hp-1)*8+i*16,y+h-12,5.5,0,7); ctx.fill(); ctx.strokeStyle="#000"; ctx.lineWidth=1; ctx.stroke(); } } }
   if(st.hi&&(st.phase==="Enemy"||Date.now()-st.hi.t<6000)){ const cells=new Set(st.hi.cells), pulse=0.7+0.3*Math.sin(now*6);
-    for(const k of cells){ const [r,c]=k.split(",").map(Number); ctx.fillStyle=`rgba(255,40,30,${0.30*pulse})`; ctx.fillRect(c*CS,r*CS,CS,CS); const sl=((now*40+r*7+c*5)%CS); ctx.fillStyle="rgba(255,60,40,0.18)"; ctx.fillRect(c*CS,r*CS+sl,CS,2); }
+    for(const k of cells){ const [r,c]=k.split(",").map(Number); ctx.fillStyle=`rgba(255,40,30,${0.30*pulse})`; ctx.fillRect(c*CS,r*CS,CS,CS); }
     ctx.strokeStyle=`rgba(255,60,40,0.95)`; ctx.lineWidth=2; ctx.setLineDash([6,4]); ctx.lineDashOffset=-now*14; ctx.beginPath();
     for(const k of cells){ const [r,c]=k.split(",").map(Number), x=c*CS, y=r*CS; if(!cells.has((r-1)+","+c)){ ctx.moveTo(x,y); ctx.lineTo(x+CS,y); } if(!cells.has((r+1)+","+c)){ ctx.moveTo(x,y+CS); ctx.lineTo(x+CS,y+CS); } if(!cells.has(r+","+(c-1))){ ctx.moveTo(x,y); ctx.lineTo(x,y+CS); } if(!cells.has(r+","+(c+1))){ ctx.moveTo(x+CS,y); ctx.lineTo(x+CS,y+CS); } }
     ctx.stroke(); ctx.setLineDash([]); }
   if(S.pickSq){ for(const k of S.pickSq.cells){ const [r,c]=k.split(",").map(Number); ctx.fillStyle=`rgba(95,211,138,${0.22+0.12*Math.sin(now*6)})`; ctx.fillRect(c*CS+2,r*CS+2,CS-4,CS-4); ctx.strokeStyle="#5fd38a"; ctx.lineWidth=1.5; ctx.strokeRect(c*CS+2,r*CS+2,CS-4,CS-4); } } }
-// the Tank (my own top-down drawing) across its 3×3 squares
-function drawTank(p){ const x=(p.c-1)*CS, y=(p.r-1)*CS, W=CS*3; ctx.save();
-  ctx.fillStyle="#1f2326"; rr(x+4,y+2,W*0.22,W-4,6); ctx.fill(); rr(x+W*0.78-4,y+2,W*0.22,W-4,6); ctx.fill();
-  ctx.strokeStyle="#444b50"; ctx.lineWidth=2; for(let i=0;i<9;i++){ const yy=y+8+i*(W-16)/8; ctx.beginPath(); ctx.moveTo(x+6,yy); ctx.lineTo(x+W*0.22,yy); ctx.moveTo(x+W*0.78-2,yy); ctx.lineTo(x+W-6,yy); ctx.stroke(); }
-  ctx.fillStyle="#9aa59a"; rr(x+W*0.2,y+10,W*0.6,W-20,8); ctx.fill(); ctx.strokeStyle="#5d665e"; ctx.lineWidth=2; ctx.stroke();
-  ctx.fillStyle="#7d877d"; ctx.beginPath(); ctx.arc(x+W/2,y+W*0.44,W*0.17,0,7); ctx.fill(); ctx.stroke();
-  ctx.fillStyle="#646d64"; ctx.fillRect(x+W/2-4,y+W*0.44,8,W*0.56); ctx.fillStyle="#3c423c"; ctx.fillRect(x+W/2-5,y+W-8,10,8);
-  ctx.fillStyle="#c0392b"; rr(x+W/2-28,y+W*0.18,56,16,5); ctx.fill(); ctx.fillStyle="#fff"; ctx.font="bold 11px system-ui"; ctx.fillText("TANK",x+W/2,y+W*0.18+8.5);
-  const hp=p.hp||20, left=Math.max(0,hp-(p.dmg||0)); ctx.fillStyle="#000b"; rr(x+W*0.25,y+W*0.62,W*0.5,12,4); ctx.fill(); ctx.fillStyle="#e0533f"; rr(x+W*0.25+2,y+W*0.62+2,(W*0.5-4)*left/hp,8,3); ctx.fill();
-  ctx.fillStyle="#fff"; ctx.font="bold 9px system-ui"; ctx.fillText(`${left}/${hp}`,x+W/2,y+W*0.62+6.5); ctx.restore(); }
+// the Tank (my own top-down drawing of a modern main battle tank) across its 3×3 squares; the turret turns toward whoever it shoots
+function tankAim(p){ const fx=S.st.tkfx; let tg=null; if(fx&&Date.now()-fx.t0<(TKFX_DUR[fx.kind]||1400)+900){ const d=fx.data||{}; tg=d.to||(d.tos&&d.tos[0]); }
+  if(!tg){ const pl=S.st.pieces.filter(isPlayer).sort((a,b)=>Math.hypot(a.r-p.r,a.c-p.c)-Math.hypot(b.r-p.r,b.c-p.c))[0]; tg=pl||{r:p.r+1,c:p.c}; }
+  return Math.atan2(tg.r-p.r,tg.c-p.c); }
+function drawTank(p){ const x=(p.c-1)*CS, y=(p.r-1)*CS, W=CS*3, cx=x+W/2, cy=y+W/2; ctx.save();
+  // tracks with side skirts
+  ctx.fillStyle="#1d2023"; rr(x+3,y+2,W*0.2,W-4,5); ctx.fill(); rr(x+W*0.8-3,y+2,W*0.2,W-4,5); ctx.fill();
+  ctx.strokeStyle="#3d4246"; ctx.lineWidth=2; for(let i=0;i<14;i++){ const yy=y+6+i*(W-12)/13; ctx.beginPath(); ctx.moveTo(x+5,yy); ctx.lineTo(x+W*0.2,yy); ctx.moveTo(x+W*0.8-1,yy); ctx.lineTo(x+W-5,yy); ctx.stroke(); }
+  ctx.fillStyle="#6f7a62"; rr(x+W*0.13,y+W*0.06,W*0.1,W*0.88,3); ctx.fill(); rr(x+W*0.77,y+W*0.06,W*0.1,W*0.88,3); ctx.fill();
+  // hull: long, flat, sloped front glacis
+  ctx.fillStyle="#8a9478"; ctx.beginPath(); ctx.moveTo(x+W*0.2,y+W*0.12); ctx.lineTo(x+W*0.8,y+W*0.12); ctx.lineTo(x+W*0.8,y+W*0.9); ctx.lineTo(x+W*0.72,y+W*0.97); ctx.lineTo(x+W*0.28,y+W*0.97); ctx.lineTo(x+W*0.2,y+W*0.9); ctx.closePath(); ctx.fill(); ctx.strokeStyle="#4f5745"; ctx.lineWidth=2; ctx.stroke();
+  ctx.strokeStyle="rgba(0,0,0,.25)"; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(x+W*0.25,y+W*0.22); ctx.lineTo(x+W*0.75,y+W*0.22); ctx.moveTo(x+W*0.25,y+W*0.82); ctx.lineTo(x+W*0.75,y+W*0.82); ctx.stroke();
+  for(let i=0;i<4;i++){ ctx.fillStyle="#5c6550"; ctx.fillRect(x+W*0.3+i*W*0.11,y+W*0.14,W*0.07,W*0.05); }   // engine grilles at the back
+  // turret: wide angular wedge, turning toward its target
+  const a=tankAim(p); ctx.translate(cx,cy+W*0.04); ctx.rotate(a-Math.PI/2);
+  // the main gun: long barrel with a thermal sleeve and a muzzle reference
+  ctx.fillStyle="#5d6652"; ctx.fillRect(-W*0.035,W*0.18,W*0.07,W*0.72); ctx.fillStyle="#4a5242"; ctx.fillRect(-W*0.045,W*0.36,W*0.09,W*0.06); ctx.fillRect(-W*0.045,W*0.6,W*0.09,W*0.05); ctx.fillStyle="#3b4135"; ctx.fillRect(-W*0.05,W*0.86,W*0.1,W*0.05);
+  ctx.fillStyle="#97a284"; ctx.beginPath(); ctx.moveTo(-W*0.26,-W*0.2); ctx.lineTo(W*0.26,-W*0.2); ctx.lineTo(W*0.3,W*0.02); ctx.lineTo(W*0.17,W*0.22); ctx.lineTo(-W*0.17,W*0.22); ctx.lineTo(-W*0.3,W*0.02); ctx.closePath(); ctx.fill(); ctx.strokeStyle="#4f5745"; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle="#7d8870"; ctx.fillRect(-W*0.22,-W*0.28,W*0.44,W*0.09);   // bustle rack
+  ctx.strokeStyle="rgba(0,0,0,.25)"; for(let i=-2;i<=2;i++){ ctx.beginPath(); ctx.moveTo(i*W*0.08,-W*0.28); ctx.lineTo(i*W*0.08,-W*0.19); ctx.stroke(); }
+  // hatches + the .50 cal on its mount over the commander's hatch, pointing the same way as the gun
+  ctx.fillStyle="#6c765e"; ctx.beginPath(); ctx.arc(-W*0.1,-W*0.06,W*0.065,0,7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(W*0.11,-W*0.04,W*0.055,0,7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle="#2a2d2f"; ctx.fillRect(-W*0.115,-W*0.06,W*0.03,W*0.25); ctx.fillRect(-W*0.13,-W*0.07,W*0.06,W*0.07);
+  ctx.restore(); ctx.save();
+  ctx.fillStyle="#c0392b"; rr(cx-28,y+W*0.03-2,56,15,5); ctx.fill(); ctx.fillStyle="#fff"; ctx.font="bold 11px system-ui"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("TANK",cx,y+W*0.03+5.5);
+  const hp=p.hp||20, left=Math.max(0,hp-(p.dmg||0)); ctx.fillStyle="#000b"; rr(x+W*0.25,y+W*0.84,W*0.5,12,4); ctx.fill(); ctx.fillStyle="#e0533f"; rr(x+W*0.25+2,y+W*0.84+2,(W*0.5-4)*left/hp,8,3); ctx.fill();
+  ctx.fillStyle="#fff"; ctx.font="bold 9px system-ui"; ctx.fillText(`${left}/${hp}`,x+W/2,y+W*0.84+6.5); ctx.restore(); }
 function drawBoxOver(p,x,y){ ctx.fillStyle="#a37b4a"; rr(x+4,y+4,CS-8,CS-8,3); ctx.fill(); ctx.strokeStyle="#6e4f2a"; ctx.lineWidth=1.5; ctx.stroke(); ctx.beginPath(); ctx.moveTo(x+4,y+CS/2); ctx.lineTo(x+CS-4,y+CS/2); ctx.moveTo(x+CS/2,y+4); ctx.lineTo(x+CS/2,y+CS/2); ctx.stroke(); nameTag("BOX · "+(p.label||"")[0],x,y,"#5a3e1c"); }
 setInterval(()=>{ if(document.hidden) return; if((S.st.s6&&(S.st.s6.elec||S.st.s6.gas))||(S.fx||[]).length||S.pickSq||S.st.tripwire||(S.st.hi&&S.st.phase==="Enemy")||S.st.pieces.some(p=>p.type==="item")) render(); },70);
 // shoot buttons: one per weapon × target in line of sight
@@ -5665,27 +5682,64 @@ function weakenPicker(p){ return new Promise(res=>{ const C=TYPES[p.type]||{focu
 async function runMantisCard(card,mode,info){ const b=MT(); if(!b) return;
   if(card.video){ addLog(mode==="react"?"Mantis's card shows only static and the word VIDEO — no reaction":"Mantis's card shows only static and the word VIDEO — he does nothing this turn"); return; }
   if(mode==="react"){ const R=card.react||{}, p=info&&info.p?P(info.p.id):null;
-    if(R.burn){ if((info.dmg||0)>=2){ const t=mtNearest(plsOf()); await mtAttack(t?[t]:[],"Mind Burn"); } else addLog(`Mind Burn: he wasn't dealt 2+ damage — nothing happens`); }
+    if(R.burn){ if((info.dmg||0)>=2){ const t=mtNearest(plsOf()); if(t){ setHi([key(t.r,t.c)],"Mind Burn"); await mtFx("psy",{to:{r:t.r,c:t.c}}); } await mtAttack(t?[t]:[],"Mind Burn"); } else addLog(`Mind Burn: he wasn't dealt 2+ damage — nothing happens`); }
     if(R.weaken&&p){ await weakenPicker(P(p.id)); }
     if(R.deja&&p&&info.roll){ const d=info.roll.dice||[], nw=d.filter(x=>x.k==="w").length, nb=d.filter(x=>x.k==="b").length; S.mtNoFocus=true;
       let r=null; try{ r=await rollPrompt({by:p,tgt:b,kind:"attack",w:nw,b:nb,vs:defOf(b),why:`Déjà Vu — ${nameOf(p)} rerolls the whole attack (no Focus)`}); } finally{ S.mtNoFocus=false; }
       if(r){ const old=info.roll.hits||0, nh=r.hits; addLog(`Déjà Vu: the reroll scores ${nh} hit${nh===1?"":"s"} instead of ${old}`);
         if(nh>old) hurt(P(b.id),nh-old); else if(nh<old) commit(st=>{ const q=st.pieces.find(x=>x.id===b.id); q.dmg=Math.max(0,(q.dmg||0)-(old-nh)); }, `Déjà Vu: Mantis gets ${old-nh} damage back`);
         if(r.bang){ const o=otherPl(p); addLog(`Déjà Vu: a ! — 1 damage to ${o?nameOf(o):nameOf(p)}`); hurt(P((o||p).id),1); } } }
-    if(R.cross){ const t=mtNearest(plsOf().filter(pl=>pl.r===b.r||pl.c===b.c)); await mtAttack(t?[t]:[],"Psychic Cross",allCells().filter(([r,c])=>(r===b.r||c===b.c)&&!(r===b.r&&c===b.c))); }
-    if(R.blast){ const t=mtNearest(plsOf().filter(pl=>pd(b,pl)>=R.blast)); await mtAttack(t?[t]:[],"Mind Blast"); }
+    if(R.cross){ const t=mtNearest(plsOf().filter(pl=>pl.r===b.r||pl.c===b.c)), cells=allCells().filter(([r,c])=>(r===b.r||c===b.c)&&!(r===b.r&&c===b.c)); setHi(cells.map(([r,c])=>key(r,c)),"Psychic Cross"); if(t) await mtFx("psy",{to:{r:t.r,c:t.c}}); await mtAttack(t?[t]:[],"Psychic Cross",cells); }
+    if(R.blast){ const t=mtNearest(plsOf().filter(pl=>pd(b,pl)>=R.blast)), cells=allCells().filter(([r,c])=>!inTrip(r,c)&&pd(b,{r,c})>=R.blast); setHi(cells.map(([r,c])=>key(r,c)),"Mind Blast"); if(t) await mtFx("psy",{to:{r:t.r,c:t.c}}); await mtAttack(t?[t]:[],"Mind Blast",cells); }
     if(R.confuse&&p){ if(actionsLeft(p)>0){ commit(st=>{ st.tt[p.id].mustDash=true; }, `Confusion: ${nameOf(p)}'s next action must be a Dash`); } else addLog("Confusion: no actions left — nothing happens"); }
     return; }
   if(card.move) await mtMove(card.move[0],card.move[1]);
   const m=MT(), A=card.action||{}, pls=plsOf();
-  if(A.within){ await mtAttack(pls.filter(pl=>pd(m,pl)<=A.within),`Circling Chairs (within ${A.within})`,allCells().filter(([r,c])=>!inTrip(r,c)&&pd(m,{r,c})<=A.within&&!(r===m.r&&c===m.c))); }
-  if(A.farSplash){ const far=pls.slice().sort((x,y)=>pd(m,y)-pd(m,x))[0]; if(far){ await mtAttack([far],`Flying Furniture → the farthest player`);
+  if(A.within){ const cells=allCells().filter(([r,c])=>!inTrip(r,c)&&pd(m,{r,c})<=A.within&&!(r===m.r&&c===m.c)); setHi(cells.map(([r,c])=>key(r,c)),"Circling Chairs"); await mtFx("chairs"); await mtAttack(pls.filter(pl=>pd(m,pl)<=A.within),`Circling Chairs (within ${A.within})`,cells); }
+  if(A.farSplash){ const far=pls.slice().sort((x,y)=>pd(m,y)-pd(m,x))[0]; if(far){ const cells=allCells().filter(([r,c])=>!inTrip(r,c)&&pd(far,{r,c})<=A.farSplash); setHi(cells.map(([r,c])=>key(r,c)),"Flying Furniture"); await mtFx("furniture",{to:{r:far.r,c:far.c}}); await mtAttack([far],`Flying Furniture → the farthest player`,cells);
       for(const o of plsOf().filter(x=>x.id!==far.id&&pd(far,x)<=A.farSplash)){ addLog(`Flying Furniture: ${nameOf(o)} is within ${A.farSplash} of ${nameOf(far)} — 1 damage`); hurt(P(o.id),1); } } }
-  if(A.parity){ const mine=A.parity==="r"?m.r:m.c, hit=pls.filter(pl=>(A.parity==="r"?pl.r:pl.c)%2!==mine%2);
+  if(A.parity){ const mine=A.parity==="r"?m.r:m.c, hit=pls.filter(pl=>(A.parity==="r"?pl.r:pl.c)%2!==mine%2); const lanes=[...Array(A.parity==="r"?S.st.rows:S.st.cols).keys()].filter(i=>i%2!==mine%2);
+    setHi(allCells().filter(([r,c])=>(A.parity==="r"?r:c)%2!==mine%2).map(([r,c])=>key(r,c)),"incoming"); await mtFx(A.parity==="r"?"statues":"paintings",A.parity==="r"?{rows:lanes}:{cols:lanes});
     await mtAttack(hit,A.parity==="r"?`Shooting Statues (he's on an ${evenOdd(m.r)} row → ${evenOdd(m.r+1)} rows)`:`Projectile Painting (he's on an ${evenOdd(m.c)} column → ${evenOdd(m.c+1)} columns)`,
       allCells().filter(([r,c])=>(A.parity==="r"?r:c)%2!==mine%2)); }
-  if(A.far){ await mtAttack(pls.filter(pl=>pd(m,pl)>=A.far),`Psychic Blast (${A.far}+ spaces away)`,allCells().filter(([r,c])=>!inTrip(r,c)&&pd(m,{r,c})>=A.far)); if(A.down&&MT()) await mtDown("Psychic Blast"); }
-  if(A.lonely){ const hit=pls.filter(pl=>pl.c!==m.c&&!pls.some(o=>o.id!==pl.id&&o.c===pl.c)); await mtAttack(hit,"Deadly Décor (nobody shares their column)"); } }
+  if(A.far){ const cells=allCells().filter(([r,c])=>!inTrip(r,c)&&pd(m,{r,c})>=A.far); setHi(cells.map(([r,c])=>key(r,c)),"Psychic Blast"); await mtFx("blast"); await mtAttack(pls.filter(pl=>pd(m,pl)>=A.far),`Psychic Blast (${A.far}+ spaces away)`,cells); if(A.down&&MT()) await mtDown("Psychic Blast"); }
+  if(A.lonely){ const hit=pls.filter(pl=>pl.c!==m.c&&!pls.some(o=>o.id!==pl.id&&o.c===pl.c)); const shared=c=>c===m.c||pls.filter(o=>o.c===c).length>1, cells=allCells().filter(([r,c])=>!shared(c)); setHi(cells.map(([r,c])=>key(r,c)),"Deadly Décor"); await mtFx("decor",{at:hit.map(p=>({r:p.r,c:p.c}))}); await mtAttack(hit,"Deadly Décor (nobody shares their column)",cells); } }
+
+// ---- the spectacle: his attacks play out on the board (original drawings; synced through the game state) ----
+const MTFX_DUR={chairs:2200,paintings:2400,statues:2000,furniture:2000,blast:1800,decor:2000,psy:1300};
+async function mtFx(kind,data){ if(S.sim) return; commit(st=>{ st.mt.fx={kind,t0:Date.now(),data:data||{}}; }); refresh(); await sleep(MTFX_DUR[kind]||1500); }
+const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+function fxChair(x,y,rot,sc){ ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.scale(sc,sc); ctx.fillStyle="#2b2f33"; ctx.beginPath(); ctx.arc(0,0,13,0,7); ctx.fill();
+  ctx.fillStyle="#6b4a35"; rr(-11,-11,22,20,5); ctx.fill(); ctx.fillStyle="#4a3123"; rr(-12,-16,24,7,3); ctx.fill(); ctx.strokeStyle="#000a"; ctx.lineWidth=1.5; ctx.stroke(); ctx.restore(); }
+function fxFrame(x,y,w,h,flip,seed){ ctx.save(); ctx.translate(x+w/2,y+h/2); ctx.scale(1,flip); ctx.fillStyle="#7a5a2a"; ctx.fillRect(-w/2,-h/2,w,h); ctx.fillStyle=["#3b5d6e","#6e4a3b","#4f6e3b","#5b3b6e"][seed%4]; ctx.fillRect(-w/2+5,-h/2+5,w-10,h-10);
+  ctx.fillStyle="rgba(255,240,200,.35)"; ctx.beginPath(); ctx.moveTo(-w/2+5,h/2-5); ctx.lineTo(-w/6,-h/6); ctx.lineTo(w/8,h/8); ctx.lineTo(w/2-5,-h/2+12); ctx.lineTo(w/2-5,h/2-5); ctx.fill(); ctx.strokeStyle="#d9b46a"; ctx.lineWidth=2; ctx.strokeRect(-w/2+1,-h/2+1,w-2,h-2); ctx.restore(); }
+function drawMantisFx(){ const s=S.st.mt, fx=s&&s.fx, b=MT(); if(!fx||!b) return; const el=Date.now()-fx.t0, D=MTFX_DUR[fx.kind]||1500; if(el<0||el>D) return; const k=el/D, d=fx.data||{};
+  const bx=b.c*CS+CS/2, by=b.r*CS+CS/2, W=S.st.cols*CS, H=S.st.rows*CS; ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,H); ctx.clip();
+  // a psychic glow around him for every effect
+  const g=ctx.createRadialGradient(bx,by,4,bx,by,CS*1.3); g.addColorStop(0,`rgba(200,90,255,${0.55*(1-k)})`); g.addColorStop(1,"rgba(200,90,255,0)"); ctx.fillStyle=g; ctx.fillRect(bx-CS*1.4,by-CS*1.4,CS*2.8,CS*2.8);
+  if(fx.kind==="chairs"){ const n=8, R=CS*(0.5+ease(Math.min(1,k/0.8))*4); ctx.globalAlpha=k>0.85?1-(k-0.85)/0.15:1;
+    for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+k*Math.PI*4.5; fxChair(bx+Math.cos(a)*R,by+Math.sin(a)*R*0.9,a*2,0.9+0.2*Math.sin(a*3)); }
+    ctx.globalAlpha=1; }
+  if(fx.kind==="paintings"){ (d.cols||[]).forEach((c,i)=>{ const x=c*CS+CS*0.14, w=CS*0.72, h=CS*0.55, t=Math.max(0,Math.min(1,(k-i*0.02)));
+      let y, flip; if(t<0.2){ y=2; flip=Math.cos(t/0.2*Math.PI); } else if(t<0.6){ y=2+ease((t-0.2)/0.4)*(H-h-4); flip=Math.cos((t-0.2)/0.4*Math.PI*3); } else { y=H-h-2-ease((t-0.6)/0.4)*(H-h-4); flip=Math.cos((t-0.6)/0.4*Math.PI); }
+      if(t>0.5&&t<0.65){ ctx.fillStyle=`rgba(255,80,40,${0.4*(1-Math.abs(t-0.575)/0.075)})`; ctx.fillRect(c*CS,0,CS,H); }
+      fxFrame(x,y,w,h,flip,c); }); }
+  if(fx.kind==="statues"){ const st8=[[1.5,1],[1.5,8]].map(([r,c])=>({x:c*CS,y:r*CS}));
+    st8.forEach(p=>{ ctx.fillStyle="#cfc8b6"; ctx.beginPath(); ctx.arc(p.x,p.y,10,0,7); ctx.fill(); ctx.fillStyle=`rgba(255,60,40,${0.6+0.4*Math.sin(k*40)})`; ctx.beginPath(); ctx.arc(p.x-3,p.y-2,2.5,0,7); ctx.arc(p.x+3,p.y-2,2.5,0,7); ctx.fill(); });
+    (d.rows||[]).forEach(r=>{ const y=r*CS+CS/2, from=k<0.5?0:W; const len=W*Math.min(1,(k%0.5)*2.4); ctx.strokeStyle=`rgba(255,70,50,${0.85*(1-((k%0.5)*2))})`; ctx.lineWidth=5; ctx.beginPath(); if(k<0.5){ ctx.moveTo(0,y); ctx.lineTo(len,y); } else { ctx.moveTo(W,y); ctx.lineTo(W-len,y); } ctx.stroke();
+      ctx.strokeStyle=`rgba(255,220,200,${0.7*(1-((k%0.5)*2))})`; ctx.lineWidth=1.5; ctx.stroke(); }); }
+  if(fx.kind==="furniture"&&d.to){ const tx=d.to.c*CS+CS/2, ty=d.to.r*CS+CS/2, t=Math.min(1,k/0.55), x=bx+(tx-bx)*ease(t), y=by+(ty-by)*ease(t)-Math.sin(t*Math.PI)*CS*1.2;
+    if(k<0.6){ ctx.save(); ctx.translate(x,y); ctx.rotate(k*14); ctx.fillStyle="#7a5a44"; rr(-CS*0.45,-CS*0.2,CS*0.9,CS*0.4,6); ctx.fill(); ctx.fillStyle="#5f4434"; rr(-CS*0.45,-CS*0.2,CS*0.9,CS*0.12,4); ctx.fill(); ctx.restore(); }
+    else { const q=(k-0.6)/0.4; ctx.strokeStyle=`rgba(255,120,60,${0.9*(1-q)})`; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(tx,ty,CS*(0.3+q*3),0,7); ctx.stroke(); for(let i=0;i<10;i++){ const a=i*0.63; ctx.fillStyle=`rgba(140,100,70,${1-q})`; ctx.fillRect(tx+Math.cos(a)*q*CS*1.6,ty+Math.sin(a)*q*CS*1.6,6,4); } } }
+  if(fx.kind==="blast"){ for(let i=0;i<3;i++){ const q=Math.min(1,Math.max(0,k*1.4-i*0.15)); if(!q) continue; ctx.strokeStyle=`rgba(190,90,255,${0.8*(1-q)})`; ctx.lineWidth=8-i*2; ctx.beginPath(); ctx.arc(bx,by,q*Math.max(W,H),0,7); ctx.stroke(); } }
+  if(fx.kind==="decor"){ (d.at||[]).forEach(p=>{ const x=p.c*CS+CS/2, y=p.r*CS+CS/2, t=Math.min(1,k/0.6);
+      if(k<0.6){ ctx.fillStyle=`rgba(0,0,0,${0.15+0.35*t})`; ctx.beginPath(); ctx.ellipse(x,y+6,CS*0.4*t,CS*0.18*t,0,0,7); ctx.fill(); const yy=y-CS*2.5*(1-ease(t)); ctx.fillStyle="#d9c58a"; ctx.beginPath(); ctx.arc(x,yy,CS*0.28,0,7); ctx.fill(); ctx.strokeStyle="#8a6d2a"; ctx.lineWidth=3; ctx.stroke(); for(let i=0;i<6;i++){ const a=i*1.05; ctx.fillStyle="#fff6c8"; ctx.beginPath(); ctx.arc(x+Math.cos(a)*CS*0.28,yy+Math.sin(a)*CS*0.28,3,0,7); ctx.fill(); } }
+      else { const q=(k-0.6)/0.4; for(let i=0;i<14;i++){ const a=i*0.45; ctx.fillStyle=`rgba(255,240,180,${1-q})`; ctx.fillRect(x+Math.cos(a)*q*CS*0.9,y+Math.sin(a)*q*CS*0.9,4,4); } } }); }
+  if(fx.kind==="psy"&&d.to){ const tx=d.to.c*CS+CS/2, ty=d.to.r*CS+CS/2; ctx.strokeStyle=`rgba(210,120,255,${0.9*(1-k*0.6)})`; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(bx,by); const n=9; for(let i=1;i<=n;i++){ const f=i/n; ctx.lineTo(bx+(tx-bx)*f+(i<n?Math.sin(k*50+i*2)*10:0),by+(ty-by)*f+(i<n?Math.cos(k*45+i*3)*10:0)); } ctx.stroke();
+    ctx.fillStyle=`rgba(210,120,255,${0.5*(1-k)})`; ctx.beginPath(); ctx.arc(tx,ty,CS*0.6*(0.5+k),0,7); ctx.fill(); }
+  ctx.restore(); }
+{ const _dm8=drawMantis; drawMantis=function(){ _dm8(); try{ drawMantisFx(); }catch(e){} }; }
+setInterval(()=>{ const f=S.st&&S.st.mt&&S.st.mt.fx; if(f&&Date.now()-f.t0<(MTFX_DUR[f.kind]||1500)+200&&!document.hidden) render(); },40);
 // after an attack on him: the dashboard decides whether he reacts
 async function mtAttacked(p,dmg,roll){ const b=MT(); if(!b||S.st.bossDown||(b.dmg||0)>=b.hp) return; const tr=mtS().tru;
   if(tr&&dmg<2) return;
@@ -5751,7 +5805,7 @@ setInterval(()=>{ const s=S.st&&S.st.mt; if(s&&s.pulse&&Date.now()-s.pulse<1500&
 // =====================================================================
 const mfHtml=t=>esc(t).replace(/\*([^*]+)\*/g,"<b>$1</b>").replace(/\n\n/g,"</p><p>");
 const mfText=t=>t.replace(/\*([^*]+)\*/g,"**$1**");
-const mfDone=()=>{ const c=S.st.camp; const best=(c&&c.best)||{}; return MISSION_FILES.filter(f=>f.key===S.st.stageKey||(best[f.key]&&best[f.key].result==="cleared")||f.key==="stage1"); };
+const mfDone=()=>{ const c=S.st.camp; const best=(c&&c.best)||{}; return MISSION_FILES.filter(f=>f.key===S.st.stageKey||(best[f.key]&&best[f.key].result==="cleared")||f.key==="stage1"||(isTestCamp(c)&&c.unlocked.includes(f.key))); };
 function mfFileText(f){ const pages=MF_PAGES.filter(p=>p.key===f.key); return `MISSION FILE — ${f.title}\n`+pages.map(p=>`[page ${String(p.n).padStart(2,"0")}]\n${mfText(p.text)}`).join("\n\n"); }
 function openIntel(tab){ const ov=document.createElement("div"); ov.id="intel"; ov.className="intel-ov";
   const draw=t=>{ tab=t; ov.innerHTML=`<div class="intel"><div class="intel-top"><b>🗂 Intel</b><div class="row">${[["files","📁 Mission Files"],["backs","🪪 Dashboard backs"],["insert","🎒 Memory Box insert"]].map(([k,l])=>`<button class="sm ${tab===k?"on":""}" data-it="${k}">${l}</button>`).join("")}</div><button class="sm" id="it-x">✕</button></div><div class="intel-body">${tab==="files"?filesHtml():tab==="backs"?backsHtml():insertHtml()}</div></div>`;
@@ -5852,6 +5906,69 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-mfbrief],[data-intelgo]"); if(!b) return; e.preventDefault(); e.stopPropagation();
   if(b.dataset.mfbrief){ const f=MISSION_FILES.find(x=>x.key===b.dataset.mfbrief); if(f) copyText(mfFileText(f),"Mission File copied for the AI"); } else openIntel(b.dataset.intelgo); },true);
+
+
+// ---- Ocelot's spectacle: ricochets, straight shots, the reload (original drawings; synced through the game state) ----
+const OCFX_DUR={rico:1700,line:1100,reload:1600};
+async function ocFx(kind,data){ if(S.sim) return; commit(st=>{ st.ocfx={kind,t0:Date.now(),data:data||{}}; }); refresh(); await sleep(OCFX_DUR[kind]||1400); }
+// a bounce point on the nearest board edge between him and the target
+function ocBounce(a,b){ const W=S.st.cols*CS, H=S.st.rows*CS, mx=(a.x+b.x)/2, my=(a.y+b.y)/2, d=[[mx,4,my],[mx,H-4,H-my],[4,my,mx],[W-4,my,W-mx]].sort((p,q)=>p[2]-q[2])[0]; return {x:d[0],y:d[1]}; }
+function drawOcelotFx(){ const fx=S.st.ocfx, o=bossPiece(); if(!fx||!o||o.boss!=="ocelot") return; const el=Date.now()-fx.t0, D=OCFX_DUR[fx.kind]||1400; if(el<0||el>D) return; const k=el/D, d=fx.data||{};
+  const ox=o.c*CS+CS/2, oy=o.r*CS+CS/2; ctx.save(); ctx.beginPath(); ctx.rect(0,0,S.st.cols*CS,S.st.rows*CS); ctx.clip();
+  if(k<0.18){ ctx.fillStyle=`rgba(255,220,120,${1-k/0.18})`; ctx.beginPath(); ctx.arc(ox,oy,CS*0.5*(1+k*3),0,7); ctx.fill(); }   // muzzle flash
+  if(fx.kind==="rico"){ (d.to||[]).forEach((t,i)=>{ const T={x:t.c*CS+CS/2,y:t.r*CS+CS/2}, A={x:ox,y:oy}, B=ocBounce(A,T), q=Math.min(1,Math.max(0,(k-i*0.08)/0.7));
+      const l1=Math.hypot(B.x-A.x,B.y-A.y), l2=Math.hypot(T.x-B.x,T.y-B.y), at=q*(l1+l2); const pt=f=>f<=l1?{x:A.x+(B.x-A.x)*f/l1,y:A.y+(B.y-A.y)*f/l1}:{x:B.x+(T.x-B.x)*(f-l1)/l2,y:B.y+(T.y-B.y)*(f-l1)/l2};
+      ctx.strokeStyle="rgba(255,210,120,.85)"; ctx.lineWidth=2.5; ctx.beginPath(); const tail=Math.max(0,at-CS*2.2); const p0=pt(tail); ctx.moveTo(p0.x,p0.y); if(tail<l1&&at>l1) ctx.lineTo(B.x,B.y); const p1=pt(at); ctx.lineTo(p1.x,p1.y); ctx.stroke();
+      ctx.fillStyle="#fff6d0"; ctx.beginPath(); ctx.arc(p1.x,p1.y,3.5,0,7); ctx.fill();
+      if(at>l1){ const g=Math.min(1,(at-l1)/(CS*1.5)); for(let j=0;j<8;j++){ const a=j*0.8; ctx.fillStyle=`rgba(255,200,90,${1-g})`; ctx.fillRect(B.x+Math.cos(a)*g*CS*0.6,B.y+Math.sin(a)*g*CS*0.6,3,3); } }
+      if(q>=1){ ctx.strokeStyle=`rgba(255,90,60,${Math.max(0,1-(k-0.8)/0.2)})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(T.x,T.y,CS*0.45,0,7); ctx.stroke(); } }); }
+  if(fx.kind==="line"){ const W=S.st.cols*CS, H=S.st.rows*CS, f=Math.min(1,k/0.5), a=Math.max(0,1-(k-0.5)/0.5); ctx.strokeStyle=`rgba(255,210,120,${a})`; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox+(W-ox)*f,oy); ctx.moveTo(ox,oy); ctx.lineTo(ox-ox*f,oy); ctx.moveTo(ox,oy); ctx.lineTo(ox,oy+(H-oy)*f); ctx.moveTo(ox,oy); ctx.lineTo(ox,oy-oy*f); ctx.stroke(); }
+  if(fx.kind==="reload"){ const cx=ox+CS*0.95, cy=oy+(oy>CS*1.2?-CS*0.6:CS*0.6), R=CS*0.32; ctx.fillStyle="#2a2d30"; ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.fill(); ctx.strokeStyle="#9aa3a8"; ctx.lineWidth=2; ctx.stroke();
+    for(let i=0;i<6;i++){ const a=i/6*Math.PI*2+k*Math.PI*6; ctx.fillStyle=i<Math.floor(k*7)?"#c9a24a":"#111"; ctx.beginPath(); ctx.arc(cx+Math.cos(a)*R*0.6,cy+Math.sin(a)*R*0.6,R*0.2,0,7); ctx.fill(); }
+    for(let i=0;i<6;i++){ const t=Math.min(1,Math.max(0,k*1.4-i*0.08)); if(!t||t>=1) continue; ctx.fillStyle=`rgba(201,162,74,${1-t})`; ctx.save(); ctx.translate(ox+(i-2.5)*7,oy+t*CS*0.9); ctx.rotate(t*8+i); ctx.fillRect(-2,-5,4,10); ctx.restore(); } }
+  ctx.restore(); }
+{ const _do9=drawOverlays; drawOverlays=function(){ _do9(); try{ drawOcelotFx(); }catch(e){} }; }
+setInterval(()=>{ const f=S.st&&S.st.ocfx; if(f&&Date.now()-f.t0<(OCFX_DUR[f.kind]||1400)+200&&!document.hidden) render(); },40);
+
+// ---- the Tank's spectacle: machine-gun sprays and the main gun (original drawings; synced through the game state) ----
+const TKFX_DUR={mg:1500,cannon:1600};
+async function tkFx(kind,data){ if(S.sim) return; commit(st=>{ st.tkfx={kind,t0:Date.now(),data:data||{}}; }); refresh(); await sleep(TKFX_DUR[kind]||1400); }
+function drawTankFx(){ const fx=S.st.tkfx, t=bossPiece(); if(!fx||!t||t.boss!=="tank") return; const el=Date.now()-fx.t0, D=TKFX_DUR[fx.kind]||1400; if(el<0||el>D) return; const k=el/D, d=fx.data||{};
+  const W=S.st.cols*CS, H=S.st.rows*CS, tx=t.c*CS+CS/2, ty=t.r*CS+CS/2+CS*0.12; ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,H); ctx.clip();
+  const a=tankAim(t), L=CS*3;
+  if(fx.kind==="mg"){ // the .50 cal: bursts from the turret roof at each target in its rows
+    const mx=tx+Math.cos(a)*L*0.19+Math.cos(a+Math.PI/2)*L*0.1, my=ty+Math.sin(a)*L*0.19+Math.sin(a+Math.PI/2)*L*0.1, tos=d.tos||[], R=rnd2(fx.t0);
+    if(Math.floor(k*28)%2===0&&k<0.85){ ctx.fillStyle="rgba(255,230,140,.95)"; ctx.beginPath(); ctx.arc(mx,my,6,0,7); ctx.fill(); }
+    (tos.length?tos:[{r:t.r,c:t.c+4}]).forEach((g,gi)=>{ const ex=g.c*CS+CS/2, ey=g.r*CS+CS/2;
+      for(let i=0;i<9;i++){ const st=i*0.085+gi*0.04; if(k<st||k>st+0.18) continue; const q=(k-st)/0.18, jx=(R(i+gi*9)-0.5)*CS*0.5, jy=(R(i+gi*9+3)-0.5)*CS*0.5;
+        const px=mx+(ex+jx-mx)*q, py=my+(ey+jy-my)*q, bx=mx+(ex+jx-mx)*Math.max(0,q-0.18), by=my+(ey+jy-my)*Math.max(0,q-0.18);
+        ctx.strokeStyle="rgba(255,215,110,.95)"; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(px,py); ctx.stroke();
+        if(q>0.92){ ctx.fillStyle="rgba(240,235,225,.8)"; ctx.beginPath(); ctx.arc(ex+jx,ey+jy,4,0,7); ctx.fill(); } } }); }
+  if(fx.kind==="cannon"&&d.to){ const gx=tx+Math.cos(a)*L*0.92, gy=ty+Math.sin(a)*L*0.92, ex=d.to.c*CS+CS/2, ey=d.to.r*CS+CS/2;
+    if(k<0.2){ const g=ctx.createRadialGradient(gx,gy,2,gx,gy,CS*(0.5+k*3)); g.addColorStop(0,`rgba(255,240,180,${1-k/0.2})`); g.addColorStop(1,"rgba(255,140,40,0)"); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(gx,gy,CS*(0.5+k*3),0,7); ctx.fill(); }
+    if(k<0.42){ const q=k/0.42, x=gx+(ex-gx)*q, y=gy+(ey-gy)*q; ctx.strokeStyle="rgba(210,210,210,.45)"; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(gx,gy); ctx.lineTo(x,y); ctx.stroke(); ctx.fillStyle="#2b2b2b"; ctx.beginPath(); ctx.arc(x,y,6,0,7); ctx.fill(); }
+    else { const q=(k-0.42)/0.58; const g=ctx.createRadialGradient(ex,ey,2,ex,ey,CS*(0.7+q*1.8)); g.addColorStop(0,`rgba(255,245,190,${1-q})`); g.addColorStop(0.45,`rgba(255,120,40,${0.85*(1-q)})`); g.addColorStop(1,"rgba(60,40,30,0)"); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(ex,ey,CS*(0.7+q*1.8),0,7); ctx.fill();
+      for(let i=0;i<14;i++){ const b=i*0.45; ctx.fillStyle=`rgba(90,80,70,${1-q})`; ctx.fillRect(ex+Math.cos(b)*q*CS*1.6,ey+Math.sin(b)*q*CS*1.6,5,5); }
+      ctx.fillStyle=`rgba(180,180,180,${0.35*(1-q)})`; ctx.beginPath(); ctx.arc(gx,gy,CS*0.5*(1+q),0,7); ctx.fill(); } }
+  ctx.restore(); }
+function rnd2(seed){ return i=>{ const x=Math.sin(seed*0.001+i*12.9898)*43758.5453; return x-Math.floor(x); }; }
+{ const _do10=drawOverlays; drawOverlays=function(){ _do10(); try{ drawTankFx(); }catch(e){} }; }
+setInterval(()=>{ const f=S.st&&S.st.tkfx; if(f&&Date.now()-f.t0<(TKFX_DUR[f.kind]||1400)+200&&!document.hidden) render(); },40);
+
+// ---- testing cheat: a campaign named TEST has every mission unlocked (and keeps unlocking new ones as they're added) ----
+const isTestCamp=c=>!!c&&String(c.name||"").trim().toUpperCase()==="TEST";
+function testUnlock(){ const c=S.st&&S.st.camp; if(!isTestCamp(c)) return; const miss=CAMPAIGN.filter(k=>!c.unlocked.includes(k)); if(miss.length){ c.unlocked.push(...miss); try{ saveCamp(); }catch(e){} } }
+{ const _nc=newCampaign; newCampaign=function(name){ const r=_nc(name); if(isTestCamp(S.st.camp)){ testUnlock(); addLog("🧪 TEST campaign — every mission is unlocked"); refresh(); } return r; }; }
+{ const _r=render; render=function(){ try{ testUnlock(); }catch(e){} return _r.apply(this,arguments); }; }
+// ---- AI text: codec numbers printed on what the players can see, and the table things they can ask about ----
+const BOSS_CODECS={mantis:{"Mantis dashboard (corner)":"02.02","his Defense value":"02.03","Levitation":"03.13","Psychokinesis track":"03.15"}};
+{ const _btc=boardText; boardText=function(who,quick){ let t=_btc(who,quick); const L=[];
+    const eq=[]; plsOf().forEach(p=>(p.equip||[]).forEach(e=>{ const n=EQUIP_CODEC[e.k]; if(n) eq.push(`${(EQUIP[e.k]||{}).name||e.k} ${n}`); }));
+    const b=bossPiece(); const bc=b&&BOSS_CODECS[b.boss]; const tru=b&&b.boss==="mantis"&&S.st.mt&&S.st.mt.tru;
+    if(eq.length||bc) L.push(`CODEC NUMBERS printed on what you can see: ${[...new Set(eq)].join(", ")}${eq.length&&bc?"; ":""}${bc?Object.entries(bc).filter(([k])=>!(tru&&k==="his Defense value")).map(([k,v])=>`${k} ${v}`).join(", ")+(tru?", the second Mantis dashboard 05.09":""):""}. Ask the Colonel to dial any codec number.`);
+    if(S.st.camp) L.push("ON THE TABLE (any mission, just ask the Colonel): the Mission Files (numbered story pages), the backs of the player dashboards (he can turn them around, swap their sides and push them together), the Memory Box and its insert (he can lift it), and the codec.");
+    return L.length?t+"\n"+L.join("\n"):t; }; }
 // =====================================================================
 // v10.5 — SEALED MISSIONS: puzzle missions built in another chat, encrypted with a password only the players know.
 // This file never contains their content. The sealed text lives in sealed-missions.txt on the site (or is pasted in),
