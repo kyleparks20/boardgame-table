@@ -1451,6 +1451,25 @@ function renderBuildPane(){
   el.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{ S.tool=b.dataset.tool; S.addType=null; syncArmed(); if(S.tool!=="move" && innerWidth<900) closeSheet(); });
 }
 // quick bar for the selected piece (always visible while something is selected)
+// every action a player can take right now, worked out fresh from the board (never cached between moves)
+function playerActList(p,base){ const t=tt(p), act=(label,line)=>({label,run:async()=>{ try{ toast(await runAction(line)); }catch(e){ toast("✗ "+(e.message||e)); } refresh(); }});
+  let acts=base||actionsFor(p).filter(a=>a.quick);
+    const adj=S.st.pieces.filter(g=>adjacentGuard(p,g));
+    const C=charOf(p)||{actions:[]}, has=k=>C.actions.includes(k)&&!(S.st.noActions||[]).includes(k); ensureChar(p);
+    const eqAct=k=>findEquip(p,E=>E.act===k)>=0;
+    const body=S.st.pieces.some(x=>(x.type==="ko"||x.type==="dead")&&Math.abs(x.r-p.r)+Math.abs(x.c-p.c)<=1);
+  return [...(has("hth")?adj.flatMap(g=>[act(`👊 ${g.label}`,`hth ${p.label} ${g.label}`),act(`Combo ${g.label}`,`combo ${p.label} ${g.label}`),...(has("takedown")&&g.type==="guard"?[act(`Takedown ${g.label}`,`takedown ${p.label} ${g.label}`)]:[])]):[]),
+      ...(has("slash")&&eqAct("slash")&&adj.length?[act("Slash",`slash ${p.label}`)]:[]),
+      ...(eqAct("stealth")&&!p.stealth?[act("Stealth",`stealth ${p.label}`)]:[]),
+      ...(has("drag")&&body?[act("🫳 Drag body",`drag ${p.label}`)]:[]),
+      ...(has("disguise")&&!p.disguised&&body?[act("Disguise",`disguise ${p.label}`)]:[]),
+      ...(has("hack")&&S.st.pieces.some(x=>x.type==="terminal"&&Math.abs(x.r-p.r)+Math.abs(x.c-p.c)<=1)?[act("Hack",`hack ${p.label}`)]:[]),
+      ...(eqAct("ration")&&p.dmg?[act("Rations",`ration ${p.label}`)]:[]),
+      ...(p.type==="otacon"&&S.st.sys&&hackedTermFor(p)?[act("System Search",`search ${p.label}`),...(S.st.sys.hand.length?[act("Access Systems",`access ${p.label}`)]:[])]:[]),
+      ...(S.st.pieces.some(x=>x.type==="secdoor")&&secAt(p)?[act("⇆ Security door",`interact ${p.label}`)]:[]),
+      ...(S.st.shafts&&(onLift(p.r,p.c)||Object.keys(S.st.shafts).some(k=>k!==S.st.lift&&[0,1].some(dr=>[0,1].some(dc=>{ const sh=S.st.shafts[k]; return Math.abs(sh.r+dr-p.r)+Math.abs(sh.c+dc-p.c)===1; }))))?[act(onLift(p.r,p.c)?"Ride elevator":"Call elevator",`elevator ${p.label}`)]:[]),
+      ...shootActs(p,act), ...equipActs(p,act),
+      {label:`★ Focus & abilities`,run:()=>focusPanel(p)}, ...(has("knock")?[act("Knock",`knock ${p.label}`)]:[]), act("✓ End turn",`end ${p.label}`), ...acts.filter(a=>!/dmg|token|Seen|attention|Rations|Disguise/i.test(a.label))]; }
 function renderQbar(){
   const q=document.getElementById("qbar"), p=P(S.sel);
   const show = p && !(S.pane && innerWidth<900); stage.classList.toggle("qb", !!show);
@@ -1471,22 +1490,7 @@ function renderQbar(){
   if(isPlayer(p) && S.st.phase==="Player" && S.st.rules!==false && !blockWhy){
     const t=tt(p), act=(label,line)=>({label,run:async()=>{ try{ toast(await runAction(line)); }catch(e){ toast("✗ "+(e.message||e)); } }});
     h+=`<span class="muted" style="white-space:nowrap">${t.done?"turn ended":`⚡${actionsLeft(p)} left${t.noisy?` · 🔊${t.noisy}`:""}`}</span>`;
-    const adj=S.st.pieces.filter(g=>adjacentGuard(p,g));
-    const C=charOf(p)||{actions:[]}, has=k=>C.actions.includes(k)&&!(S.st.noActions||[]).includes(k); ensureChar(p);
-    const eqAct=k=>findEquip(p,E=>E.act===k)>=0;
-    const body=S.st.pieces.some(x=>(x.type==="ko"||x.type==="dead")&&Math.abs(x.r-p.r)+Math.abs(x.c-p.c)<=1);
-    acts=[...(has("hth")?adj.flatMap(g=>[act(`👊 ${g.label}`,`hth ${p.label} ${g.label}`),act(`Combo ${g.label}`,`combo ${p.label} ${g.label}`),...(has("takedown")&&g.type==="guard"?[act(`Takedown ${g.label}`,`takedown ${p.label} ${g.label}`)]:[])]):[]),
-      ...(has("slash")&&eqAct("slash")&&adj.length?[act("Slash",`slash ${p.label}`)]:[]),
-      ...(eqAct("stealth")&&!p.stealth?[act("Stealth",`stealth ${p.label}`)]:[]),
-      ...(has("drag")&&body?[act("🫳 Drag body",`drag ${p.label}`)]:[]),
-      ...(has("disguise")&&!p.disguised&&body?[act("Disguise",`disguise ${p.label}`)]:[]),
-      ...(has("hack")&&S.st.pieces.some(x=>x.type==="terminal"&&Math.abs(x.r-p.r)+Math.abs(x.c-p.c)<=1)?[act("Hack",`hack ${p.label}`)]:[]),
-      ...(eqAct("ration")&&p.dmg?[act("Rations",`ration ${p.label}`)]:[]),
-      ...(p.type==="otacon"&&S.st.sys&&hackedTermFor(p)?[act("System Search",`search ${p.label}`),...(S.st.sys.hand.length?[act("Access Systems",`access ${p.label}`)]:[])]:[]),
-      ...(S.st.pieces.some(x=>x.type==="secdoor")&&secAt(p)?[act("⇆ Security door",`interact ${p.label}`)]:[]),
-      ...(S.st.shafts&&(onLift(p.r,p.c)||Object.keys(S.st.shafts).some(k=>k!==S.st.lift&&[0,1].some(dr=>[0,1].some(dc=>{ const sh=S.st.shafts[k]; return Math.abs(sh.r+dr-p.r)+Math.abs(sh.c+dc-p.c)===1; }))))?[act(onLift(p.r,p.c)?"Ride elevator":"Call elevator",`elevator ${p.label}`)]:[]),
-      ...shootActs(p,act), ...equipActs(p,act),
-      {label:`★ Focus & abilities`,run:()=>focusPanel(p)}, ...(has("knock")?[act("Knock",`knock ${p.label}`)]:[]), act("✓ End turn",`end ${p.label}`), ...acts.filter(a=>!/dmg|token|Seen|attention|Rations|Disguise/i.test(a.label))];
+    acts=playerActList(p,acts);
   }
   if(p.hp) h+=`<span class="muted" style="white-space:nowrap">${p.type==="guard"?`${p.dmg||0}D ${p.kod||0}KO/${p.hp}`:`HP ${Math.max(0,p.hp-(p.dmg||0))}/${p.hp}`}</span>`;
   if(isPlayer(p)&&!S.builder&&!S.handMode){ S.myActs={id:p.id,acts:acts.filter(a=>!/Start .*turn|Focus & abilities|End turn/.test(a.label))}; q.style.display="none"; stage.classList.remove("qb");
@@ -1614,16 +1618,17 @@ const KEY_RE=/^(Guard Order card|🃏 Flipped|Radio-In|Reinforcements|Waken|Stay
 function isPlayLine(m){ return PLAY_RE.test(m)||GUARD_RE.test(m)||KEY_RE.test(m); }
 S.logAll=false;
 function roundsOf(all){
-  const log=[...S.st.log].reverse().filter(l=>!/^—/.test(l.m)&&(all||isPlayLine(l.m))), rounds=[];
-  let R_=null, A=null;
-  for(const l of log){ const rk=l.r==null?0:l.r, act=actorOf(l.m), ph=l.ph==="Enemy"?"Guards":"Players";
+  const log=[...S.st.log].reverse().filter(l=>!/^—/.test(l.m)&&(all||isPlayLine(l.m)||/^rolled /.test(l.m))), rounds=[];
+  let R_=null, A=null, dice=null;
+  for(const l of log){ if(!all&&/^rolled /.test(l.m)){ dice=l.m.replace(/^rolled /,"").split(" — ")[0]; continue; } const rk=l.r==null?0:l.r, act=actorOf(l.m), ph=l.ph==="Enemy"?"Guards":"Players";
     if(!R_||R_.k!==rk){ R_={k:rk,blocks:[]}; rounds.push(R_); A=null; }
     const name=/^(Guard Order card|🃏 Flipped|Radio-In|Reinforcements|Waken|Stay Alert|Lost Contact|Cameras flip)/.test(l.m)?"Guard card":act.name;
     if(!A||A.name!==name||A.ph!==ph){ A={name,ph,color:name==="Guard card"?"#c0392b":act.color,items:[]}; R_.blocks.push(A); }
     const mv=/^(.+?) ([A-Z]+-?\d+) (SNEAK|DASH|DRAG|FOCUS-MOVE|PATROL|ALERT|INVESTIGATE|→)(?: \(leapfrog\))? ([A-Z]+-?\d+)/.exec(l.m), last=A.items[A.items.length-1];
     if(mv&&last&&last.path&&last.path[last.path.length-1]===mv[2]){ last.path.push(mv[4]); last.acts.push(mv[3]); }
     else if(mv) A.items.push({path:[mv[2],mv[4]],acts:[mv[3]]});
-    else A.items.push({text:l.m.startsWith(name)?l.m.slice(name.length).replace(/^ —\s*/,"").trim():l.m});
+    else A.items.push({text:(l.m.startsWith(name)?l.m.slice(name.length).replace(/^ —\s*/,"").trim():l.m)+(dice&&/→ \d+ hit|ATTACKS|SHOOT|COMBO|HAND-TO-HAND|SLASH|noise|unlock|HACK|INTERACT/i.test(l.m)?` (dice: ${dice})`:"")});
+    if(dice&&!mv) dice=null;
   }
   return rounds;
 }
@@ -1631,8 +1636,18 @@ const pathText=it=>it.path.map((x,i)=>i===0?x:` ${it.acts[i-1]==="→"?"→":it.
 function roundText(r){ const out=[`Round ${r.k||"?"} — ${S.st.stage||""}`]; let ph=null;
   for(const b of r.blocks){ if(b.ph!==ph){ ph=b.ph; out.push(`— ${ph==="Guards"?(S.st.bossStage?"Boss's turn":"Guards' turn"):"Players' turns"} —`); } out.push((b.name==="Guard card"?"":`${b.name}: `)+b.items.map(it=>it.path?pathText(it):it.text).join(" · ")); }
   return out.join("\n"); }
+// one short "where things stand" summary, added to the round copy for the AI
+function endStateText(){ const st=S.st, L=[], si=statusInfo(), fo=p=>{ const T=TYPES[p.type]; return st.noFocus||!T.focus?"":` · Focus ready: ${T.focus.filter((n,i)=>p.focus&&p.focus[i]).join(", ")||"none"}${T.focus.some((n,i)=>!(p.focus&&p.focus[i]))?` (spent: ${T.focus.filter((n,i)=>!(p.focus&&p.focus[i])).join(", ")})`:""}`; };
+  L.push("Players: "+st.pieces.filter(isPlayer).map(p=>`${nameOf(p)} ${sq(p.r,p.c)} · ${Math.max(0,p.hp-(p.dmg||0))}/${p.hp} health${fo(p)} · ${attnText(p)}`).join(" | "));
+  const md=st.bossStage?{}:guardModes();
+  const gs=st.pieces.filter(p=>p.type==="guard"); if(gs.length) L.push("Guards: "+gs.map(g=>`${nameOf(g)} ${sq(g.r,g.c)} facing ${g.facing!=null?DIRN[g.facing]:"?"}${md[g.id]&&md[g.id]!=="patrol"?` (${md[g.id]})`:""}${g.kod?` · ${g.kod} KO dmg`:""}`).join(", "));
+  const kos=st.pieces.filter(p=>p.type==="ko"||p.type==="dead"); if(kos.length) L.push("Down: "+kos.map(p=>`${p.type==="ko"?"KO":"dead"} ${sq(p.r,p.c)}`).join(", "));
+  const cams=st.pieces.filter(p=>p.type==="camera"); if(cams.length) L.push(`Cameras (${st.cam||"green"} side up): `+cams.map(c=>`${sq(c.r,c.c)} facing ${facingOf(c)!=null?DIRN[facingOf(c)]:"?"}`).join(", "));
+  const b=st.bossStage&&bossPiece(); if(b) L.push(`${b.label}: ${sq(b.r,b.c)} · ${Math.max(0,b.hp-(b.dmg||0))}/${b.hp} health${b.facing!=null?` · facing ${DIRN[b.facing]}`:""} · Boss deck ${(st.bdeck||{draw:[]}).draw.length} cards`);
+  else L.push(`Deck: ${st.blue} blue · ${st.red} red left · status ${si.level==="alert"?"ALERT":si.level==="caution"?"INVESTIGATING":"CLEAR"}`);
+  return "WHERE THINGS STAND NOW:\n"+L.join("\n"); }
 function roundAiText(r){ const cur=r.k===S.st.round;
-  return `Here's what happened in round ${r.k||"?"} of ${S.st.stage||"the stage"} (Metal Gear Solid board game on Sneaking Table)${cur?" — this is the round in progress":""}. Every player's turn is listed first, then the ${S.st.bossStage?"boss's":"guards'"} turn.\n\n${roundText(r)}\n\n(For the full current board, I'll send a board update.)`; }
+  return `Here's what happened in round ${r.k||"?"} of ${S.st.stage||"the stage"} (Metal Gear Solid board game on Sneaking Table)${cur?" — this is the round in progress":""}. Every player's turn is listed first, then the ${S.st.bossStage?"boss's":"guards'"} turn.\n\n${roundText(r)}\n\n${cur||r.k===S.st.round-1?endStateText()+"\n\n":""}(For the full board with sight lines, I'll send a board update.)`; }
 function copyBox(t){ modalOn(); const box=document.getElementById("rollbox"); box.innerHTML=`<div class="rb-title">📋 Copy this</div><textarea id="cb-t" style="width:100%;height:40vh;font-size:12px">${esc(t)}</textarea><div class="row"><button class="on" id="cb-sel" style="flex:1">Select all</button><button class="sm" id="cb-close">Close</button></div>`; box.style.display="block";
   const ta=box.querySelector("#cb-t"); box.querySelector("#cb-sel").onclick=()=>{ ta.focus(); ta.select(); try{ document.execCommand("copy"); toast("Copied"); }catch(e){} }; box.querySelector("#cb-close").onclick=()=>{ box.style.display="none"; modalOff(); }; }
 function copyText(t,msg){ const ok=()=>toast(msg||"Copied"); try{ navigator.clipboard.writeText(t).then(ok,()=>{ copyBox(t); }); }catch(e){ copyBox(t); } }
@@ -3324,7 +3339,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="10.9";
+const APP_VERSION="10.12";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
@@ -3825,7 +3840,7 @@ renderTurnPanel=function(){
       ${!done&&st.phase==="Player"?`<div class="dots">${dots(p)}</div>`:""}`;
     if(on&&mine) h+=`${!st.noFocus?`<div class="tp-foc">${T.focus.map((n,i)=>`<span class="ftok ${p.focus&&p.focus[i]?"":"spent"}">${esc(n)}</span>`).join("")}</div>`:""}
         <div class="tp-hint">Drag ${esc(nameOf(p))} 1 square to Sneak or 2 to Dash (noisy). Tap ${esc(nameOf(p))} for attacks and other actions.</div>
-        ${S.myActs&&S.myActs.id===p.id&&S.myActs.acts.length?`<div class="tp-acts">${S.myActs.acts.map((a,i)=>`<button class="sm" data-ma="${i}">${esc(a.label)}</button>`).join("")}</div>`:`<div class="muted" style="margin-top:6px">Tap ${esc(nameOf(p))} on the board to see attacks and other actions here.</div>`}
+        ${(S.myActs={id:p.id,acts:(rulesOn()&&!dragBlock(p)?playerActList(p):[]).filter(a=>!/Start .*turn|Focus & abilities|End turn/.test(a.label))}).acts.length?`<div class="tp-acts">${S.myActs.acts.map((a,i)=>`<button class="sm" data-ma="${i}">${esc(a.label)}</button>`).join("")}</div>`:`<div class="muted" style="margin-top:6px">Tap ${esc(nameOf(p))} on the board to see attacks and other actions here.</div>`}
         <div class="row" style="margin:6px 0 0"><button class="sm" data-fp="${p.id}" style="flex:1">★ Focus & abilities</button><button class="sm" data-ai="${esc(p.label)}" style="flex:1">🤖 AI helper</button></div>
         <div class="row" style="margin:6px 0 0"><button class="sm" id="tp-step" ${S.steps.length?"":"disabled"}>↶ Last action</button><button class="sm" id="tp-undo">↶ Whole turn</button><button class="on" id="tp-end" style="flex:1">✓ End turn</button></div>`;
     else if(!done&&st.phase==="Player"&&!f.active&&mine&&amPlayer()) h+=`<div class="row" style="margin:6px 0 0"><button class="on" data-start="${p.id}" style="flex:1">▶ Start ${esc(nameOf(p))}'s turn</button></div>`;
