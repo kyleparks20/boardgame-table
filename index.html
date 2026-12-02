@@ -382,6 +382,17 @@ button.taken{text-decoration:line-through;opacity:.5}
 .gcard2.video{background:#050807}.vd{position:relative;margin:8px auto;width:min(360px,100%)}.vd-face{position:relative;height:110px;display:flex;align-items:center;justify-content:center;transition:transform .6s;background:repeating-linear-gradient(0deg,#0a100c 0 2px,#060906 2px 4px)}
 .vd-lit .seg{fill:#6fdc8a;filter:drop-shadow(0 0 4px #3fbf6a)}.vd-lit .vdw g{stroke:#6fdc8a}.vd-ghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:rotate(180deg)}.vd-ghost .seg{fill:#6fdc8a;opacity:.09}
 .vd.flip .vd-face{transform:rotate(180deg)}.vd.flip .vd-ghost .seg{opacity:.85;filter:drop-shadow(0 0 4px #3fbf6a)}.vd.flip .vd-lit .seg{opacity:0}.vd-code{font:11px monospace;color:#5fd38a;margin-top:4px}
+
+.gcard2.abil .ab-title{font:800 20px Rajdhani,system-ui;color:#ffd27a;padding:8px 12px 2px;letter-spacing:.03em}.gcard2.abil .ab-desc{padding:2px 12px 8px;font-size:14px;line-height:1.4}.gcard2.abil .ab-why{margin:0 12px 10px;padding:6px 10px;border-radius:8px;background:#0006;font-size:13px;color:#ffe9c4}
+.gc-sec.dim{opacity:.45}.gc-sec.live{background:#ffffff0d;box-shadow:inset 3px 0 0 #ffd27a}
+.mt-power{display:inline-flex;flex-direction:column;margin-left:8px;padding:3px 10px;border:2px solid var(--c);border-radius:8px;background:color-mix(in srgb,var(--c) 18%,#1a0c0d);color:#fff;font-size:12px;line-height:1.25;letter-spacing:0;max-width:min(520px,60vw);white-space:normal;text-align:left;animation:mtPulse 1.6s ease-in-out infinite}
+.mt-power small{font-size:9px;letter-spacing:.14em;color:var(--c);font-weight:800}@keyframes mtPulse{0%,100%{box-shadow:0 0 0 0 var(--c)}50%{box-shadow:0 0 14px 2px var(--c)}}
+#status.bossbar{flex-wrap:wrap;height:auto!important;min-height:30px;padding:3px 8px}
+.rb-def{float:right;margin:0 0 6px 10px;text-align:center;background:#1f3b2a;border:2px solid #5fd38a;border-radius:10px;padding:4px 10px;min-width:74px}.rb-def small{display:block;font-size:10px;letter-spacing:.14em;color:#9fe0b5}.rb-def b{display:block;font:800 34px/1 Rajdhani,system-ui;color:#fff}.rb-def span{display:block;font-size:10px;color:#cfe;margin-top:2px}
+.defn{color:#7dffa8;font-weight:800;font-size:1.1em}.defn.max{color:#ff6a5a;text-shadow:0 0 8px #ff5a4a88}
+.rb-def.max{background:#3b1416;border-color:#ff6a5a;box-shadow:0 0 14px #ff5a4a88}.rb-def.max small,.rb-def.max span{color:#ffc4bd}
+.tp-step.closed{opacity:.45}.tp-step.closed .tp-h{font-size:12px}
+#endbar{position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:8000;display:none;gap:10px;align-items:center;background:#111a17ee;border:1px solid #5fd38a;border-radius:12px;padding:8px 12px;box-shadow:0 6px 20px #000a;font-weight:700;max-width:94vw;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -3102,7 +3113,7 @@ function showRemoteRoll(m){ let v=document.getElementById("rollview"); if(!v){ v
   if(m.ai) { S.lastRemoteRoll={ai:m.ai,name:m.name,id:m.id}; v.dataset.ai=m.ai; } else if(v.dataset.id!==m.id) v.dataset.ai="";
   if(m.stage==="close"){ if(v.dataset.id!==m.id) return; clearTimeout(S.rvRollT); S.rvRollT=setTimeout(()=>{ if(v.dataset.id===m.id) v.classList.remove("show"); },v.dataset.ai?45000:1800); }
   v.dataset.id=m.id;
-  v.innerHTML=`<div class="rb-title">🎲 ${esc(m.name)} is rolling</div><div class="muted">${esc(m.why||"")}${m.vs!=null?` · each ${m.vs}+ is a hit`:""}</div>
+  v.innerHTML=`${m.vs!=null?`<div class="rb-def ${m.vs>6?"max":""}"><small>DEFENSE</small><b>${m.vs}</b></div>`:""}<div class="rb-title">🎲 ${esc(m.name)} is rolling</div><div class="muted">${esc(m.why||"")}${m.vs!=null?` · each <span class="defn ${m.vs>6?"max":""}">${m.vs}+</span> is a hit`:""}</div>
     ${m.dice?`<div class="rb-dice">${m.dice.map(d=>`<span class="chip ${d.k==="w"?"w":"b"} ${d.v==="!"?"bang":""}">${d.v}</span>`).join("")}</div><div class="rb-score"><b>${m.vs!=null?`${m.hits} hit${m.hits===1?"":"s"}`:"Rolled"}</b>${m.bang?` · <span class="bad">${m.bang} "!"</span>`:""}</div>`:`<div class="muted" style="margin:10px 0">Dice are in the air…</div>`}
     <div class="muted">${m.stage==="close"?"Result applied.":"You're watching — "+esc(m.name)+" confirms the result."}</div>
     ${v.dataset.ai?`<div class="row" style="margin-top:6px"><button class="sm" id="rv-ai" style="flex:1">🤖 Copy for AI</button><button class="sm" id="rv-ok">OK</button></div>`:""}`;
@@ -3149,8 +3160,8 @@ function rollPrompt(o){ // o: {w,b,vs,why,by (player rolling), target (player be
       const addOpts=src.filter(s_=>s_.fx.add&&(!s_.blackOnly||s_.fx.add==="b"));
       const who=s_=>s_.pl.id===owner.id?"":`${nameOf(s_.pl)}'s `;
       const lbl=(s_,v)=>v==="re"?`${who(s_)}${s_.n}: reroll`:v==="rm"?`${who(s_)}${s_.n}: remove this die`:`${who(s_)}${s_.n}: ${v>0?"+":"−"}${Math.abs(v)}`;
-      box.innerHTML=`<div class="rb-title">🎲 ${esc(o.why||"Roll")}</div>
-        <div class="muted">${[o.w?o.w+" white":"",o.b?o.b+" black":""].filter(Boolean).join(" + ")||"no dice"}${o.vs!=null?` · each ${o.vs}+ is a hit`:""}${owner?` · ${o.target?"rolled against":"rolled by"} ${esc(nameOf(owner))}`:""}</div>
+      box.innerHTML=`${o.vs!=null?`<div class="rb-def ${o.vs>6?"max":""}"><small>DEFENSE</small><b>${o.vs}</b></div>`:""}<div class="rb-title">🎲 ${esc(o.why||"Roll")}</div>
+        <div class="muted">${[o.w?o.w+" white":"",o.b?o.b+" black":""].filter(Boolean).join(" + ")||"no dice"}${o.vs!=null?` · each <span class="defn ${o.vs>6?"max":""}">${o.vs}+</span> is a hit`:""}${owner?` · ${o.target?"rolled against":"rolled by"} ${esc(nameOf(owner))}`:""}</div>
         ${o.note?`<div class="rb-note">${esc(o.note)}</div>`:""}${o.qNote?`<div class="rb-note">🎲 ${esc(o.qNote)}</div>`:""}
         ${dice?`<div class="rb-dice">${dice.map((d,i)=>`<button class="chip ${d.k==="w"?"w":"b"} ${d.v==="!"?"bang":""} ${pick===i?"pk":""}" data-d="${i}">${d.v}</button>`).join("")}</div>
           <div class="rb-score"><b>${o.vs!=null?`${sc.hits} hit${sc.hits===1?"":"s"}${abil.size?` + ${abil.size} (${abs.filter(a=>abil.has(a.k)).map(a=>a.n).join(", ")}) = ${sc.hits+abil.size} ${o.ko?"KO ":""}damage`:""}`:"Rolled"}</b>${sc.bang?` · <span class="bad">${sc.bang} "!"</span>`:""}</div>
@@ -3339,7 +3350,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="10.12";
+const APP_VERSION="10.14";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
@@ -3708,12 +3719,13 @@ function renderScreen(){
       <div class="row" ${canNx?"":`style="margin-top:14px"`}><button class="${canNx?"sm":"on big"}" id="r-next" ${dis} style="flex:1">${nextL&&nextL!==sameL?`▶ Next runner: ${esc(nextL)}`:"↻ Play it again"}</button></div>
       <div class="row">${nextL&&nextL!==sameL?`<button class="sm" id="r-retry" ${dis} style="flex:1">↻ Same runner again (${esc(sameL)})</button>`:""}<button class="sm" data-go="missions" ${dis} style="flex:1">Missions</button></div>
       ${r.result!=="cleared"?`<div class="row"><button class="sm" id="r-undo" ${dis} style="flex:1">↶ That was a mistake — undo it</button></div>`:""}
-      <div class="row"><button class="sm" id="r-ai" style="flex:1">🤖 Copy results for AI</button></div>`; }
+      <div class="row"><button class="sm" id="r-view" style="flex:1">👁 Look at the final board</button><button class="sm" id="r-ai" style="flex:1">🤖 Copy results for AI</button></div>`; }
   el.innerHTML=`<div class="swrap">${h}</div>`;
   const q=s_=>el.querySelector(s_), on=(s_,f)=>{ const b=q(s_); if(b) b.onclick=f; }, all=(s_,f)=>el.querySelectorAll(s_).forEach(b=>b.onclick=()=>f(b));
   all("[data-go]",b=>setScreen(b.dataset.go));
   all("[data-vrboss]",b=>commit(s=>{ s.brief.vrBoss=b.dataset.vrboss||null; }, b.dataset.vrboss?`VR Boss variant: ${VR_BOSSES[b.dataset.vrboss].name}`:"VR Boss variant off"));
   on("#r-ai",()=>copyText(reportForAI(),"Results copied — paste them to Claude or Muse"));
+  on("#r-view",()=>{ S.viewEnd=true; renderScreen(); });
   const nm=q("#l-name"); if(nm) nm.onchange=e=>{ S.me=e.target.value.trim()||"Player"; saveLS("st-name",S.me); room.hello(); renderScreen(); };
   on("#l-create",()=>{ const c=room.newCode(); saveLS("st-host",c); room.join(c,true); setTimeout(renderScreen,400); });
   all("[data-mode]",b=>{ saveLS("st-mode",b.dataset.mode); renderScreen(); });
@@ -3845,13 +3857,17 @@ renderTurnPanel=function(){
         <div class="row" style="margin:6px 0 0"><button class="sm" id="tp-step" ${S.steps.length?"":"disabled"}>↶ Last action</button><button class="sm" id="tp-undo">↶ Whole turn</button><button class="on" id="tp-end" style="flex:1">✓ End turn</button></div>`;
     else if(!done&&st.phase==="Player"&&!f.active&&mine&&amPlayer()) h+=`<div class="row" style="margin:6px 0 0"><button class="on" data-start="${p.id}" style="flex:1">▶ Start ${esc(nameOf(p))}'s turn</button></div>`;
     h+=`</div>`; }
-  h+=`</div><div class="tp-step ${st.phase==="Enemy"?"now":""}"><div class="tp-h">2 · Guards</div>`;
-  if(f.g==="running") h+=`<div class="tp-st">The guards are moving…</div>`;
+  { const boss=!!S.st.bossStage, bn=boss&&bossPiece()?nameOf(bossPiece()):"the boss";
+    h+=`</div><div class="tp-step closed"><div class="tp-h">${boss?"Guards":"2 · Guards"}</div>${boss?`<div class="tp-st muted">No guards on a boss stage.</div>`:""}`;
+    if(boss) h+=`</div><div class="tp-step ${st.phase==="Enemy"?"now":""}"><div class="tp-h">2 · Boss — ${esc(bn)}</div>`;
+    else h=h.replace('<div class="tp-step closed"><div class="tp-h">2 · Guards</div>',`<div class="tp-step ${st.phase==="Enemy"?"now":""}"><div class="tp-h">2 · Guards</div>`); }
+  if(f.g==="running") h+=`<div class="tp-st">${S.st.bossStage?"The boss is acting…":"The guards are moving…"}</div>`;
   else if(f.g==="review") h+=`<div class="tp-st">${S.st.bossStage?`${esc(bossPiece()?nameOf(bossPiece()):"The boss")} is done. Check the board — drag him to fix a mistake.`:"Guards are done. Check the board — guards can be dragged to fix a mistake."}</div>${amPlayer()?`<div class="row" style="margin:6px 0 0"><button class="sm" id="tp-gundo">↶ Undo ${S.st.bossStage?"boss turn":"guards"}</button><button class="on" id="tp-gok" style="flex:1">✓ Confirm → Round ${st.round+1}</button></div>`:""}`;
   else if(allDone) h+=`<div class="tp-st">Everyone has played.</div>${amPlayer()?`<div class="row" style="margin:6px 0 0"><button class="on" id="tp-guards" style="flex:1;background:#7a2f25;border-color:#c0392b">${S.st.bossStage?"☠ Boss turn":"🃏 "+(vdeckOn()?"Flip the top card":"Start the guards' turn")}</button></div>`:""}`;
   else h+=`<div class="tp-st muted">Unlocks when ${ps.filter(p=>!turnDone(p)).map(nameOf).join(" and ")} ${ps.filter(p=>!turnDone(p)).length>1?"have":"has"} ended their turn.</div>`;
   h+=`<div class="row" style="margin:8px 0 0"><button class="sm ${S.handMode?"on":""}" id="tp-hand" style="flex:1">${S.handMode?"✓ Done fixing by hand":"✋ Fix something by hand"}</button></div>`;
   h+=`<div class="muted" style="margin-top:6px">${st.bossStage?`Boss deck: ${(st.bdeck||{draw:[]}).draw.length} cards${st.hostage?` · hostage ${Math.max(0,st.hostage.hp-(st.hostage.dmg||0))}/${st.hostage.hp}`:""}`:`${vdeckOn()?"Virtual":"Physical"} deck: ${st.blue} blue · ${st.red} red${st.lastCard?` · last: ${esc(cardText(st.lastCard))}`:""}`}</div></div>`;
+  if(!st.bossStage) h+=`<div class="tp-step closed"><div class="tp-h">Boss</div><div class="tp-st muted">No boss on this mission.</div></div>`;
   el.innerHTML=h;
   const on=(id,fn)=>{ const b=el.querySelector("#"+id); if(b) b.onclick=fn; };
   el.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>{ try{ startTurn(P(+b.dataset.start)); S.steps=[]; S.sel=+b.dataset.start; S.openedFor=S.sel; refresh(); }catch(e){ toast("✗ "+e); } });
@@ -4026,9 +4042,9 @@ function cardHtml(kind,c,extra){
     return `<div class="gcard2 react"><div class="gc-head">GUARD REACTION${codecChip("05.06")}</div>${sec("q","?",c.q)}${sec("a","!",c.a)}${sec("ko","★",c.ko)}${sec("dead","☠",c.dead)}<i class="muted">Highlighted rows match the tokens under the guard and resolve top to bottom.</i></div>`; }
   if(kind==="boss"){ const B=BOSSES[extra&&extra.boss]||{name:"Boss"}; const reload=c.id==="ocR";
     return `<div class="gcard2 boss ${reload?"reload":""}"><div class="gc-head">${esc((B.name||"Boss").split(" (")[0].toUpperCase())}${c.name?" · "+esc(c.name.toUpperCase()):""}${reload?" · RELOAD":""}${c.codec?codecChip(c.codec):""}</div>
-      ${extra&&extra.mode==="react"?`<div class="gc-sec"><b>⟲</b><span>REACTION</span><i>${esc((c.text.split("REACTION:")[1]||c.text).trim())}</i></div>`
-        :`<div class="gc-sec"><b>▶</b><span>${c.moves?"MOVE & ATTACK":"ACTION"}</span><i>${esc((c.text.split("REACTION:")[0]||c.text).replace(/^RELOAD —\s*/,"").replace(/^ACTION:\s*/,"").trim())}</i></div>
-         ${c.action&&c.action.pattern?patternHtml(c.action.pattern):""}${c.bonus!=null?`<div class="gc-sec"><b>★</b><span>Grenade bonus damage +${c.bonus}</span></div>`:""}`}</div>`; }
+      ${(()=>{ const re=extra&&extra.mode==="react", parts=c.text.split("REACTION:"), act=(parts[0]||"").replace(/^RELOAD —\s*/,"").replace(/^ACTION:\s*/,"").trim(), rea=(parts[1]||"").trim();
+        return `<div class="gc-sec ${re?"dim":"live"}"><b>▶</b><span>${c.moves?"MOVE & ATTACK":"ACTION"}${re?"":" · now"}</span><i>${esc(act)}</i></div>${c.action&&c.action.pattern?patternHtml(c.action.pattern):""}
+          ${rea?`<div class="gc-sec ${re?"live":"dim"}"><b>⟲</b><span>REACTION${re?" · now":""}</span><i>${esc(rea)}</i></div>`:""}${c.bonus!=null?`<div class="gc-sec"><b>★</b><span>Grenade bonus damage +${c.bonus}</span></div>`:""}`; })()}</div>`; }
   return ""; }
 function patternHtml(p){ return `<div class="patt">${p.map(row=>[...row].map(ch=>`<i class="${ch==="R"?"r":""}"></i>`).join("")).join("")}</div>`; }
 function aiCopyRow(){ return `<div class="row" style="margin:2px 0"><button class="sm" data-aicopy="1">🤖 Copy for AI</button></div>`; }
@@ -4310,7 +4326,7 @@ async function doShoot(p,g,note,wname,extra){
   if(ei<0) throw `${nameOf(p)} has no ${wq?`"${wname}" `:""}weapon to shoot with${p.type==="snake"?" — pick up gear in the Loadout":""}`;
   const e=p.equip[ei], E=EQUIP[e.k], cost=E.cost||1, inf=hasEq(p,x=>x.infAmmo&&(!x.who||x.who.includes(p.type)));
   if(actionsLeft(p)<cost) throw `${E.name} takes ${cost} actions — ${actionsLeft(p)} left`;
-  if(g.size||g.boss==="tank") throw "only missiles, mines and grenades can hurt the Tank";
+  if(g.size||g.boss==="tank"){ await bossAbility("tank","Armored","bullets can't hurt it"); throw "only missiles, mines and grenades can hurt the Tank"; }
   if(E.charges!=null&&!E.boost&&!inf&&(e.ch||0)<1) throw `${E.name} is out of ammo`;
   const boost=E.boost?Math.min(+extra||0,e.ch||0):0;
   if(!lineClear(p,g)) throw `no line of sight from ${sq(p.r,p.c)} to ${nameOf(g)}`;
@@ -4379,7 +4395,7 @@ function ocTargets(spec){ const o=bossPiece(), pls=S.st.pieces.filter(isPlayer),
   if(spec.attack==="notLine") return {pls:pls.filter(pl=>!line(pl)),cells:allCells().filter(([r,c])=>r!==o.r&&c!==o.c)};
   return {pls:[],cells:[]}; }
 const allCells=()=>{ const a=[]; for(let r=0;r<S.st.rows;r++) for(let c=0;c<S.st.cols;c++) a.push([r,c]); return a; };
-async function ocAttack(spec,why){ const T=ocTargets(spec); setHi(T.cells.map(([r,c])=>key(r,c)),why); refresh(); await sleep(500); if(T.pls.length) await ocFx(spec.attack==="line"?"line":"rico",{to:T.pls.map(p=>({r:p.r,c:p.c}))});
+async function ocAttack(spec,why){ const T=ocTargets(spec); setHi(T.cells.map(([r,c])=>key(r,c)),why); refresh(); await sleep(500); { const o=bossPiece(); const blind=T.pls.filter(pl=>!lineClear(o,pl)); if(blind.length) await bossAbility("ocelot","Ricochet Shot",`${blind.map(nameOf).join(" and ")} ${blind.length>1?"aren't":"isn't"} in his line of sight — the shot bounces to reach them`,{repeat:true}); } if(T.pls.length) await ocFx(spec.attack==="line"?"line":"rico",{to:T.pls.map(p=>({r:p.r,c:p.c}))});
   if(!T.pls.length){ addLog(`${bossPiece().label} — ${why}: nobody in the line of fire`); return; } await bossAttack(T.pls,why); }
 async function runBossCard(card,mode,info){ const b=bossPiece(); if(!b) return;
   if(b.boss==="tank") return runTankCard(card,mode,info);
@@ -4410,7 +4426,7 @@ async function tankMove(t,dir,n,bonus){ for(let i=0;i<n;i++){ t=P(t.id); let r2=
     if(r2<1||c2<1||r2>S.st.rows-2||c2>S.st.cols-2){ dir=(dir+2)%4; addLog(`The Tank hits the edge and reverses (${ARW[dir]})`); r2=t.r+DR[dir]; c2=t.c+DC[dir]; }
     const old=new Set(tankCells(t).map(x=>key(x.r,x.c))); commit(s=>{ const q=s.pieces.find(x=>x.id===t.id); q.r=r2; q.c=c2; (s.treads=s.treads||[]).push([r2,c2]); if(s.treads.length>40) s.treads.shift(); });
     const nw=tankCells(P(t.id)).filter(x=>!old.has(key(x.r,x.c)));
-    for(const pl of S.st.pieces.filter(isPlayer).filter(pl=>nw.some(x=>x.r===pl.r&&x.c===pl.c))){ addLog(`RUNOVER! The Tank rolls over ${nameOf(pl)}`); addFx(pl.r,pl.c,"boom",0); hurt(P(pl.id),1+(bonus||0)); }
+    for(const pl of S.st.pieces.filter(isPlayer).filter(pl=>nw.some(x=>x.r===pl.r&&x.c===pl.c))){ await bossAbility("tank","Runover",`it rolls over ${nameOf(pl)}`); addLog(`RUNOVER! The Tank rolls over ${nameOf(pl)}`); addFx(pl.r,pl.c,"boom",0); hurt(P(pl.id),1+(bonus||0)); }
     for(const x of nw) await mineCheck(x.r,x.c,P(t.id)); await sleep(170); } }
 function nearestEmpty(r,c){ const seen=new Set([key(r,c)]); let fr=[[r,c]]; while(fr.length){ const nx=[]; for(const [a,b] of fr) for(const d of D4){ const r2=a+DR[d], c2=b+DC[d], k=key(r2,c2); if(seen.has(k)||!inBounds(r2,c2)) continue; seen.add(k); if(!blocked(r2,c2)&&!figureAt(r2,c2)) return {r:r2,c:c2}; nx.push([r2,c2]); } fr=nx; } return null; }
 async function runTankCard(card,mode){ let t=bossPiece(); if(mode!=="action") return;
@@ -4425,7 +4441,7 @@ async function runTankCard(card,mode){ let t=bossPiece(); if(mode!=="action") re
     const d=pl.r<t.r?0:2; let moved=0; for(let i=0;i<(card.push||3);i++){ const q=P(pl.id), r2=q.r+DR[d]; if(!inBounds(r2,q.c)||blocked(r2,q.c)||figureAt(r2,q.c,q.id)) break; commit(s=>{ s.pieces.find(x=>x.id===q.id).r=r2; }); moved++; await sleep(120); }
     addLog(`The blast throws ${nameOf(pl)} ${moved} space${moved===1?"":"s"} away from the Tank`); if(moved<(card.push||3)){ addLog(`${nameOf(pl)} slams into something: +1 damage`); hurt(P(pl.id),1); } } }
 function tankGrenade(t,r,c){ const v=TANK_GRENADE[r-t.r+1][c-t.c+1], n=parseInt(v), star=/\*/.test(v); let bonus=0;
-  if(star&&S.st.bdeck&&S.st.bdeck.draw.length){ const card=takeBossCard(false); bonus=card.bonus||0; revealCard("boss",card,{boss:"tank"}); addLog(`★ Weak spot! Boss card revealed — Grenade Bonus Damage +${bonus}`); }
+  if(star&&S.st.bdeck&&S.st.bdeck.draw.length){ bossAbility("tank","Weak Spot","the grenade hit a * square"); const card=takeBossCard(false); bonus=card.bonus||0; revealCard("boss",card,{boss:"tank"}); addLog(`★ Weak spot! Boss card revealed — Grenade Bonus Damage +${bonus}`); }
   addLog(`💥 Grenade hits the Tank ${r===t.r&&c===t.c?"dead center":(r===t.r||c===t.c)?"on an edge":"on a corner"}: ${n}${bonus?` + ${bonus} bonus`:""} damage`); hurt(P(t.id),n+bonus); }
 // boss damage hooks: victory, and Ocelot's reaction
 function hurt(p,n,ko){ if(!p) return; hurtBase(p,n,ko); const q=P(p.id); if(!q||q.type!=="boss") return;
@@ -4588,6 +4604,7 @@ async function guardReaction(g){
 }
 // "That Hurt!" by hand: fix-by-hand mode, checked when you tap Done
 async function afterBossDamage(){ const pend=S.pendingReact; if(!pend||S.sim) return; S.pendingReact=null; const b=bossPiece(); if(!b||b.boss!=="ocelot"||(b.dmg||0)>=b.hp) return;
+  await bossAbility("ocelot","That Hurt!",`he took ${pend.dmg} damage`,{draw:true});
   const card=bossCard(S.st.bdeck.draw[0]); const toTop=!!(card.react&&card.react.toTop); takeBossCard(toTop,true);
   addLog(`"That Hurt!" — ${b.label} reacts (${pend.dmg} damage)`); revealCard("boss",card,{boss:b.boss,mode:"react"});
   bossPreview(card,true); const mode=await cardPopup("boss",card,{boss:b.boss,mode:"react"},`"That Hurt!" — ${b.label} reacts`);
@@ -5452,7 +5469,7 @@ function njFree(r,c,selfId){ return inBounds(r,c)&&!blocked(r,c)&&!figureAt(r,c,
 function njNumFree(n,selfId){ for(let i=0;i<8;i++){ const k=((n-1+i)%8)+1, s=numSq(k); if(s&&njFree(s.r,s.c,selfId)) return {k,...s}; } return null; }
 async function njPlace(r,c,why){ const b=NJ(); if(!b) return; const from=sq(b.r,b.c); if(b.r===r&&b.c===c){ addLog(`Ninja stays at ${from} (${why})`); return; }
   addFx(b.r,b.c,"flash",0); commit(s=>{ const q=s.pieces.find(x=>x.id===b.id); q.r=r; q.c=c; }, `Ninja ${from} → ${sq(r,c)} (${why})`); addFx(r,c,"flash",0); await sleep(380); }
-async function njPlaceNum(n,why){ const b=NJ(); const t=njNumFree(n,b.id); if(!t){ addLog(`Ninja: no free numbered space — he stays put`); return; }
+async function njPlaceNum(n,why){ const b=NJ(); const t=njNumFree(n,b.id); if(!t){ addLog(`Ninja: no free numbered space — he stays put`); return; } if(t.k!==n) await bossAbility("ninja","Hurry Up and Catch Me!",`#${n} is taken, so he goes to #${t.k}`);
   await njPlace(t.r,t.c,`${why} → #${t.k}${t.k!==n?` (#${n} was taken)`:""}`); }
 const plHp=pl=>Math.max(0,pl.hp-(pl.dmg||0));
 function njLeast(list){ return list.slice().sort((a,b)=>plHp(a)-plHp(b)||(a.type==="snake"?-1:b.type==="snake"?1:0))[0]; }
@@ -5481,7 +5498,7 @@ async function njAttack(why){ const b=NJ(); if(!b||S.st.bossDown) return; const 
     if(r){ commit(()=>{}, `Ninja ATTACKS ${nameOf(pl)} → ${r.hits} hit${r.hits===1?"":"s"}`); if(r.hits) hurt(P(pl.id),r.hits); } else { EN.stop=true; return; } } }
 async function njShadow(num){ const t=njNumFree(num,null); if(!t){ addLog("No free numbered space for a Shadow"); return; }
   commit(s=>{ s.pieces.push({id:s.nextId++,type:"shadow",r:t.r,c:t.c}); }, `👤 A Shadow appears on #${t.k}${t.k!==num?` (#${num} was taken)`:""} (${sq(t.r,t.c)}) — the Ninja now rolls +${shadowsOf().length+0} black`);
-  if(shadowsOf().length>=4){ addLog("4 Shadows! Every player takes 1 damage and all Shadows vanish"); for(const pl of S.st.pieces.filter(isPlayer)) hurt(P(pl.id),1); commit(s=>{ s.pieces=s.pieces.filter(p=>p.type!=="shadow"); }); } }
+  if(shadowsOf().length>=4){ await bossAbility("ninja","Shadows","4 Shadows are out"); addLog("4 Shadows! Every player takes 1 damage and all Shadows vanish"); for(const pl of S.st.pieces.filter(isPlayer)) hurt(P(pl.id),1); commit(s=>{ s.pieces=s.pieces.filter(p=>p.type!=="shadow"); }); } }
 // a player who moves into or next to a Shadow removes it
 function njShadowSweep(cells){ const sh=shadowsOf(); if(!sh.length) return; const gone=sh.filter(s=>cells.some(c=>(c.r===s.r&&c.c===s.c)||(Math.abs(c.r-s.r)+Math.abs(c.c-s.c)===1&&!wallBetween(c.r,c.c,s.r,s.c))));
   if(gone.length) commit(s=>{ s.pieces=s.pieces.filter(p=>!gone.some(g=>g.id===p.id)); }, `👤 ${gone.length} Shadow${gone.length>1?"s":""} removed (${gone.map(g=>sq(g.r,g.c)).join(", ")})`); }
@@ -5507,14 +5524,15 @@ async function runNinjaCard(card,mode,info){ const b=NJ(); if(!b) return;
 { const _ab=afterBossDamage; afterBossDamage=async function(){ const b=NJ(); if(!b) return _ab();
     const pend=S.pendingReact; if(!pend||S.sim) return; S.pendingReact=null; if((b.dmg||0)>=b.hp) return;
     if(!(pend.hits||[]).includes(2)){ return; }
+    await bossAbility("ninja","Hurt Me More!","that attack dealt him exactly 2 damage",{draw:true});
     const card=bossCard(S.st.bdeck.draw[0]); takeBossCard(false,true); addLog(`"Hurt Me More!" — exactly 2 damage, the Ninja reacts`); revealCard("boss",card,{boss:"ninja",mode:"react"});
     const mode=await cardPopup("boss",card,{boss:"ninja",mode:"react"},`"Hurt Me More!" — the Ninja reacts`);
     if(mode==="auto") await runNinjaCard(card,"react",pend); else addLog("Reaction played by hand"); refresh(); }; }
-{ const _et=endTurn; endTurn=async function(p,opts){ const r=await _et(p,opts); if(NJ()&&!S.st.failed&&!S.st.bossDown&&isPlayer(p)) await njAttack(`end of ${nameOf(p)}'s turn`); return r; }; }
+{ const _et=endTurn; endTurn=async function(p,opts){ const r=await _et(p,opts); if(NJ()&&!S.st.failed&&!S.st.bossDown&&isPlayer(p)){ const b=NJ(); if(njHits(b.r,b.c).length) await bossAbility("ninja","Basis of All Combat",`${nameOf(p)}'s turn ended — he strikes everyone next to him`,{repeat:true}); await njAttack(`end of ${nameOf(p)}'s turn`); } return r; }; }
 { const _dm=doMove; doMove=async function(p,kind,path){ const from={r:p.r,c:p.c}; const r=await _dm(p,kind,path); if(NJ()&&isPlayer(p)) njShadowSweep([from,...(path||[])]); return r; }; }
 { const _fm=focusMove; focusMove=async function(p,to){ const r=await _fm(p,to); const q=P(p.id); if(NJ()&&q&&isPlayer(q)) njShadowSweep([{r:q.r,c:q.c}]); return r; }; }
 // weapons/explosives can't target him at all (clear message instead of a wasted action)
-{ const _ds=doShoot; doShoot=async function(p,g,...a){ if(g&&g.type==="boss"&&g.boss==="ninja") throw "only Hand-to-Hand and Combo Attacks can hurt the Ninja"; return _ds(p,g,...a); }; }
+{ const _ds=doShoot; doShoot=async function(p,g,...a){ if(g&&g.type==="boss"&&g.boss==="ninja"){ await bossAbility("ninja","Basis of All Combat","shots can't hurt him"); throw "only Hand-to-Hand and Combo Attacks can hurt the Ninja"; } return _ds(p,g,...a); }; }
 // board: numbered spaces + Shadow tokens
 function drawNums(){ const N=S.st.nums; if(!N) return; ctx.save(); ctx.textAlign="center"; ctx.textBaseline="middle";
   for(const k in N){ const [r,c]=N[k], x=c*CS, y=r*CS; ctx.fillStyle="rgba(210,230,240,.22)"; ctx.font=`bold ${Math.round(CS*0.62)}px Rajdhani,system-ui`; ctx.fillText(k,x+CS/2,y+CS/2+2);
@@ -5670,7 +5688,7 @@ function mtTry(b,n,d){ if(n<=0) return null; let r=b.r, c=b.c; const path=[];
   let g=0; while(figureAt(r,c,b.id)&&g++<9){ const r2=r+DR[d], c2=c+DC[d]; if(!inBounds(r2,c2)||blocked(r2,c2)||wallBetween(r,c,r2,c2)) return null; r=r2; c=c2; path.push({r,c}); }
   return path; }
 async function mtMove(n,d){ let b=MT(); let path=mtTry(b,n,d), dd=d, nn=n;
-  if(!path){ dd=(d+2)%4; nn=n-1; path=mtTry(b,nn,dd); if(path) addLog(`Levitation: he can't move ${n} ${DIRN[d]}, so he moves ${nn} ${DIRN[dd]} instead`); }
+  if(!path){ dd=(d+2)%4; nn=n-1; path=mtTry(b,nn,dd); if(path){ addLog(`Levitation: he can't move ${n} ${DIRN[d]}, so he moves ${nn} ${DIRN[dd]} instead`); await bossAbility("mantis","Levitation",`he can't move ${n} ${DIRN[d]}, so he moves ${nn} ${DIRN[dd]}`,{repeat:true}); } }
   if(!path){ addLog(`Mantis can't move ${n} ${DIRN[d]} or ${n-1} ${DIRN[(d+2)%4]} — he stays at ${sq(b.r,b.c)}`); }
   else { const from=sq(b.r,b.c); for(const s of path){ commit(st=>{ const q=st.pieces.find(x=>x.id===b.id); q.r=s.r; q.c=s.c; }); await sleep(170); }
     b=MT(); addLog(`Mantis floats ${nn} ${DIRN[dd]}: ${from} → ${sq(b.r,b.c)}`); }
@@ -5755,11 +5773,18 @@ function drawMantisFx(){ const s=S.st.mt, fx=s&&s.fx, b=MT(); if(!fx||!b) return
   ctx.restore(); }
 { const _dm8=drawMantis; drawMantis=function(){ _dm8(); try{ drawMantisFx(); }catch(e){} }; }
 setInterval(()=>{ const f=S.st&&S.st.mt&&S.st.mt.fx; if(f&&Date.now()-f.t0<(MTFX_DUR[f.kind]||1500)+200&&!document.hidden) render(); },40);
+
+function powerCard(why){ const t=mtTrack(); if(S.sim) return Promise.resolve(); const card={boss:"mantis",title:`Psychokinesis · ${t.name}`,desc:t.rule,why};
+  addLog(`🔮 Psychokinesis ${t.name}: ${t.rule}${why?` (${why})`:""}`); revealCard("ability",card);
+  return new Promise(res=>{ modalOn(); const box=document.getElementById("rollbox");
+    box.innerHTML=`<div class="rb-title">🔮 Mantis's active power</div><div style="border:3px solid ${t.col};border-radius:12px;box-shadow:0 0 18px ${t.col}">${abilityHtml(card)}</div>${aiCopyRow()}<div class="row"><button class="on" id="ab-go" style="flex:1">Continue</button></div>`;
+    box.style.display="block"; wireAiCopy(box); box.querySelector("#ab-go").onclick=()=>{ box.style.display="none"; modalOff(); closeReveal(); res(); }; }); }
 // after an attack on him: the dashboard decides whether he reacts
 async function mtAttacked(p,dmg,roll){ const b=MT(); if(!b||S.st.bossDown||(b.dmg||0)>=b.hp) return; const tr=mtS().tru;
   if(tr&&dmg<2) return;
   await mtDown(tr?`"Can You Hear the Screams?" — ${dmg} damage`:`"It's Useless" — ${nameOf(p)} attacked him`);
   if(!S.st.bdeck||!S.st.bdeck.draw.length) return;
+  await bossAbility("mantis",tr?"\"Can You Hear the Screams?\"":"\"It's Useless, I Told You\"",tr?`that attack dealt him ${dmg} damage`:`${nameOf(p)} attacked him — the marker moved down to ${mtTrack().name}`,{draw:true});
   const card=bossCard(S.st.bdeck.draw[0]); takeBossCard(false,true); revealCard("boss",card,{boss:"mantis",mode:"react"});
   const mode=await cardPopup("boss",card,{boss:"mantis",mode:"react"},tr?`"Can You Hear the Screams?" — Mantis reacts`:`"It's Useless, I told you." — Mantis reacts`);
   if(mode==="auto") await runMantisCard(card,"react",{p,dmg,roll}); else addLog("Reaction played by hand"); refresh(); }
@@ -5772,22 +5797,22 @@ function mtCanAttack(p){ const b=MT(), t=mtTrack(); if(t.k==="purple"&&p.c!==b.c
 { const _rp=rollPrompt; rollPrompt=async function(o){ const r=await _rp(o); if(r&&o&&!o.mtFriendly) S.mtLastRoll=r;
     // YELLOW: a player's ! makes them attack the other player, once per turn
     if(r&&r.bang&&MT()&&mtTrack().k==="yellow"&&o&&o.kind!=="enemy"&&o.kind!=="boss"&&!o.mtFriendly){ const who=(o.by&&isPlayer(o.by)&&o.by)||(flow().active&&P(flow().active));
-      if(who&&isPlayer(who)&&!tt(who).mtY){ commit(st=>{ st.tt[who.id].mtY=true; }); const tg=otherPl(who)||who;
+      if(who&&isPlayer(who)&&!tt(who).mtY){ commit(st=>{ st.tt[who.id].mtY=true; }); const tg=otherPl(who)||who; await powerCard(`${nameOf(who)} rolled a !`);
         const fr=await _rp({attacker:who,target:P(tg.id),kind:"enemy",w:0,b:1,vs:defOf(tg),mtFriendly:true,why:`YELLOW power — ${nameOf(who)} rolled a ! and must attack ${tg.id===who.id?"themself":nameOf(tg)} (1 black vs Defense ${defOf(tg)})`});
         if(fr){ commit(()=>{}, `🔮 Mantis takes over ${nameOf(who)}: attacks ${tg.id===who.id?"themself":nameOf(tg)} → ${fr.hits} hit${fr.hits===1?"":"s"}`); if(fr.hits) hurt(P(tg.id),fr.hits); } } }
     return r; }; }
 { const _fs=focusSources; focusSources=function(owner,dice){ if(MT()&&(mtTrack().k==="red"||S.mtNoFocus)&&owner&&isPlayer(owner)) return []; return _fs(owner,dice); }; }
-{ const _df=doFocus; doFocus=async function(p,...a){ if(MT()&&mtTrack().k==="red") throw "RED power: no Focus tokens or Focus actions while the marker is on red"; return _df(p,...a); }; }
+{ const _df=doFocus; doFocus=async function(p,...a){ if(MT()&&mtTrack().k==="red"){ await powerCard("you tried to use Focus"); } if(MT()&&mtTrack().k==="red") throw "RED power: no Focus tokens or Focus actions while the marker is on red"; return _df(p,...a); }; }
 { const _ua=useAction; useAction=function(p,kind,extra){ const t=S.st.tt&&S.st.tt[p.id]; if(MT()&&t&&t.mustDash){ if(kind!=="dash") return `Confusion: ${nameOf(p)}'s next action must be a Dash`; const e=_ua(p,kind,extra); if(!e) t.mustDash=false; return e; } return _ua(p,kind,extra); }; }
-{ const _da=doAttack; doAttack=async function(p,kind,g,note){ const b=MT(); if(b&&g&&g.id===b.id){ const no=mtCanAttack(p); if(no) throw no; const d0=b.dmg||0; S.mtLastRoll=null; const res=await _da(p,kind,g,note); const q=P(b.id); await mtAttacked(p,q?(q.dmg||0)-d0:0,S.mtLastRoll); return res; } return _da(p,kind,g,note); }; }
-{ const _ds=doShoot; doShoot=async function(p,g,...a){ const b=MT(); if(b&&g&&g.id===b.id){ const no=mtCanAttack(p); if(no) throw no; const d0=b.dmg||0; S.mtLastRoll=null; const res=await _ds(p,g,...a); const q=P(b.id); await mtAttacked(p,q?(q.dmg||0)-d0:0,S.mtLastRoll); return res; } return _ds(p,g,...a); }; }
+{ const _da=doAttack; doAttack=async function(p,kind,g,note){ const b=MT(); if(b&&g&&g.id===b.id){ const no=mtCanAttack(p); if(no){ await powerCard(no); throw no; } const d0=b.dmg||0; S.mtLastRoll=null; const res=await _da(p,kind,g,note); const q=P(b.id); await mtAttacked(p,q?(q.dmg||0)-d0:0,S.mtLastRoll); return res; } return _da(p,kind,g,note); }; }
+{ const _ds=doShoot; doShoot=async function(p,g,...a){ const b=MT(); if(b&&g&&g.id===b.id){ const no=mtCanAttack(p); if(no){ await powerCard(no); throw no; } const d0=b.dmg||0; S.mtLastRoll=null; const res=await _ds(p,g,...a); const q=P(b.id); await mtAttacked(p,q?(q.dmg||0)-d0:0,S.mtLastRoll); return res; } return _ds(p,g,...a); }; }
 // his reactions are handled above, not by the generic "That Hurt!"
 { const _ab=afterBossDamage; afterBossDamage=async function(){ if(MT()){ S.pendingReact=null; return; } return _ab(); }; }
 // the dashboard on the Boss tab follows whichever side is in play
 { const _bp=renderBossPane; renderBossPane=function(){ const b=MT(); if(b) BOSSES.mantis.notes=mtS().tru?MT_TRUE_NOTES:BOSSES.mantis.notes0; return _bp(); }; BOSSES.mantis.notes0=BOSSES.mantis.notes.slice(); }
 
 // ---- the Psychokinesis meter (boss bar) ----
-function mtMeterHtml(){ const s=mtS(); return `<span class="mt-meter" title="Psychokinesis track">${MT_TRACK.map((t,i)=>`<i class="${i===s.pk?"on":""}" style="--c:${t.col}">${i===s.pk?"■":""}</i>`).join("")}<b style="color:${MT_TRACK[s.pk].col}">${MT_TRACK[s.pk].name}</b></span>`; }
+function mtMeterHtml(){ const s=mtS(), t=MT_TRACK[s.pk]; return `<span class="mt-meter" title="Psychokinesis track">${MT_TRACK.map((x,i)=>`<i class="${i===s.pk?"on":""}" style="--c:${x.col}">${i===s.pk?"■":""}</i>`).join("")}</span><span class="mt-power" style="--c:${t.col}"><small>🔮 ACTIVE POWER</small>${esc(t.rule)}</span>`; }
 { const _bb=bossBarHtml; bossBarHtml=function(b){ const h=_bb(b); return b&&b.boss==="mantis"?h+mtMeterHtml():h; }; }
 { const _bp2=renderBossPane; renderBossPane=function(){ _bp2(); const b=MT(), el=document.getElementById("pane-boss"); if(!b||!el) return; const s=mtS();
     const box=document.createElement("div"); box.innerHTML=`<div class="sh">Psychokinesis track</div><div class="mt-track">${MT_TRACK.map((t,i)=>`<div class="mt-row ${i===s.pk?"on":""}"><span class="mt-sw" style="background:${t.col}">${i===s.pk?"<i class='mt-cube'></i>":""}</span><span>${esc(t.rule)}</span></div>`).join("")}</div>
@@ -5977,6 +6002,48 @@ function testUnlock(){ const c=S.st&&S.st.camp; if(!isTestCamp(c)) return; const
   if(miss.length||eq.length){ c.unlocked.push(...miss); eq.forEach(k=>c.memory.push({id:"mt"+k,k,slot:"test:"+k,no:EQUIP[k].no||"",from:"TEST campaign"})); try{ saveCamp(); }catch(e){} } }
 { const _nc=newCampaign; newCampaign=function(name){ const r=_nc(name); if(isTestCamp(S.st.camp)){ testUnlock(); addLog("🧪 TEST campaign — every mission unlocked, every equipment card in the Memory Box"); refresh(); } return r; }; }
 { const _r=render; render=function(){ try{ testUnlock(); }catch(e){} return _r.apply(this,arguments); }; }
+
+// =====================================================================
+// v10.13 — boss ability cards: whenever a boss ability kicks in, a card shows what it is and why
+// =====================================================================
+const BOSS_ABILITIES={
+  ocelot:{ "That Hurt!":"When a player damages Ocelot on their turn, he reveals the top card of his Boss deck and does its Reaction, then the card goes to the bottom.",
+           "Ricochet Shot":"Ocelot doesn't need line of sight. His bullets bounce off the walls to reach you.",
+           "Elusive":"Ocelot only moves along his dotted path, stop to stop, skipping any stop with a figure on it, and faces that stop's arrow." },
+  tank:{ "Armored":"Only missiles, mines and grenades can hurt the Tank. It can't be leapfrogged.",
+         "Runover":"Each player whose space the Tank rolls into takes 1 damage and is shoved to the nearest empty space.",
+         "Weak Spot":"A grenade landing on an edge or the center (marked *) also deals the Bonus Damage printed on the next Boss card." },
+  ninja:{ "Basis of All Combat":"Only Hand-to-Hand and Combo Attacks hurt the Ninja. At the end of every player's turn he attacks everyone next to him, diagonals too.",
+          "Hurt Me More!":"When one attack deals the Ninja exactly 2 damage, he reveals the top card of his Boss deck and does its Reaction, then the card goes to the bottom.",
+          "Hurry Up and Catch Me!":"If the Ninja or a Shadow would land on a numbered space that's taken, it uses the next number instead (1 comes after 8).",
+          "Shadows":"Each Shadow adds 1 black die to his attacks. If 4 or more Shadows are ever out, every player takes 1 damage and all Shadows vanish." },
+  mantis:{ "\"It's Useless, I Told You\"":"Every time anyone attacks Mantis, the Psychokinesis marker moves down 1 step. Then he reveals the top card of his Boss deck and does its Reaction, and the card goes to the bottom.",
+           "\"Can You Hear the Screams?\"":"Every time one attack deals Mantis 2 or more damage, the Psychokinesis marker moves down 1 step. Then he reveals the top card of his Boss deck and does its Reaction, and the card goes to the bottom.",
+           "Levitation":"Mantis floats through furniture and leapfrogs players. If he can't move the full distance shown, he moves 1 fewer space the opposite way. If nobody is in his sight after moving, he turns right until someone is." } };
+S.abMute={};
+function abilityHtml(c){ const B=BOSSES[c.boss]||{name:"Boss"}; return `<div class="gcard2 boss abil"><div class="gc-head">⚡ ${esc((B.name||"Boss").split(" (")[0].toUpperCase())} · ABILITY</div><div class="ab-title">${esc(c.title)}</div><div class="ab-desc">${esc(c.desc)}</div>${c.why?`<div class="ab-why">▶ ${esc(c.why)}</div>`:""}</div>`; }
+{ const _ch2=cardHtml; cardHtml=function(kind,c,extra){ if(kind==="ability") return abilityHtml(c); return _ch2(kind,c,extra); }; }
+// show an ability card; opts.draw = the button draws his Boss deck; opts.repeat = can be hidden for the rest of the fight
+function bossAbility(boss,title,why,opts){ opts=opts||{}; const desc=(BOSS_ABILITIES[boss]||{})[title]||"";
+  addLog(`⚡ ${(BOSSES[boss]||{name:boss}).name.split(" (")[0]} — ${title}${why?`: ${why}`:""}`);
+  if(S.sim||(opts.repeat&&S.abMute[boss+title])) return Promise.resolve();
+  const card={boss,title,desc,why}; revealCard("ability",card);
+  return new Promise(res=>{ modalOn(); const box=document.getElementById("rollbox");
+    box.innerHTML=`<div class="rb-title">⚡ Boss ability</div>${abilityHtml(card)}${aiCopyRow()}
+      <div class="row"><button class="on" id="ab-go" style="flex:1">${opts.draw?"🃏 Draw from his Boss deck":"Continue"}</button>${opts.repeat?`<button class="sm" id="ab-mute">Got it — don't show again this fight</button>`:""}</div>`;
+    box.style.display="block"; wireAiCopy(box);
+    const done=()=>{ box.style.display="none"; modalOff(); closeReveal(); res(); };
+    box.querySelector("#ab-go").onclick=done; const m=box.querySelector("#ab-mute"); if(m) m.onclick=()=>{ S.abMute[boss+title]=1; done(); }; }); }
+
+// the report screen can step aside so you can study the board as it ended (just on this device; nothing changes)
+{ const _rs=renderScreen; renderScreen=function(){ const r=_rs.apply(this,arguments); const el=document.getElementById("scr"); let bar=document.getElementById("endbar");
+    const on=S.viewEnd&&S.st.screen==="report"; if(!on) S.viewEnd=false;
+    if(on&&el){ el.classList.remove("open");
+      if(!bar){ bar=document.createElement("div"); bar.id="endbar"; document.body.appendChild(bar); }
+      const res=S.st.report||{}; bar.innerHTML=`<span>${res.result==="cleared"?"✓ Mission cleared":"✖ Mission failed"} — this is the board as it ended</span><button class="on" id="eb-back">← Back to the report</button>`;
+      bar.style.display="flex"; bar.querySelector("#eb-back").onclick=()=>{ S.viewEnd=false; renderScreen(); }; }
+    else if(bar) bar.style.display="none";
+    return r; }; }
 // ---- AI text: codec numbers printed on what the players can see, and the table things they can ask about ----
 const BOSS_CODECS={mantis:{"Mantis dashboard (corner)":"02.02","his Defense value":"02.03","Levitation":"03.13","Psychokinesis track":"03.15"}};
 { const _btc=boardText; boardText=function(who,quick){ let t=_btc(who,quick); const L=[];
