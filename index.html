@@ -2289,7 +2289,7 @@ async function doShoot_old(p,g,note,wname,extra){
   const r=await rollPrompt({by:p,tgt:g,kind:"weapon",w:(E.w||1)+boost,b:0,vs:defOf(g),why:`${nameOf(p)} shoots ${nameOf(g)} with ${E.name} (LOUD)`,note}); if(!r) throw "shot cancelled";
   spend(p,"shoot",false);
   commit(st=>{ const q=st.pieces.find(x=>x.id===p.id), qe=q.equip[ei]; if(E.charges!=null) qe.ch=Math.max(0,(qe.ch||0)-(E.boost?boost:1)); }, `${nameOf(p)} SHOOT ${nameOf(g)} with ${E.name}${boost?` (+${boost} charge)`:""} → ${r.hits} hit${r.hits===1?"":"s"} (LOUD)`); S.lastRoll=r;
-  applyHits(p,g,r,!!E.ko); await vrAfterAttacked(p,g,r);
+  applyHits(p,g,r,false); await vrAfterAttacked(p,g,r);
   playerToken(P(p.id),"q"); addLog(`${nameOf(p)}'s shot is LOUD → attention token under ${nameOf(p)} at ${sq(p.r,p.c)} (? side if it wasn't on the map; a ! stays a !)`);
   if(r.bang) addLog(`The white "!" also draws attention here — the token is already under ${nameOf(p)}, so nothing more happens`); refresh();
   return `shoot: ${r.hits} hit(s), attention token placed (loud)`;
@@ -3350,7 +3350,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="10.28";
+const APP_VERSION="10.30";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
@@ -4335,7 +4335,8 @@ async function doShoot(p,g,note,wname,extra){
     note:[note,trip?`⚠ This shot crosses the trip wires — every "!" rolled deals 1 damage to ${S.st.hostage.name}`:""].filter(Boolean).join(" · ")}); if(!r) throw "shot cancelled";
   spend(p,"shoot",false); if(cost>1) commit(st=>{ st.tt[p.id].used+=cost-1; });
   commit(st=>{ const q=st.pieces.find(x=>x.id===p.id), qe=q.equip[ei]; if(E.charges!=null&&!(inf&&!E.boost)) qe.ch=Math.max(0,(qe.ch||0)-(E.boost?boost:1)); }, `${nameOf(p)} SHOOT ${nameOf(g)} with ${E.name}${boost?` (+${boost} charge)`:""}${inf&&E.charges!=null?" (Bandana: no ammo used)":""} → ${r.hits} hit${r.hits===1?"":"s"}${loud?" (LOUD)":""}`); S.lastRoll=r;
-  applyHits(p,g,r,false); await vrAfterAttacked(p,g,r);
+  if(E.tranq){ const six=(r.dice||[]).some(d=>d.v===6&&!d.mod), n=r.hits?(six?2:1):0; if(n) addLog(`Tranquilizer: ${six?"unmodified 6 → 2 KO damage":"hit → 1 KO damage"}`); applyHits(p,g,Object.assign({},r,{hits:n}),true); }
+  else applyHits(p,g,r,!!E.ko); await vrAfterAttacked(p,g,r);
   if(trip&&r.bang) await hostageHit(r.bang,`${nameOf(p)}'s shot across the trip wires`);
   if(loud&&!S.st.bossStage){ playerToken(P(p.id),"alert"); addLog(`${nameOf(p)}'s shot is LOUD → ! under ${nameOf(p)}`); }
   else if(r.bang&&!S.st.bossStage){ playerToken(P(p.id),"q"); addLog(`${nameOf(p)} rolled a white "!" → draws attention (the shot itself was suppressed)`); }
@@ -6057,7 +6058,7 @@ LAYOUTS.tanker={
     note:"Free play · Deck A, Decks B–D and the Upper decks (mess hall, storage, bridge) — reach the bridge wing (Objective A)",
     rowStart:1,
     priority:"TL",
-    blue:13,
+    blue:20,
     red:7,
     map:["x......+....+.###..x","xS...+++#..#++....Sx","xS....#.####.####.Sx","xS+....+.++.+....+Sx","xS.xxxx##SS##xxxx.Sx","xS.xxxx.V..V.xxxx.Sx","xS....xxxBBxxx....Sx","..xx#.xxxBBxxx.#xx..","#.xx.+xxxxxxxx+.xx.#","..xx#.xxxxxxxx.#xx..","..xxx..........xxxE.","xxxxx..........xxxxx","xxxxx..........xxxxx","xxxxx..........xxxxx","xxxxx..+....+..xxxxx","xxxxxxxxxxxxxxxxxxxx","xxxxxxxxxSxxxxxxxxxx","xxxxxxx..Sxxxxxxxxxx","..#####..Sxx#####.#x","S.......++........Sx","SxxxxxxxxxxxxxxxxxSx","Sxxxx.........xxxxSx","S....+xxxxxxx+....Sx","S.#x#.xxxxxxx.xxx.Sx","..xxx.xxxxxxx.#xx..x","xxxxx+BBxxxxx.xxxxxx","xxxxx.BBxxxxx.xxxxxx","xxxx..xxxxxxx..xxxxx","xxxx.xxxxxxxxx.xxxxx","xxx#.xxxxxxxx#.xxxxx","xxx#.xxxxxxxx#.xxxxx","xxxx.xxxxxxxx#.xxxxx","xxxx.+.xxxxxx..xxxxx","xxxxx.xxxx..#.xxxxxx","xxxx#.........xxxxxx","xxxxxxxxxxxxxxxxxxxx","xxxxx.#...xxx....#xx","....x.+..Sxxx.#...xx","###.x....Sxxx.##..xx","...+..++.Sxxx.#...xx",".##.##++........#.xx",".##.##+.xxxxx...#.xx",".##.##..xxxxx.#...xx","...+..+...+...##..xx","xxxxxxxxxxSxxxxxxxxx","xxxxxx..xx.xxx..xxxx","xxxxxxx.##.###.xxxxx","xxxxxxx........xxxxx","xxxxxxx...###..xxxxx","xxxxxxx........xxxxx","xxxxxxxxxx..xxxxxxxx"],
     walls:["v:0,2","v:1,2","v:2,2","v:0,16","v:1,16","v:2,16","v:0,5","v:2,5","v:0,13","v:2,13","h:2,3","h:2,4","h:2,5","v:6,1","v:6,17","v:10,5","v:11,5","v:12,5","v:13,5","v:10,13","v:11,13","v:12,13","v:13,13","h:13,6","h:13,8","h:13,9","h:13,10","h:13,11","h:13,13","v:1,1","v:2,1","v:1,17","v:2,17","v:5,1","v:5,17","h:5,9","v:3,1","v:3,17","v:4,1","v:4,17","v:17,8","v:18,6","v:18,8","v:19,0","v:19,17","v:22,0","v:22,17","v:23,0","v:23,17","v:26,5","v:36,7","v:37,7","v:38,7","v:39,7","v:38,13","v:39,13","v:40,13","v:41,13","v:42,13","h:39,9","v:37,8","v:38,8","v:39,8","v:37,13","v:43,13","h:40,7"],
@@ -6197,7 +6198,7 @@ const c4At=(r,c)=>S.st.pieces.find(p=>p.type==="c4laser"&&p.r===r&&p.c===c);
     return t+`\nC4 LASER TRAP (house rule) at ${L.map(l=>sq(l.r,l.c)).join(", ")}: can't be stood on; guards can't cross it. A player may leapfrog over it (sneak/dash onto it lands on the far side, 1 space), then rolls 2 white dice — any ! is an immediate game over. Avoid it unless there's no other way.`; }; }
 
 // ---- MGS2 / Tanker campaign set-up: Snake starts with only a tranquilizer pistol; A = the Olga story, B = a cardboard box ----
-EQUIP.m9={name:"Tranquilizer Pistol (M9)",no:"MGS2-01",type:"Ranged weapon / Pistol",charges:null,act:"shoot",cost:1,w:1,loud:false,pistol:true,ko:true,wired:false,text:"Shoot (1): 1 white, a target in LOS. Silenced. Damage it deals to Guards is KO damage: they're knocked out, not killed. (MGS2 house item)"};
+EQUIP.m9={name:"Tranquilizer Pistol (M9)",no:"MGS2-01",type:"Ranged weapon / Pistol",charges:null,act:"shoot",cost:1,w:1,loud:false,pistol:true,ko:true,tranq:true,wired:false,text:"Shoot (1): 1 white, a target in LOS. Silenced. Only ever deals KO damage, never real damage: a hit is 1 KO damage, an unmodified 6 is 2 KO damage (drops a standard Guard in one shot). (MGS2 house item)"};
 EQUIP.usp={name:"USP (Olga's pistol)",no:"MGS2-02",type:"Ranged weapon / Pistol",charges:null,act:"shoot",cost:1,w:1,loud:true,pistol:true,wired:false,text:"Shoot (1): 1 white, a target in LOS. LOUD. Taken from Olga on the tanker's bridge wing. (MGS2 house item)"};
 { const tk=()=>!!(S&&S.st&&S.st.camp&&S.st.camp.kind==="tanker"); const s0=CHARS.snake.start, n0=CHARS.snake.startNote;
   Object.defineProperty(CHARS.snake,"start",{get(){ return tk()?["m9"]:s0; },configurable:true});
