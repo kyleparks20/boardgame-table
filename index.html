@@ -2829,7 +2829,7 @@ function openSeats(first){
   el.querySelectorAll("[data-seat]").forEach(b=>b.onclick=()=>{ commit(st=>{ st.seats=st.seats||{}; st.seats[b.dataset.seat]=b.dataset.v; }, `${b.dataset.seat} is played by ${b.dataset.v}`); openSeats(first); });
   el.querySelector("#seat-ok").onclick=()=>{ el.classList.remove("open"); openTurnPanel(true); };
 }
-function openTurnPanel(on){ const tp=document.getElementById("turnpanel"); const v=on==null?!tp.classList.contains("open"):on; if(v&&S.pane&&innerWidth<900) closeSheet(); tp.classList.toggle("open",v); document.body.classList.toggle("tp-open",v); saveLS("st-tp",v?"1":"0"); setTimeout(()=>{ fitView(); },230); renderTurnPanel(); }
+function openTurnPanel(on){ const tp=document.getElementById("turnpanel"); const v=on==null?!tp.classList.contains("open"):on; if(v&&S.pane&&innerWidth<900) closeSheet(); tp.classList.toggle("open",v); document.body.classList.toggle("tp-open",v); saveLS("st-tp",v?"1":"0"); setTimeout(()=>{ focusPlay(); },230); renderTurnPanel(); }
 // health + objective progress at the top of the Turn / Guards panel so nobody has to go hunting for them
 function renderTurnPanel(){ renderTurnPanelBase(); const el=document.getElementById("tp-body"); if(!el||S.st.failed||!S.st.pieces) return;
   const ps=S.st.pieces.filter(isPlayer); if(!ps.length) return; const st=S.st, sk=(st.run&&st.run.key)||st.stageKey, O=sk&&OBJ[sk];
@@ -3350,7 +3350,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="10.26";
+const APP_VERSION="10.27";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
@@ -6059,7 +6059,7 @@ LAYOUTS.tanker={
     priority:"TL",
     blue:13,
     red:7,
-    map:["x.............###..x","xS...+.+#..#+.....Sx","xS....#.####.####.Sx","xS+....+.++.+....+Sx","xS.xxxx##SS##xxxx.Sx","xS.xxxx.V..V.xxxx.Sx","xS....xxxBBxxx....Sx","..xx#.xxxBBxxx.#xx..","#.xx.+xxxxxxxx+.xx.#","..xx#.xxxxxxxx.#xx..","..xxx..........xxxE.","xxxxx..........xxxxx","xxxxx..........xxxxx","xxxxx..........xxxxx","xxxxx..+....+..xxxxx","xxxxxxxxxxxxxxxxxxxx","xxxxxxxxxSxxxxxxxxxx","xxxxxxx..Sxxxxxxxxxx","..#####..Sxx#####.#x","S.......++........Sx","SxxxxxxxxxxxxxxxxxSx","Sxxxx.........xxxxSx","S....+xxxxxxx+....Sx","S.#x#.xxxxxxx.xxx.Sx","..xxx.xxxxxxx.#xx..x","xxxxx+BBxxxxx.xxxxxx","xxxxx.BBxxxxx.xxxxxx","xxxx..xxxxxxx..xxxxx","xxxx.xxxxxxxxx.xxxxx","xxx#.xxxxxxxx#.xxxxx","xxx#.xxxxxxxx#.xxxxx","xxxx.xxxxxxxx#.xxxxx","xxxx.+.xxxxxx..xxxxx","xxxxx.xxxx..#.xxxxxx","xxxx#.........xxxxxx","xxxxxxxxxxxxxxxxxxxx","xxxxx.#...xxx....#xx","....x.+..Sxxx.#...xx","###.x....Sxxx.##..xx","...+..++.Sxxx.#...xx",".##.##++........#.xx",".##.##+.xxxxx...#.xx",".##.##..xxxxx.#...xx","...+..+...+...##..xx","xxxxxxxxxxSxxxxxxxxx","xxxxxx..xx.xxx..xxxx","xxxxxxx.##.###.xxxxx","xxxxxxx........xxxxx","xxxxxxx...###..xxxxx","xxxxxxx........xxxxx","xxxxxxxxxx..xxxxxxxx"],
+    map:["x......+....+.###..x","xS...++.#..#++....Sx","xS....#.####.####.Sx","xS+....+.++.+....+Sx","xS.xxxx##SS##xxxx.Sx","xS.xxxx.V..V.xxxx.Sx","xS....xxxBBxxx....Sx","..xx#.xxxBBxxx.#xx..","#.xx.+xxxxxxxx+.xx.#","..xx#.xxxxxxxx.#xx..","..xxx..........xxxE.","xxxxx..........xxxxx","xxxxx..........xxxxx","xxxxx..........xxxxx","xxxxx..+....+..xxxxx","xxxxxxxxxxxxxxxxxxxx","xxxxxxxxxSxxxxxxxxxx","xxxxxxx..Sxxxxxxxxxx","..#####..Sxx#####.#x","S.......++........Sx","SxxxxxxxxxxxxxxxxxSx","Sxxxx.........xxxxSx","S....+xxxxxxx+....Sx","S.#x#.xxxxxxx.xxx.Sx","..xxx.xxxxxxx.#xx..x","xxxxx+BBxxxxx.xxxxxx","xxxxx.BBxxxxx.xxxxxx","xxxx..xxxxxxx..xxxxx","xxxx.xxxxxxxxx.xxxxx","xxx#.xxxxxxxx#.xxxxx","xxx#.xxxxxxxx#.xxxxx","xxxx.xxxxxxxx#.xxxxx","xxxx.+.xxxxxx..xxxxx","xxxxx.xxxx..#.xxxxxx","xxxx#.........xxxxxx","xxxxxxxxxxxxxxxxxxxx","xxxxx.#...xxx....#xx","....x.+..Sxxx.#...xx","###.x....Sxxx.##..xx","...+..++.Sxxx.#...xx",".##.##++........#.xx",".##.##+.xxxxx...#.xx",".##.##..xxxxx.#...xx","...+..+...+...##..xx","xxxxxxxxxxSxxxxxxxxx","xxxxxx..xx.xxx..xxxx","xxxxxxx.##.###.xxxxx","xxxxxxx........xxxxx","xxxxxxx...###..xxxxx","xxxxxxx........xxxxx","xxxxxxxxxx..xxxxxxxx"],
     walls:["v:0,2","v:1,2","v:2,2","v:0,16","v:1,16","v:2,16","v:0,5","v:2,5","v:0,13","v:2,13","h:2,3","h:2,4","h:2,5","v:6,1","v:6,17","v:10,5","v:11,5","v:12,5","v:13,5","v:10,13","v:11,13","v:12,13","v:13,13","h:13,6","h:13,8","h:13,9","h:13,10","h:13,11","h:13,13","v:1,1","v:2,1","v:1,17","v:2,17","v:5,1","v:5,17","h:5,9","v:3,1","v:3,17","v:4,1","v:4,17","v:17,8","v:18,6","v:18,8","v:19,0","v:19,17","v:22,0","v:22,17","v:23,0","v:23,17","v:26,5","v:36,7","v:37,7","v:38,7","v:39,7","v:38,13","v:39,13","v:40,13","v:41,13","v:42,13","h:39,9","v:37,8","v:38,8","v:39,8","v:37,13","v:43,13","h:40,7"],
     arrows:{"6,10":0,"7,10":0,"7,9":1,"10,1":0,"1,3":1,"21,6":1,"21,12":3,"21,5":2,"21,13":2,"26,7":0,"25,7":3,"25,6":3,"39,16":0,"47,10":0},
     marks:{"7,10":"radio","25,7":"radio"},
@@ -6219,6 +6219,19 @@ function storyCard(title,html,btn){ return new Promise(res=>{ modalOn(); const b
     return r; }; }
 { const _bt2=boardText; boardText=function(who,quick){ let t=_bt2(who,quick); const W=S.st.pieces.filter(p=>p.type==="secdoor"&&p.walk); if(!W.length) return t;
     return t+`\nPASSAGE TILES (coloured, no finger; house rule): just move onto one to come out at its partner, no Interact: ${W.map(w=>sq(w.r,w.c)).join(", ")}.`; }; }
+
+// keep the camera on the map being played: on multi-zone stages, turn changes frame the turn player's zone instead of zooming out to the whole board
+function focusPlay(){ const zs=S.st.zones||[]; if(zs.length<2){ fitView(); return; }
+  const id=(S.st.flow&&S.st.flow.active)||S.sel; let p=id&&P(id); if(!p||!isPlayer(p)) p=S.st.pieces.find(isPlayer);
+  const z=p&&zoneOf(p.r,p.c); if(z) fitZone(z); else if(S.zoneView){ const v=zs.find(x=>x.name===S.zoneView); if(v) fitZone(v); else fitView(); } else fitView(); }
+{ const _stf=startTurn; startTurn=function(p,...a){ const r=_stf(p,...a); if(!S.sim) setTimeout(()=>{ const z=P(p.id)&&zoneOf(P(p.id).r,P(p.id).c); if(z&&(S.st.zones||[]).length>1) fitZone(z); },60); return r; }; }
+
+// multi-zone stages: automatic re-fits frame the turn player's map instead of zooming out to the whole board (Fit / ▦ All still show everything)
+{ const _fv=fitView; fitView=function(){ const zs=S.st.zones||[]; if(zs.length>1&&!S.userFit&&S.st.screen!=="report"){ const id=(S.st.flow&&S.st.flow.active)||S.sel; let p=id&&P(id); if(!p||!isPlayer(p)) p=S.st.pieces.find(isPlayer); const z=p&&zoneOf(p.r,p.c); if(z){ S.userFit=false; return fitZone(z); } } S.userFit=false; return _fv(); };
+  document.getElementById("zfit").onclick=()=>{ S.userFit=true; fitView(); }; }
+{ const _rz=renderZonebar; renderZonebar=function(...a){ const r=_rz(...a); const b=document.querySelector('#zonebar [data-zone=""]'); if(b){ const o=b.onclick; b.onclick=e=>{ S.userFit=true; o&&o(e); }; } return r; }; }
+{ const _et=endTurn; endTurn=async function(p,o){ const r=await _et(p,o); if(!S.sim&&(S.st.zones||[]).length>1) setTimeout(()=>focusPlay(),80); return r; }; }
+{ const _re=runEnemyPhase; runEnemyPhase=async function(c){ const r=await _re(c); if(!S.sim&&(S.st.zones||[]).length>1) setTimeout(()=>focusPlay(),80); return r; }; }
 // ---- Focus & abilities opens in the side sheet (slides in from the right, ✕ at the top), like the AI helper ----
 TITLES.focus="Focus & abilities";
 { const b=document.querySelector("#sheet .body"); if(b&&!document.getElementById("pane-focus")){ const d=document.createElement("div"); d.className="pane"; d.id="pane-focus"; b.appendChild(d); } }
