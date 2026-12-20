@@ -356,7 +356,7 @@ button.taken{text-decoration:line-through;opacity:.5}
 .gc-head{display:flex;align-items:center;gap:8px;padding:8px 12px;font-weight:800;letter-spacing:.06em;background:#2f8f8a;color:#fff}.gcard2.red .gc-head,.gcard2.react .gc-head,.gcard2.boss .gc-head{background:#b3261e}.gc-head span{margin-left:auto;font-size:11px;opacity:.85}
 .gc-sec{display:grid;grid-template-columns:28px 1fr;gap:2px 8px;padding:8px 12px;border-top:1px solid #0001;align-items:center}.gcard2.boss .gc-sec,.gcard2.react .gc-sec{border-color:#fff1}
 .gc-sec>b{grid-row:span 2;background:#2f8f8a;color:#fff;border-radius:6px;text-align:center;padding:4px 0;font-size:13px}.gcard2.red .gc-sec>b,.gcard2.boss .gc-sec>b{background:#b3261e}
-.gc-sec>span{font-weight:700}.gc-sec>i{grid-column:2;font-style:normal;font-size:12.5px;opacity:.8}
+.gc-sec>span{font-weight:700;display:flex;align-items:center;flex-wrap:wrap;gap:6px}.gc-sec>span .cd-chip{margin-left:auto}.gcard.over{min-height:300px;display:flex;flex-direction:column;justify-content:center}.gc-sec>i{grid-column:2;font-style:normal;font-size:12.5px;opacity:.8}
 .gc-nums{display:flex;gap:10px;grid-column:2}.gc-nums>div{flex:1;border-radius:8px;padding:4px 8px;font:800 30px/1 system-ui;text-align:center}.gc-nums .al{color:#c0392b;background:#c0392b14}.gc-nums .pa{color:#2f7fd6;background:#2f7fd614}.gc-nums small{display:block;font:700 10px system-ui;letter-spacing:.08em}
 .gr-sec{display:flex;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid #fff1;opacity:.45;font-size:13px}.gr-sec.on{opacity:1;background:#ffffff12}
 .gr-ico{flex:0 0 34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 18px system-ui;background:#2f7fd6;color:#fff}.gr-ico.a{background:#d0281c}.gr-ico.ko{background:#c9a227;color:#222}.gr-ico.dead{background:#7a1a1a}
@@ -465,6 +465,7 @@ button.taken{text-decoration:line-through;opacity:.5}
       <div class="card"><b>1 · Send the board to your AI</b>
         <div class="row"><label>It plays</label><select id="ai-who" style="flex:1"></select></div>
         <div class="row"><button class="on" id="ai-copy" style="flex:1">Copy full board</button><button id="ai-quick" style="flex:1">Copy quick update</button></div>
+        <div class="row"><button class="sm" id="ai-show" style="flex:1">📄 Show board text on screen</button></div><pre id="ai-pre" style="display:none;white-space:pre-wrap;max-height:50vh;overflow:auto;font-size:11px;background:#0b0f0e;padding:8px;border-radius:8px"></pre>
         <p class="muted" style="margin:0" id="ai-sent">Send the full board once per stage (map and walls). After that, quick updates are much shorter.</p>
         <p class="muted">Paste it to Claude, Muse, or any AI. It includes the map, walls, every piece and token, health, the deck, and how to reply.</p>
         <textarea id="ai-text" readonly style="display:none;min-height:160px"></textarea></div>
@@ -614,6 +615,9 @@ const EQUIP = {
   palkey:{name:"PAL Card Key",no:"#031",type:"Item / Card key",charges:null,passive:"Reroll 1 die on Interact rolls to unlock a door.",text:"Each time you roll for an Interact to unlock a door, you may reroll 1 die."},
   rifleSup:{name:"Rifle Suppressor",no:"#032",type:"Item / Weapon attachment",charges:null,attach:"rifle",passive:"Your Rifle isn't LOUD.",text:"Attach to a Rifle: that Rifle ignores LOUD."}
 };
+// starting gear belongs to its character (portrait on the card back): only that character may carry it. Rations are also a shared reward, so they stay open.
+(function(){ try{ Object.entries(CHARS).forEach(([t,C])=>(C.start||[]).forEach(k=>{ if(k!=="rations"&&EQUIP[k]&&!EQUIP[k].who) EQUIP[k].who=[t]; })); }catch(e){} })();
+
 // board pieces that equipment can put on the map (drawn with their own little icon; explosives get an explosion effect) — to be built
 const ITEM_TOKENS={c4:{name:"C-4",color:"#c0392b"},claymore:{name:"Claymore",color:"#c0392b"},timebomb:{name:"Time Bomb",color:"#2e86c1"},missile:{name:"Missile",color:"#c0392b"},rope:{name:"Rope",color:"#c0392b"},grenade:{name:"Grenade",color:"#c0392b"}};
 // bosses: atk = black dice, def = Defense, hp by number of players
@@ -995,6 +999,15 @@ function toBoard(clientX, clientY){
 }
 
 // ---------- rendering ----------
+// drag trail: squares the player drags over, in order; dragging back over the trail erases it; skipped squares are filled in (longer axis first)
+function trailAdd(d,r,c){ const T=d.trail; if(!T) return; let last=T[T.length-1]; if(last.r===r&&last.c===c) return;
+  const back=T.findIndex(t=>t.r===r&&t.c===c); if(back>=0){ T.length=back+1; return; }
+  while(last.r!==r||last.c!==c){ const dr=r-last.r, dc=c-last.c; const stepR=Math.abs(dr)>=Math.abs(dc)?Math.sign(dr):0, stepC=stepR?0:Math.sign(dc);
+    const n={r:last.r+stepR,c:last.c+stepC}; const b=T.findIndex(t=>t.r===n.r&&t.c===n.c); if(b>=0){ T.length=b+1; } else T.push(n); last=T[T.length-1]; } }
+function drawTrail(){ const d=S.drag; if(!d||!d.trail||d.trail.length<2||!d.moved) return; const p=P(d.id); if(!p||!isPlayer(p)) return;
+  ctx.save(); ctx.translate(M,M); d.trail.forEach((t,i)=>{ if(!i) return; const f=figureAt(t.r,t.c,p.id); ctx.fillStyle=f?"rgba(255,170,60,.35)":"rgba(120,200,255,.30)"; ctx.fillRect(t.c*CS+3,t.r*CS+3,CS-6,CS-6);
+    ctx.strokeStyle=f?"#ffb347":"#7fd4ff"; ctx.lineWidth=2; ctx.strokeRect(t.c*CS+3,t.r*CS+3,CS-6,CS-6); });
+  ctx.strokeStyle="#7fd4ff"; ctx.lineWidth=4; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.beginPath(); d.trail.forEach((t,i)=>{ const x=t.c*CS+CS/2, y=t.r*CS+CS/2; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke(); ctx.restore(); }
 function render(){
   const st=S.st, dpr=Math.min(2,window.devicePixelRatio||1), W=stage.clientWidth, H=stage.clientHeight;
   if(cv.width!==Math.round(W*dpr) || cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
@@ -1206,7 +1219,7 @@ cv.addEventListener("pointerdown",ev=>{
   if(!h.ok) return;
   if(S.pickSq) return;
   if(S.addType) return; // place on release (so a pinch can cancel)
-  if(S.tool==="move"){ const p=topPieceAt(h.r,h.c); if(p){ S.sel=p.id; const why=dragBlock(p); if(why){ S.dragWhy=why; } else S.drag={id:p.id,r:h.r,c:h.c,x:h.x,y:h.y,moved:false}; refresh(); } return; }
+  if(S.tool==="move"){ const p=topPieceAt(h.r,h.c); if(p){ S.sel=p.id; const why=dragBlock(p); if(why){ S.dragWhy=why; } else S.drag={id:p.id,r:h.r,c:h.c,x:h.x,y:h.y,moved:false,trail:[{r:p.r,c:p.c}]}; refresh(); } return; }
   if(S.tool!=="wall"&&S.tool!=="arrow"&&S.tool!=="radio"){ S.paintSnap=snapshot(); paint(h); render(); }
 });
 cv.addEventListener("pointermove",ev=>{
@@ -1219,7 +1232,7 @@ cv.addEventListener("pointermove",ev=>{
     gesture.d=d; gesture.mx=mx; gesture.my=my; return;
   }
   const h=toBoard(ev.clientX,ev.clientY); if(ev.pointerType==="mouse") S.hover=h.ok?h:null;
-  if(S.drag){ S.drag.x=h.x; S.drag.y=h.y; if(h.r!==S.drag.r||h.c!==S.drag.c) S.drag.moved=true; render(); return; }
+  if(S.drag){ S.drag.x=h.x; S.drag.y=h.y; if(h.r!==S.drag.r||h.c!==S.drag.c) S.drag.moved=true; if(h.ok) trailAdd(S.drag,h.r,h.c); render(); return; }
   if(S.paintSnap){ if(h.ok) paint(h); render(); return; }
   if(S.dragWhy){ if(tapStart&&!tapStart.warned&&Math.hypot(ev.clientX-tapStart.x,ev.clientY-tapStart.y)>10){ tapStart.warned=true; toast("✗ "+S.dragWhy); } return; }
   if(tapStart){ // one-finger drag on empty board = pan
@@ -1233,16 +1246,23 @@ function endPtr(ev){
   const h=toBoard(ev.clientX,ev.clientY);
   if(S.drag){
     const d=S.drag; S.drag=null; const p=P(d.id);
+    // tapping your own character during your turn brings the Turn panel back if it was closed
+    if(p&&!d.moved&&isPlayer(p)&&S.st.phase==="Player"&&!S.builder&&!S.handMode&&!S.st.report){ try{ const tp=document.getElementById("turnpanel"); if(tp&&!tp.classList.contains("open")&&isMine(p)) openTurnPanel(true); }catch(e){} }
     if(p && d.moved && h.ok && (h.r!==p.r||h.c!==p.c)){ const from=sq(p.r,p.c);
       if(isPlayer(p) && S.st.phase==="Player" && S.st.rules!==false && !S.handMode){
         const dist=Math.abs(h.r-p.r)+Math.abs(h.c-p.c);
+        // follow the traced drag path when there is one (a guard square + its landing count as 1 space)
+        const T=(d.trail||[]).slice(1); if(T.length&&T[T.length-1].r===h.r&&T[T.length-1].c===h.c){
+          const spaces=T.length-T.filter((t,i)=>i<T.length-1&&figureAt(t.r,t.c,p.id)).length;
+          (async()=>{ S.dropMove=true; try{ const msg=await runAction(`${spaces<=1?"sneak":"dash"} ${p.label} ${T.map(t=>sq(t.r,t.c)).join(" ")}`); toast(msg); }catch(e){ toast("✗ "+(e.message||e)); render(); } finally{ S.dropMove=false; } })();
+          tapStart=null; return; }
         const p1=movePlan(p,h.r,h.c,1), p2=p1?null:movePlan(p,h.r,h.c,2+((tt(p).dashBonus)||0)), plan=p1||p2;
         (async()=>{ S.dropMove=true; try{ const msg=await runAction(plan?`${p1?"sneak":"dash"} ${p.label} ${plan.map(s=>sq(s.r,s.c)).join(" ")}`:`${dist===1?"sneak":"dash"} ${p.label} ${sq(h.r,h.c)}`); toast(msg); }catch(e){ toast("✗ "+(e.message||e)); render(); } finally{ S.dropMove=false; } })();
       } else {
         commit(st=>{ const q=st.pieces.find(x=>x.id===d.id); q.r=h.r; q.c=h.c; }, `${nameOf(p)} ${from} → ${sq(h.r,h.c)}`);
         if(p.type==="guard"||p.type==="boss") autoSpot(P(p.id));
       } }
-    else render();
+    else { if(p&&d.moved&&h.ok&&h.r===p.r&&h.c===p.c&&isPlayer(p)) toast("Move cancelled — dropped back on the starting square"); render(); }
     tapStart=null; return;
   }
   if(S.paintSnap){ S.undo.push(S.paintSnap); S.redo=[]; S.paintSnap=null; S.st.ver++; persist(); net.sendState(); refresh(); tapStart=null; return; }
@@ -1334,8 +1354,8 @@ function hurtBase(p, n, ko){
 }
 function convertGuard(p, to){ let x_=""; commit(st=>{ x_=downGuard(st,p,to); S.sel=null; },
   `${nameOf(p)} ${to==="ko"?"knocked out":"killed"} at ${sq(p.r,p.c)}`); addLog(x_?`${nameOf(p)}${x_}`:`${nameOf(p)} → ${to==="ko"?"KO token ★★":"dead guard token"}`); }
-function wakeGuard(k){ commit(st=>{ st.pieces=st.pieces.filter(x=>x.id!==k.id); const g={id:st.nextId++,type:"guard",r:k.r,c:k.c,label:k.from||("G"+st.guardNo++),facing:2,hp:2,dmg:0,kod:0}; st.pieces.push(g); S.sel=g.id; },
-  `${k.from||"KO'd guard"} wakes up at ${sq(k.r,k.c)} — players pick his facing (not into a wall)`); }
+function wakeGuard(k){ commit(st=>{ st.pieces=st.pieces.filter(x=>x.id!==k.id); const g={id:st.nextId++,type:"guard",r:k.r,c:k.c,label:k.from||("G"+st.guardNo++),facing:spawnFacing(st,k.r,k.c),hp:2,dmg:0,kod:0}; st.pieces.push(g); S.sel=g.id; },
+  `${k.from||"KO'd guard"} wakes up at ${sq(k.r,k.c)} — facing picked at random (never into a wall)`); }
 function playerToken(p, mode, msg){ // mode: "q" draw attention, "alert", "remove"
   if(S.st.bossStage&&mode!=="remove") return;   // boss stages don't use Attention tokens (no guards to draw)
   const owner=p.label||TYPES[p.type].name;
@@ -1443,6 +1463,7 @@ const aiCopy=(quick)=>{ const who=document.getElementById("ai-who").value, t=boa
   const done=()=>{ b.textContent="Copied ✓ — paste it to your AI"; setTimeout(()=>b.textContent=quick?"Copy quick update":"Copy full board",2500); };
   const fallback=()=>{ try{ ta.select(); if(document.execCommand("copy")) done(); else b.textContent="Select the text below and copy it"; }catch(_){ b.textContent="Select the text below and copy it"; } };
   try{ navigator.clipboard.writeText(t).then(done, fallback); }catch(e){ fallback(); } };
+document.getElementById("ai-show").onclick=()=>{ const pre=document.getElementById("ai-pre"); if(pre.style.display==="block"){ pre.style.display="none"; return; } pre.textContent=boardText(document.getElementById("ai-who").value,false); pre.style.display="block"; };
 document.getElementById("ai-copy").onclick=()=>aiCopy(false); document.getElementById("ai-quick").onclick=()=>aiCopy(true);
 document.getElementById("ai-apply").onclick=async()=>{ const btn=document.getElementById("ai-apply"), out=document.getElementById("ai-out"), txt=document.getElementById("ai-in").value;
   if(btn.disabled) return; btn.disabled=true; btn.textContent="Running…"; out.innerHTML=""; S.pbShown=false;
@@ -1467,13 +1488,14 @@ function renderBuildPane(){
 }
 // quick bar for the selected piece (always visible while something is selected)
 // every action a player can take right now, worked out fresh from the board (never cached between moves)
-function playerActList(p,base){ const t=tt(p), act=(label,line)=>({label,run:async()=>{ try{ toast(await runAction(line)); }catch(e){ toast("✗ "+(e.message||e)); } refresh(); }});
+function playerActList(p,base){ const t=tt(p), act=(label,line)=>({label,line,run:async()=>{ try{ toast(await runAction(line)); }catch(e){ toast("✗ "+(e.message||e)); } refresh(); }});
   let acts=base||actionsFor(p).filter(a=>a.quick);
     const adj=S.st.pieces.filter(g=>adjacentGuard(p,g));
     const C=charOf(p)||{actions:[]}, has=k=>C.actions.includes(k)&&!(S.st.noActions||[]).includes(k); ensureChar(p);
     const eqAct=k=>findEquip(p,E=>E.act===k)>=0;
     const body=S.st.pieces.some(x=>(x.type==="ko"||x.type==="dead")&&Math.abs(x.r-p.r)+Math.abs(x.c-p.c)<=1);
-  return [...(has("hth")?adj.flatMap(g=>[act(`👊 ${g.label}`,`hth ${p.label} ${g.label}`),act(`Combo ${g.label}`,`combo ${p.label} ${g.label}`),...(has("takedown")&&g.type==="guard"?[act(`Takedown ${g.label}`,`takedown ${p.label} ${g.label}`)]:[])]):[]),
+  const behindOf=g=>g.facing!=null&&p.r===g.r-DR[g.facing]&&p.c===g.c-DC[g.facing];
+  return actPossible(p,[...(has("hth")?adj.flatMap(g=>[act(`👊 ${g.label}`,`hth ${p.label} ${g.label}`),act(`Combo ${g.label}`,`combo ${p.label} ${g.label}`),...(has("takedown")&&g.type==="guard"&&!g.vr&&behindOf(g)?[act(`Takedown ${g.label}`,`takedown ${p.label} ${g.label}`)]:[])]):[]),
       ...(has("slash")&&eqAct("slash")&&adj.length?[act("Slash",`slash ${p.label}`)]:[]),
       ...(eqAct("stealth")&&!p.stealth?[act("Stealth",`stealth ${p.label}`)]:[]),
       ...(has("drag")&&body?[act("🫳 Drag body",`drag ${p.label}`)]:[]),
@@ -1484,7 +1506,11 @@ function playerActList(p,base){ const t=tt(p), act=(label,line)=>({label,run:asy
       ...(S.st.pieces.some(x=>x.type==="secdoor")&&secAt(p)?[act("⇆ Security door",`interact ${p.label}`)]:[]),
       ...(S.st.shafts&&(onLift(p.r,p.c)||Object.keys(S.st.shafts).some(k=>k!==S.st.lift&&[0,1].some(dr=>[0,1].some(dc=>{ const sh=S.st.shafts[k]; return Math.abs(sh.r+dr-p.r)+Math.abs(sh.c+dc-p.c)===1; }))))?[act(onLift(p.r,p.c)?"Ride elevator":"Call elevator",`elevator ${p.label}`)]:[]),
       ...shootActs(p,act), ...equipActs(p,act),
-      {label:`★ Focus & abilities`,run:()=>focusPanel(p)}, ...(has("knock")?[act("Knock",`knock ${p.label}`)]:[]), act("✓ End turn",`end ${p.label}`), ...acts.filter(a=>!/dmg|token|Seen|attention|Rations|Disguise/i.test(a.label))]; }
+      {label:`★ Focus & abilities`,run:()=>focusPanel(p)}, ...(has("knock")?[act("Knock",`knock ${p.label}`)]:[]), act("✓ End turn",`end ${p.label}`), ...acts.filter(a=>!/dmg|token|Seen|attention|Rations|Disguise/i.test(a.label))]); }
+// only show actions the player can actually take right now: enough actions left for the cost
+function actPossible(p,list){ const left=actionsLeft(p);
+  return list.filter(a=>{ if(!a.line) return true; const k=a.line.split(/\s+/)[0]; if(k==="end"||k==="focus") return true;
+    if(ACT[k]==null) return true; let c=1; try{ c=actCost(p,k); }catch(e){ c=ACT[k]; } return c<=left; }); }
 function renderQbar(){
   const q=document.getElementById("qbar"), p=P(S.sel);
   const show = p && !(S.pane && innerWidth<900); stage.classList.toggle("qb", !!show);
@@ -2144,15 +2170,14 @@ function actionsLeft(p){ const t=tt(p); return 4+(t.bonus||0)-(t.used||0); }
 function wallBetween(r,c,r2,c2){ if(r2===r-1) return wall("h",r2,c); if(r2===r+1) return wall("h",r,c); if(c2===c-1) return wall("v",r,c2); if(c2===c+1) return wall("v",r,c); return true; }
 function figureAt_old(r,c,except){ return S.st.pieces.find(p=>p.r===r&&p.c===c&&p.id!==except&&blocksFig(p)); }
 // a player moving into an occupied square jumps the line of figures (1 space); returns {r,c,over:[figures]} or a reason
-function playerLandings(p,r,c,r2,c2){ const d0=[0,1,2,3].find(d=>r+DR[d]===r2&&c+DC[d]===c2); const first=figureAt(r2,c2,p.id); if(!first||first.size) return [];
-  const par=new Map([[key(r2,c2),null]]), fig=new Map([[key(r2,c2),first]]), q=[{r:r2,c:c2}], out=[];
-  while(q.length){ const s=q.shift();
-    for(let e=0;e<4;e++){ const r3=s.r+DR[e], c3=s.c+DC[e], k3=key(r3,c3); if((r3===r&&c3===c)||!inBounds(r3,c3)||par.has(k3)) continue;
-      if(wallBetween(s.r,s.c,r3,c3)||blocked(r3,c3)||inTrip(r3,c3)) continue; const f=figureAt(r3,c3,p.id); par.set(k3,key(s.r,s.c));
-      if(f){ if(!f.size){ fig.set(k3,f); q.push({r:r3,c:c3}); } continue; }
-      const over=[]; let k=key(s.r,s.c); while(k){ over.unshift(fig.get(k)); k=par.get(k); }
-      out.push({r:r3,c:c3,over,straight:e===d0&&(s.r-r)*DC[d0]===0&&(s.c-c)*DR[d0]===0}); } }
-  return out.sort((a,b)=>(b.straight-a.straight)||a.over.length-b.over.length); }
+function playerLandings(p,r,c,r2,c2){ const d0=[0,1,2,3].find(d=>r+DR[d]===r2&&c+DC[d]===c2); const first=figureAt(r2,c2,p.id); if(d0==null||!first||first.size) return [];
+  // jump the whole line of figures in a straight line (any number counts as 1 space)
+  const over=[first]; let lr=r2, lc=c2; const ok=(a,b,x,y)=>inBounds(x,y)&&!wallBetween(a,b,x,y)&&!blocked(x,y)&&!inTrip(x,y);
+  while(true){ const nr=lr+DR[d0], nc=lc+DC[d0]; if(!ok(lr,lc,nr,nc)) break; const f=figureAt(nr,nc,p.id);
+    if(!f) return [{r:nr,c:nc,over,straight:true}]; if(f.size) break; over.push(f); lr=nr; lc=nc; }
+  // straight across is blocked: land beside the last figure in the line, left or right of it
+  const out=[]; for(const e of [(d0+1)%4,(d0+3)%4]){ const sr=lr+DR[e], sc=lc+DC[e]; if((sr===r&&sc===c)||!ok(lr,lc,sr,sc)||figureAt(sr,sc,p.id)) continue; out.push({r:sr,c:sc,over:[...over],straight:false}); }
+  return out; }
 function movePlan(p,tr,tc,max){ const start=key(p.r,p.c), seen=new Map([[start,null]]); let fr=[{r:p.r,c:p.c,seq:[]}];
   for(let n=0;n<max;n++){ const nx=[];
     for(const s of fr) for(let d=0;d<4;d++){ const r2=s.r+DR[d], c2=s.c+DC[d]; if(stepProblem(p,s.r,s.c,r2,c2)) continue;
@@ -2544,7 +2569,7 @@ function guardPath(g,tr,tc){
     if(n.r===tr&&n.c===tc){ found=n; break; }
     for(let d=0;d<4;d++){ const r2=n.r+DR[d], c2=n.c+DC[d]; if(!inBounds(r2,c2)||wallBetween(n.r,n.c,r2,c2)||blocked(r2,c2)) continue;
       const s=n.s+1, t=n.t+(d===n.d?0:1), k2=key3(r2,c2,d), o=best.get(k2);
-      if(!o||s<o.s||(s===o.s&&t<o.t)){ best.set(k2,{s,t,prev:k,r:r2,c:c2,d}); if(!q.includes(k2)) q.push(k2); } } }
+      if(!o||s<o.s||(s===o.s&&t<o.t)||(s===o.s&&t===o.t&&o.prev!==k&&Math.random()<0.5)){ best.set(k2,{s,t,prev:k,r:r2,c:c2,d}); if(!q.includes(k2)) q.push(k2); } } }
   if(!found) return null;
   const path=[]; let n=found; while(n&&n.prev!=null){ path.unshift({r:n.r,c:n.c,d:n.d}); n=best.get(n.prev); }
   return path;
@@ -2655,6 +2680,9 @@ async function activateGuardCore(gid,card){
   addLog(`${nameOf(g)} — ${mode} (${mode==="ALERT"?"red":mode==="ESP"?"ESP":"blue"} number)${target?` toward ${target.type==="attn"?target.owner+"'s "+(target.mode==="alert"?"!":"?"):isPlayer(target)?nameOf(target):target.type==="ko"?"KO guard":"dead guard"} at ${sq(target.r,target.c)}`:""} · moves ${n}`); refresh();
   if(target){
     const path=guardPath(g,target.r,target.c);
+    if(!path){ // rulebook p.15: a Guard facing an obstacle turns to the closest open direction (card arrow breaks ties)
+      const open_=d=>{ const r2=g.r+DR[d], c2=g.c+DC[d]; return inBounds(r2,c2)&&!wallBetween(g.r,g.c,r2,c2)&&!blocked(r2,c2); };
+      if(g.facing!=null&&!open_(g.facing)){ const L=(g.facing+3)%4, Rt=(g.facing+1)%4, pref=card.arrow==="L"?[L,Rt]:[Rt,L]; const nd=pref.find(open_)??((g.facing+2)%4); if(open_(nd)) guardFace(g,nd,"facing an obstacle"); } }
     if(!path){ if(await fallback(`${nameOf(g)} can't reach his target`,`move toward the ${target.type==="attn"?(target.mode==="alert"?"!":"?"):"body"} at ${sq(target.r,target.c)}`,"there is no open path to it","he stays where he is and his activation ends",15)) addLog(`${nameOf(g)} has no path — stays put`); return; }
     let i=0, used=0, stoppedAt=null;
     const occAt=(r,c)=>S.st.pieces.find(p=>p.r===r&&p.c===c&&p.id!==gid&&blocksFig(p));
@@ -2694,7 +2722,7 @@ async function activateGuardCore(gid,card){
 }
 async function noWallFacing(gid,card){ const g=P(gid); if(!g) return; const r2=g.r+DR[g.facing], c2=g.c+DC[g.facing];
   if(!inBounds(r2,c2)||wallBetween(g.r,g.c,r2,c2)||blocked(r2,c2)){ const d=newPathFacing(g,card.arrow); if(d!=null) guardFace(g,d,"never ends facing a wall"); } }
-function spawnFacing(st,r,c){ const a=(st.arrows||{})[key(r,c)]; if(a!=null) return a; for(const d of [2,1,3,0]){ const r2=r+DR[d],c2=c+DC[d]; if(inBounds(r2,c2)&&!wallBetween(r,c,r2,c2)&&!blocked(r2,c2)) return d; } return 2; }
+function spawnFacing(st,r,c){ const a=(st.arrows||{})[key(r,c)]; if(a!=null) return a; const open=[0,1,2,3].filter(d=>{ const r2=r+DR[d],c2=c+DC[d]; return inBounds(r2,c2)&&!wallBetween(r,c,r2,c2)&&!blocked(r2,c2); }); return open.length?open[Math.floor(Math.random()*open.length)]:2; }   // players' choice in the rulebook → the game picks at random
 function burnCard(why){ if(vdeckOn()){ burnVirtual(why); return; } commit(s=>{ if(s.blue>0) s.blue--; else if(s.red>0) s.red--; }, `${why} → reveal the top Guard Order card and put it on the bottom (if it's GAME OVER, the stage fails)`); }
 async function radioIn(zones){ const st=S.st;
     for(const z of zones){
@@ -2703,16 +2731,16 @@ async function radioIn(zones){ const st=S.st;
       const want=counts.reduce((a,[,v])=>a+(+v),0); let have=S.st.pieces.filter(p=>p.type==="guard"&&inZone(z,p.r,p.c)).length;
       while(have<want){ const [r,c]=radios[0].split(",").map(Number); let spot=null;
         const free=(r_,c_)=>inBounds(r_,c_)&&!blocked(r_,c_)&&!S.st.pieces.some(p=>p.r===r_&&p.c===c_&&blocksFig(p));
-        if(free(r,c)) spot={r,c}; else { for(let d=0;d<4&&!spot;d++){ const r2=r+DR[d],c2=c+DC[d]; if(free(r2,c2)&&!wallBetween(r,c,r2,c2)) spot={r:r2,c:c2}; } }
+        if(free(r,c)) spot={r,c}; else { const opts=[0,1,2,3].map(d=>({r:r+DR[d],c:c+DC[d]})).filter(o=>free(o.r,o.c)&&!wallBetween(r,c,o.r,o.c)); spot=opts.length?opts[Math.floor(Math.random()*opts.length)]:null; }
         if(!spot||guardsLeft()<1){ if(await fallback("Radio-In",`a guard spawns${z?" in the "+esc(z.name):""}`,spot?"all 12 Guard figures are already on the board":"the radio square and every square next to it are taken","reveal the top Guard Order card and put it on the bottom",13)) burnCard(`Radio-In: ${spot?"no Guard figures left in the supply":"no room to spawn"}${z?" in the "+z.name:""}`); break; }
         commit(s=>{ const g={id:s.nextId++,type:"guard",r:spot.r,c:spot.c,facing:spawnFacing(s,spot.r,spot.c)}; initPiece(g,s); s.pieces.push(g); }, `Radio-In: a guard spawns at ${sq(spot.r,spot.c)}${z?" ("+z.name+")":""}`);
-        have++; await sleep(250); } } }
+        have++; await autoSpot(); await sleep(250); } } }
 async function guardActionSection(card){
   const st=S.st, zones=zonesAll().filter(zoneActive);
   if(card.action==="waken"){
     for(const k of st.pieces.filter(p=>p.type==="ko"&&!p.roped&&zones.some(z=>inZone(z,p.r,p.c)))){
       if((k.stars||2)>1) commit(s=>{ s.pieces.find(x=>x.id===k.id).stars=1; }, `Waken: KO token at ${sq(k.r,k.c)} → ★`);
-      else { commit(s=>{ s.pieces=s.pieces.filter(x=>x.id!==k.id); s.pieces.push({id:s.nextId++,type:"guard",r:k.r,c:k.c,label:k.from||("G"+s.guardNo++),facing:spawnFacing(s,k.r,k.c),hp:2,dmg:0,kod:0}); }, `Waken: ${k.from||"guard"} gets up at ${sq(k.r,k.c)} — players may change his facing`); } } }
+      else { commit(s=>{ s.pieces=s.pieces.filter(x=>x.id!==k.id); s.pieces.push({id:s.nextId++,type:"guard",r:k.r,c:k.c,label:k.from||("G"+s.guardNo++),facing:spawnFacing(s,k.r,k.c),hp:2,dmg:0,kod:0}); }, `Waken: ${k.from||"guard"} gets up at ${sq(k.r,k.c)} — facing picked at random`); } } }
   if(card.action==="radio"){ if(await sysCancelRadio()) addLog("Disable Security: the Radio-In is cancelled"); else await radioIn(zones); }
   if(false){
     for(const z of zones){
@@ -2721,10 +2749,10 @@ async function guardActionSection(card){
       const want=counts.reduce((a,[,v])=>a+(+v),0); let have=S.st.pieces.filter(p=>p.type==="guard"&&inZone(z,p.r,p.c)).length;
       while(have<want){ const [r,c]=radios[0].split(",").map(Number); let spot=null;
         const free=(r_,c_)=>inBounds(r_,c_)&&!blocked(r_,c_)&&!S.st.pieces.some(p=>p.r===r_&&p.c===c_&&blocksFig(p));
-        if(free(r,c)) spot={r,c}; else { for(let d=0;d<4&&!spot;d++){ const r2=r+DR[d],c2=c+DC[d]; if(free(r2,c2)&&!wallBetween(r,c,r2,c2)) spot={r:r2,c:c2}; } }
+        if(free(r,c)) spot={r,c}; else { const opts=[0,1,2,3].map(d=>({r:r+DR[d],c:c+DC[d]})).filter(o=>free(o.r,o.c)&&!wallBetween(r,c,o.r,o.c)); spot=opts.length?opts[Math.floor(Math.random()*opts.length)]:null; }
         if(!spot||guardsLeft()<1){ if(await fallback("Radio-In",`a guard spawns${z?" in the "+esc(z.name):""}`,spot?"all 12 Guard figures are already on the board":"the radio square and every square next to it are taken","reveal the top Guard Order card and put it on the bottom",13)) burnCard(`Radio-In: ${spot?"no Guard figures left in the supply":"no room to spawn"}${z?" in the "+z.name:""}`); break; }
         commit(s=>{ const g={id:s.nextId++,type:"guard",r:spot.r,c:spot.c,facing:spawnFacing(s,spot.r,spot.c)}; initPiece(g,s); s.pieces.push(g); }, `Radio-In: a guard spawns at ${sq(spot.r,spot.c)}${z?" ("+z.name+")":""}`);
-        have++; await sleep(250); } } }
+        have++; await autoSpot(); await sleep(250); } } }
   if(card.action==="lost"){ const n=Math.floor(st.pieces.filter(p=>p.type==="dead").length/3); for(let i=0;i<n;i++) burnCard("Lost Contact (3 dead guards)"); if(!n) addLog("Lost Contact: fewer than 3 dead guard tokens — nothing happens"); }
   if(card.action==="stay"){
     for(const pl of st.pieces.filter(isPlayer).filter(p=>zones.some(z=>inZone(z,p.r,p.c)))){
@@ -2804,7 +2832,7 @@ function showFail(){ const el=document.getElementById("seats"); if(!S.st.failed)
   el.querySelector("#f-look").onclick=()=>el.classList.remove("open"); }
 function restartStage(){ const k=S.st.stageKey||Object.keys(LAYOUTS).find(k=>LAYOUTS[k].name===S.st.stage); if(!k){ toast("Start the stage again from the ☰ menu"); return; } const seats=S.st.seats; startStage(k); if(seats) commit(s=>{ s.seats=seats; }); document.getElementById("seats").classList.remove("open"); }
 function undoFail(){ const f=flow(); if(f.gsnap){ revertGuards(); } else undo(); commit(s=>{ delete s.failed; }, "Stage-failed undone — play on from before it happened"); }
-function startTurn(p){ if(!isMine(p)) throw `${nameOf(p)} is played by ${seatLabel(p)}`; if(S.st.failed) throw "the stage has failed — restart or undo from the Turn panel"; const f=flow(); if(f.active===p.id) return; if(f.active) throw `It's ${nameOf(P(f.active))}'s turn — end or undo it first`; if(turnDone(p)) throw `${nameOf(p)} already finished this round`;
+function startTurn(p){ try{ clearNotices(); }catch(e){} if(!isMine(p)) throw `${nameOf(p)} is played by ${seatLabel(p)}`; if(S.st.failed) throw "the stage has failed — restart or undo from the Turn panel"; const f=flow(); if(f.active===p.id) return; if(f.active) throw `It's ${nameOf(P(f.active))}'s turn — end or undo it first`; if(turnDone(p)) throw `${nameOf(p)} already finished this round`;
   const snap=snapshot(); commit(st=>{ st.flow=Object.assign(st.flow||{}, {active:p.id,snap}); }, `▶ ${nameOf(p)}'s turn${seatOf(p)?" ("+seatOf(p)+")":""}`);
   if(S.st.pieces.some(x=>x.type==="item"&&x.item==="timebomb"&&x.owner===p.label)) setTimeout(()=>timeBombs(P(p.id)),50); }
 function revertTurn(){ const f=flow(); if(!f.active||!f.snap) return; const id=f.active, snap=f.snap, nm=nameOf(P(id));
@@ -2858,7 +2886,7 @@ function renderTurnPanelBase(){
   h+=`<div class="tp-step ${st.phase==="Player"?"now":"past"}"><div class="tp-h">1 · Players <span class="muted">— in any order, one at a time</span></div>`;
   for(const p of ps){ const T=TYPES[p.type], t=tt(p), done=turnDone(p), on=f.active===p.id;
     h+=`<div class="tp-pl ${on?"on":done?"done":""}" style="--c:${T.color}"><div class="row" style="margin:0"><span class="sw" style="background:${T.color}">${T.short}</span><b style="flex:1">${esc(nameOf(p))}</b><span class="muted">${esc(seatOf(p)||"unassigned")}</span></div>
-      <div class="tp-st">${done?"✓ Turn done":on?`Playing now · ${actionsLeft(p)} action${actionsLeft(p)===1?"":"s"} left${t.noisy?` · 🔊 ${t.noisy} noisy`:""}`:st.phase==="Player"?"Waiting":"—"}</div>
+      <div class="tp-st">${done?"✓ Turn done":on?`Playing now · ${actionsLeft(p)} action${actionsLeft(p)===1?"":"s"} left${t.noisy&&!S.st.bossStage?` · 🔊 ${t.noisy} noisy`:""}`:st.phase==="Player"?"Waiting":"—"}</div>
       ${on||(!done&&st.phase==="Player")?`<div class="dots">${dots(p)}</div>`:""}
       ${on&&!st.noFocus?`<div class="tp-foc">${TYPES[p.type].focus.map((n,i)=>`<span class="ftok ${p.focus&&p.focus[i]?"":"spent"}">${esc(n)}${p.focus&&p.focus[i]?"":` · ⟳${fcostOf(p,i)}`}</span>`).join("")}</div>
         <div class="row" style="margin:4px 0 0"><button class="sm" data-fp="${p.id}" style="flex:1">★ Focus tokens & abilities</button></div>
@@ -3356,7 +3384,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="10.71";
+const APP_VERSION="10.80";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
@@ -3435,9 +3463,10 @@ const room = {
 setInterval(()=>room.hello(), 20000);
 function toast(msg){ if(S.sim) return; if(/^✗/.test(msg)) return alertMsg(msg.replace(/^✗\s*/,"")); let t=document.getElementById("toast"); if(!t){ t=document.createElement("div"); t.id="toast";
   t.style.cssText="position:fixed;left:50%;top:58px;transform:translateX(-50%);background:#2e7d4f;color:#fff;padding:6px 14px;border-radius:18px;font-size:13px;z-index:60;pointer-events:none;transition:opacity .4s";
-  document.body.appendChild(t); } t.textContent=msg; t.style.opacity="1"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.opacity="0",1800); }
+  document.body.appendChild(t); } t.textContent=msg; t.style.opacity="1"; clearTimeout(t._h); t._h=setTimeout(()=>{ t.style.opacity="0"; setTimeout(()=>{ if(t.style.opacity==="0") t.textContent=""; },450); },1800); }
 function alertMsg(text){ if(S.sim) return; let a=document.getElementById("alertbox"); if(!a){ a=document.createElement("div"); a.id="alertbox"; document.body.appendChild(a); a.onclick=()=>a.classList.remove("show"); }
-  a.innerHTML=`<div class="ab-ic">⚠</div><div>${esc(text.charAt(0).toUpperCase()+text.slice(1))}</div>`; a.classList.add("show"); clearTimeout(a._h); a._h=setTimeout(()=>a.classList.remove("show"),2600); }
+  a.innerHTML=`<div class="ab-ic">⚠</div><div>${esc(text.charAt(0).toUpperCase()+text.slice(1))}</div>`; a.classList.add("show"); clearTimeout(a._h); a._h=setTimeout(()=>{ a.classList.remove("show"); setTimeout(()=>{ if(!a.classList.contains("show")) a.innerHTML=""; },450); },2600); }
+function clearNotices(){ const t=document.getElementById("toast"), a=document.getElementById("alertbox"); if(t){ clearTimeout(t._h); t.style.opacity="0"; t.textContent=""; } if(a){ clearTimeout(a._h); a.classList.remove("show"); a.innerHTML=""; } }
 // come back to the page: reconnect right away and re-check the direct link
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState!=="visible") return;
   room.clients.forEach(c=>{ if(!c.connected){ try{ c.reconnect(); }catch(e){} } });
@@ -3574,7 +3603,7 @@ function newBrief(k){ const ps=people(), camp=S.st.camp||{}, lu=camp.lineup||{},
 function needsLoadout(k){ return charsOf(k).some(t=>CHARS[t].start.length)||((S.st.camp||{}).memory||[]).length>0; }
 function seatNameFor(lab){ const s_=queueOf(lab)[0]; return s_?s_.name:"anyone"; }
 function canEditSeat(lab){ if(!inRoom()) return true; const s_=queueOf(lab)[0]; return !s_||s_.id===room.me; }
-function launchMission(k,runIdx){
+function launchMission(k,runIdx){ try{ clearNotices(); }catch(e){}
   const camp=S.st.camp, br=S.st.brief||{}, chars=charsOf(k), solo=chars.length===1, run=S.st.run&&S.st.run.key===k?S.st.run:null;
   const idx=0;
   const n=buildPreset(k); n.camp=camp; n.brief=br; n.stats=newStats(); n.screen="play"; vrSetup(n,k,chars);
@@ -3854,7 +3883,7 @@ renderTurnPanel=function(){
   for(const p of ps){ const T=TYPES[p.type], t=tt(p), done=turnDone(p), on=f.active===p.id, mine=isMine(p);
     h+=`<div class="tp-pl ${on?"on":done?"done":""}" style="--c:${T.color}"><div class="row" style="margin:0"><span class="sw" style="background:${T.color}">${T.short}</span><b style="flex:1">${esc(nameOf(p))}</b><span class="muted">${esc(seatLabel(p))}</span><button class="sm iconbtn" data-fix="${p.id}" title="Fix ${esc(nameOf(p))} by hand" aria-label="Fix ${esc(nameOf(p))} by hand">🔧</button></div>
       <div class="tp-sub">♥ ${Math.max(0,p.hp-(p.dmg||0))}/${p.hp} · ${esc(attnText(p))}</div>
-      <div class="tp-st">${done?"✓ Turn done":on?`${mine?"Your move":"Playing now"} · ${actionsLeft(p)} action${actionsLeft(p)===1?"":"s"} left${t.noisy?` · 🔊 ${t.noisy} noisy`:""}`:st.phase==="Player"?"Waiting":"—"}</div>
+      <div class="tp-st">${done?"✓ Turn done":on?`${mine?"Your move":"Playing now"} · ${actionsLeft(p)} action${actionsLeft(p)===1?"":"s"} left${t.noisy&&!S.st.bossStage?` · 🔊 ${t.noisy} noisy`:""}`:st.phase==="Player"?"Waiting":"—"}</div>
       ${!done&&st.phase==="Player"?`<div class="dots">${dots(p)}</div>`:""}`;
     if(on&&mine) h+=`${!st.noFocus?`<div class="tp-foc">${T.focus.map((n,i)=>`<span class="ftok ${p.focus&&p.focus[i]?"":"spent"}">${esc(n)}</span>`).join("")}</div>`:""}
         <div class="tp-hint">Drag ${esc(nameOf(p))} 1 square to Sneak or 2 to Dash (noisy). Tap ${esc(nameOf(p))} for attacks and other actions.</div>
@@ -3873,7 +3902,7 @@ renderTurnPanel=function(){
   else h+=`<div class="tp-st muted">Unlocks when ${ps.filter(p=>!turnDone(p)).map(nameOf).join(" and ")} ${ps.filter(p=>!turnDone(p)).length>1?"have":"has"} ended their turn.</div>`;
   h+=`<div class="row" style="margin:8px 0 0"><button class="sm ${S.handMode?"on":""}" id="tp-hand" style="flex:1">${S.handMode?"✓ Done fixing by hand":"✋ Fix something by hand"}</button></div>`;
   h+=`<div class="muted" style="margin-top:6px">${st.bossStage?`Boss deck: ${(st.bdeck||{draw:[]}).draw.length} cards${st.hostage?` · hostage ${Math.max(0,st.hostage.hp-(st.hostage.dmg||0))}/${st.hostage.hp}`:""}`:`${vdeckOn()?"Virtual":"Physical"} deck: ${st.blue} blue · ${st.red} red${st.lastCard?` · last: ${esc(cardText(st.lastCard))}`:""}`}</div></div>`;
-  if(!st.bossStage) h+=`<div class="tp-step closed"><div class="tp-h">Boss</div><div class="tp-st muted">No boss on this mission.</div></div>`;
+  if(!st.bossStage){ const vb=st.pieces.filter(x=>x.type==="guard"&&x.vr); h+=vb.length?`<div class="tp-step closed"><div class="tp-h">Boss</div><div class="tp-st">${vb.map(b=>`${esc(nameOf(b))} ${b.hp!=null?`${b.hp}${b.maxHp?"/"+b.maxHp:""} HP`:""} at ${sq(b.r,b.c)}`).join("<br>")}</div></div>`:`<div class="tp-step closed"><div class="tp-h">Boss</div><div class="tp-st muted">No boss on this mission.</div></div>`; }
   el.innerHTML=h;
   const on=(id,fn)=>{ const b=el.querySelector("#"+id); if(b) b.onclick=fn; };
   el.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>{ try{ startTurn(P(+b.dataset.start)); S.steps=[]; S.sel=+b.dataset.start; S.openedFor=S.sel; refresh(); }catch(e){ toast("✗ "+e); } });
@@ -4101,9 +4130,9 @@ async function spawnGuardAt(z,why){ const st=S.st; const radios=Object.keys(st.m
   if(!radios.length){ addLog(`${why}: no barracks in ${z?z.name:"this map"} — nothing spawns`); return; }
   const free=(r_,c_)=>inBounds(r_,c_)&&!blocked(r_,c_)&&!S.st.pieces.some(p=>p.r===r_&&p.c===c_&&blocksFig(p));
   const [r,c]=radios[0].split(",").map(Number); let spot=free(r,c)?{r,c}:null;
-  if(!spot){ for(let d=0;d<4&&!spot;d++){ const r2=r+DR[d],c2=c+DC[d]; if(free(r2,c2)&&!wallBetween(r,c,r2,c2)) spot={r:r2,c:c2}; } }
+  if(!spot){ const opts=[0,1,2,3].map(d=>({r:r+DR[d],c:c+DC[d]})).filter(o=>free(o.r,o.c)&&!wallBetween(r,c,o.r,o.c)); spot=opts.length?opts[Math.floor(Math.random()*opts.length)]:null; }
   if(!spot||guardsLeft()<1){ if(await fallback(why,`a guard spawns${z?" in the "+esc(z.name):""}`,spot?"all 12 Guard figures are already on the board":"the radio square and every square next to it are taken","reveal the top Guard Order card and put it on the bottom",13)) burnCard(`${why}: ${spot?"no Guard figures left in the supply":"no room to spawn"}`); return; }
-  commit(s=>{ const g={id:s.nextId++,type:"guard",r:spot.r,c:spot.c,facing:spawnFacing(s,spot.r,spot.c),noAct:s.round}; initPiece(g,s); s.pieces.push(g); }, `${why}: a guard spawns at ${sq(spot.r,spot.c)}${z?" ("+z.name+")":""} — he doesn't activate this turn`); }
+  commit(s=>{ const g={id:s.nextId++,type:"guard",r:spot.r,c:spot.c,facing:spawnFacing(s,spot.r,spot.c),noAct:s.round}; initPiece(g,s); s.pieces.push(g); }, `${why}: a guard spawns at ${sq(spot.r,spot.c)}${z?" ("+z.name+")":""} — he doesn't activate this turn`); await autoSpot(); }
 // ---------- Guard Reaction: draw the card, show it, then auto or manual ----------
 async function guardReaction_v6(g){
   const toks=tokenAt(g.r,g.c); if(!toks.length) return;
@@ -4205,7 +4234,10 @@ const EQ_CMDS={
       if(S.st.pieces.some(g=>g.type==="guard"&&sameZone(g,p))){ playerToken(P(p.id),"q"); addLog(`A guard is in the zone — ${nameOf(p)} draws attention`); } return "chaff out"; }
     const t=await pickOr(args[1],`Throw the ${E.name}: tap a square in line of sight, up to 5 away`,(r,c)=>!(r===p.r&&c===p.c)&&!blocked(r,c)&&dist(p,{r,c})<=5&&lineClear(p,{r,c})); if(!t) throw "cancelled";
     spend(p,"toss",false); discardEq(p,k,"thrown"); commit(()=>{}, `${nameOf(p)} TOSS ${E.name} → ${sq(t.r,t.c)} (LOUD)`);
-    if(k==="stun"){ addFx(t.r,t.c,"flash",2); const gs=figsNear(t.r,t.c,2).filter(g=>g.type==="guard"); if(gs.length&&!await decide("⚡ Stun Grenade",`Knocks out: ${gs.map(g=>esc(nameOf(g))).join(", ")}.`)) gs.length=0; gs.forEach(g=>convertGuard(P(g.id),"ko")); addLog(gs.length?`Stun Grenade: ${gs.map(nameOf).join(", ")} knocked out`:"Stun Grenade: no guards in the flash"); }
+    if(k==="stun"){ addFx(t.r,t.c,"flash",2); const near=figsNear(t.r,t.c,2), bosses=near.filter(g=>g.type==="boss"||(g.type==="guard"&&g.vr)); const gs=near.filter(g=>g.type==="guard"&&!g.vr);
+      // bosses (VR bosses too) take KO damage as real damage; a Stun Grenade deals no damage, it only swaps Guards for KO tokens — so bosses are unaffected
+      if(bosses.length) addLog(`Stun Grenade: ${bosses.map(nameOf).join(", ")} ${bosses.length>1?"are bosses":"is a boss"} — unaffected (it only knocks out Guards; bosses take no KO effects)`);
+      if(gs.length&&!await decide("⚡ Stun Grenade",`Knocks out: ${gs.map(g=>esc(nameOf(g))).join(", ")}.${bosses.length?` ${bosses.map(b=>esc(nameOf(b))).join(", ")} ${bosses.length>1?"aren't":"isn't"} affected (boss).`:""}`)) gs.length=0; gs.forEach(g=>convertGuard(P(g.id),"ko")); addLog(gs.length?`Stun Grenade: ${gs.map(nameOf).join(", ")} knocked out`:"Stun Grenade: no guards in the flash"); }
     else await blastDamage(t.r,t.c,2,2,"Grenade","grenade");
     playerToken(P(p.id),"alert"); addLog(`The ${E.name} is LOUD → ! under ${nameOf(p)}`); refresh(); return `${E.name} thrown`; },
   async plant(p,args){ const k=args[0]||((p.equip||[]).find(e=>["c4","claymore","timebomb"].includes(e.k))||{}).k, ei=eqIndex(p,k), E=EQUIP[k]; if(!E||ei<0) throw `${nameOf(p)} has no ${k||"explosive"} card`;
@@ -7599,6 +7631,8 @@ async function tk3Speech(){ const T=tk3(); if(!T.deck.length){ return; } const i
   { const B=tk3BeamCells(); for(const q of S.st.pieces.filter(isPlayer)) if(B.has(key(q.r,q.c))&&await tk3BeamRoll(q,"is caught as the projector beam swings")) return; }
   await tk3Check("when the speech changed");
   commit(s=>{ if(s.flow) s.flow.g="review"; }, "Speech card done — check the board, then start the next round"); openTurnPanel(true); refresh(); }
+// safety net: if the last card's guard phase never finished, don't flip (and lose) another card — offer to reset it
+{ const _fvB=flipVirtual; flipVirtual=function(...a){ if(typeof EN!=="undefined"&&EN.busy){ decide("⏳ Guards still resolving","The guard phase from the last card hasn't finished, so a new card can't be resolved yet. If nothing is moving, reset it and keep playing (no card is lost).").then(ok=>{ if(ok){ EN.busy=false; EN.stop=true; try{ commit(s=>{ if(s.flow) s.flow.g="review"; }, "Guard phase reset by the players"); }catch(e){} refresh(); openTurnPanel(true); toast("Guard phase reset"); } }); return; } return _fvB(...a); }; }
 { const _fv=flipVirtual; flipVirtual=function(){ if(!TK3()) return _fv(); if(busyModal()) return; tk3Speech(); }; }
 { const _og=openGuardCard; openGuardCard=function(){ if(!TK3()) return _og(); if(busyModal()) return; tk3Speech(); }; }
 { const _chT=cardHtml; cardHtml=function(kind,c,extra){ if(kind!=="speech") return _chT(kind,c,extra); const left=tk3()?tk3().deck.length:0;
@@ -7709,6 +7743,7 @@ OBJ.tanker3={objs:[{t:"Collect A, B, C and D: photos of the Metal Gear (front, f
    "LOUD shots are Game Over, except during an \"Ooh-rah!\" round."]};
 REWARDS.tanker3=[];
 
+{ const _rTr=render; render=function(...a){ const r=_rTr(...a); try{ const dpr=Math.min(2,window.devicePixelRatio||1), v=S.view; ctx.setTransform(dpr*v.z,0,0,dpr*v.z,dpr*v.x,dpr*v.y); drawTrail(); }catch(e){} return r; }; }
 // ---- Focus & abilities opens in the side sheet (slides in from the right, ✕ at the top), like the AI helper ----
 TITLES.focus="Focus & abilities";
 { const b=document.querySelector("#sheet .body"); if(b&&!document.getElementById("pane-focus")){ const d=document.createElement("div"); d.className="pane"; d.id="pane-focus"; b.appendChild(d); } }
