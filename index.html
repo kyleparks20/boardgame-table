@@ -1005,9 +1005,9 @@ function trailAdd(d,r,c){ const T=d.trail; if(!T) return; let last=T[T.length-1]
   while(last.r!==r||last.c!==c){ const dr=r-last.r, dc=c-last.c; const stepR=Math.abs(dr)>=Math.abs(dc)?Math.sign(dr):0, stepC=stepR?0:Math.sign(dc);
     const n={r:last.r+stepR,c:last.c+stepC}; const b=T.findIndex(t=>t.r===n.r&&t.c===n.c); if(b>=0){ T.length=b+1; } else T.push(n); last=T[T.length-1]; } }
 function drawTrail(){ const d=S.drag; if(!d||!d.trail||d.trail.length<2||!d.moved) return; const p=P(d.id); if(!p||!isPlayer(p)) return;
-  ctx.save(); ctx.translate(M,M); d.trail.forEach((t,i)=>{ if(!i) return; const f=figureAt(t.r,t.c,p.id); ctx.fillStyle=f?"rgba(255,170,60,.35)":"rgba(120,200,255,.30)"; ctx.fillRect(t.c*CS+3,t.r*CS+3,CS-6,CS-6);
-    ctx.strokeStyle=f?"#ffb347":"#7fd4ff"; ctx.lineWidth=2; ctx.strokeRect(t.c*CS+3,t.r*CS+3,CS-6,CS-6); });
-  ctx.strokeStyle="#7fd4ff"; ctx.lineWidth=4; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.beginPath(); d.trail.forEach((t,i)=>{ const x=t.c*CS+CS/2, y=t.r*CS+CS/2; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke(); ctx.restore(); }
+  ctx.save(); ctx.translate(M,M); d.trail.forEach((t,i)=>{ if(!i) return; const f=figureAt(t.r,t.c,p.id); ctx.fillStyle=f?"rgba(255,170,60,.38)":"rgba(70,220,120,.38)"; ctx.fillRect(t.c*CS+2,t.r*CS+2,CS-4,CS-4);
+    ctx.strokeStyle=f?"#ffb347":"#5fe08a"; ctx.lineWidth=2; ctx.strokeRect(t.c*CS+3,t.r*CS+3,CS-6,CS-6); });
+  ctx.strokeStyle="rgba(200,255,215,.55)"; ctx.lineWidth=3; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.beginPath(); d.trail.forEach((t,i)=>{ const x=t.c*CS+CS/2, y=t.r*CS+CS/2; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke(); ctx.restore(); }
 function render(){
   const st=S.st, dpr=Math.min(2,window.devicePixelRatio||1), W=stage.clientWidth, H=stage.clientHeight;
   if(cv.width!==Math.round(W*dpr) || cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
@@ -3384,7 +3384,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="10.80";
+const APP_VERSION="10.81";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
