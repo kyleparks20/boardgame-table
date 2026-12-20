@@ -2674,8 +2674,8 @@ async function activateGuardCore(gid,card){
     if(mine.length){ mode="INVESTIGATE"; target=mine.sort((a,b)=>pl(a)-pl(b))[0]; }
     else { const cams=zp.filter(p=>p.type==="camera"); const bodies=zp.filter(p=>(p.type==="ko"||p.type==="dead")&&(los(g,p.r,p.c)||cams.some(c=>los(c,p.r,p.c))));
       if(bodies.length){ mode="INVESTIGATE"; target=bodies.sort((a,b)=>pl(a)-pl(b))[0]; } } }
-  if(mode==="PATROL"&&g.vr==="mantis"){ const pls=S.st.pieces.filter(p=>isPlayer(p)&&!p.disguised).sort((a,b)=>pl(a)-pl(b)); if(pls.length&&pl(pls[0])<Infinity){ mode="ESP"; target=pls[0]; n=3; addLog(`ESP: ${g.label} senses ${nameOf(target)} and closes in`); } }
-  n+=vrMoveBonus(g); if(vrMoveBonus(g)) addLog(`Pursuit: ${g.label} moves +${vrMoveBonus(g)}`);
+  if(mode==="PATROL"&&g.vr==="mantis"){ const pls=S.st.pieces.filter(p=>isPlayer(p)&&!p.disguised).sort((a,b)=>pl(a)-pl(b)); if(pls.length&&pl(pls[0])<Infinity){ mode="ESP"; target=pls[0]; n=3; await vrAbility(g,"ESP",`${g.label} would patrol — instead he moves 3 toward ${nameOf(target)}`); } }
+  n+=vrMoveBonus(g); if(vrMoveBonus(g)) await vrAbility(g,"Pursuit",`${g.label} moves +${vrMoveBonus(g)} this activation`);
   if(mode==="PATROL"&&qs.length&&!await explain("patrolnotnear",`There is a ? in this zone, but ${esc(nameOf(g))} isn't the nearest guard to it, so he patrols.`)) return;
   addLog(`${nameOf(g)} — ${mode} (${mode==="ALERT"?"red":mode==="ESP"?"ESP":"blue"} number)${target?` toward ${target.type==="attn"?target.owner+"'s "+(target.mode==="alert"?"!":"?"):isPlayer(target)?nameOf(target):target.type==="ko"?"KO guard":"dead guard"} at ${sq(target.r,target.c)}`:""} · moves ${n}`); refresh();
   if(target){
@@ -3384,7 +3384,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="10.81";
+const APP_VERSION="10.83";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
@@ -3902,7 +3902,7 @@ renderTurnPanel=function(){
   else h+=`<div class="tp-st muted">Unlocks when ${ps.filter(p=>!turnDone(p)).map(nameOf).join(" and ")} ${ps.filter(p=>!turnDone(p)).length>1?"have":"has"} ended their turn.</div>`;
   h+=`<div class="row" style="margin:8px 0 0"><button class="sm ${S.handMode?"on":""}" id="tp-hand" style="flex:1">${S.handMode?"✓ Done fixing by hand":"✋ Fix something by hand"}</button></div>`;
   h+=`<div class="muted" style="margin-top:6px">${st.bossStage?`Boss deck: ${(st.bdeck||{draw:[]}).draw.length} cards${st.hostage?` · hostage ${Math.max(0,st.hostage.hp-(st.hostage.dmg||0))}/${st.hostage.hp}`:""}`:`${vdeckOn()?"Virtual":"Physical"} deck: ${st.blue} blue · ${st.red} red${st.lastCard?` · last: ${esc(cardText(st.lastCard))}`:""}`}</div></div>`;
-  if(!st.bossStage){ const vb=st.pieces.filter(x=>x.type==="guard"&&x.vr); h+=vb.length?`<div class="tp-step closed"><div class="tp-h">Boss</div><div class="tp-st">${vb.map(b=>`${esc(nameOf(b))} ${b.hp!=null?`${b.hp}${b.maxHp?"/"+b.maxHp:""} HP`:""} at ${sq(b.r,b.c)}`).join("<br>")}</div></div>`:`<div class="tp-step closed"><div class="tp-h">Boss</div><div class="tp-st muted">No boss on this mission.</div></div>`; }
+  if(!st.bossStage){ const vb=st.pieces.filter(x=>x.type==="guard"&&x.vr); h+=vb.length?`<div class="tp-step closed"><div class="tp-h">Boss</div><div class="tp-st">${vb.map(b=>`${esc(nameOf(b))} ${b.hp!=null?`${Math.max(0,b.hp-(b.dmg||0))}/${b.hp} health`:""} at ${sq(b.r,b.c)}`).join("<br>")}</div></div>`:`<div class="tp-step closed"><div class="tp-h">Boss</div><div class="tp-st muted">No boss on this mission.</div></div>`; }
   el.innerHTML=h;
   const on=(id,fn)=>{ const b=el.querySelector("#"+id); if(b) b.onclick=fn; };
   el.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>{ try{ startTurn(P(+b.dataset.start)); S.steps=[]; S.sel=+b.dataset.start; S.openedFor=S.sel; refresh(); }catch(e){ toast("✗ "+e); } });
@@ -5015,6 +5015,7 @@ function bossDice(g,tgt,moved){ let b=2; const B=g.vr; if(B==="liquid"&&dist(g,t
   if(B==="wolf"&&dist(g,tgt)>=4) b++; if(B==="raven"&&(moved||0)<=3) b++; return b; }
 function vrFoxdie(p,n){ // called when Liquid's damage reaches his health
   return (async()=>{ const sk=(p.skulls||0); let r=null;
+    await vrAbility(p,"FOXDIE",sk?`${p.label} reached his health — roll ${sk} white`:`${p.label} reached his health — no skulls yet, so he can't be defeated this time`);
     if(sk>0) r=await rollPrompt({target:null,kind:"foxdie",w:sk,b:0,vs:null,why:`FOXDIE — roll ${sk} white for ${p.label} (a ! defeats him)`,note:"Focus tokens can be used on this roll (Codec 02.04)"});
     if(r&&r.bang){ vrDefeat(p,"FOXDIE takes hold"); return; }
     commit(st=>{ const q=st.pieces.find(x=>x.id===p.id); q.dmg=0; q.skulls=(q.skulls||0)+1; }, `FOXDIE${sk?" — no !":""}: ${p.label} shrugs it off — damage cleared, ${(p.skulls||0)+1} skull${(p.skulls||0)+1>1?"s":""} on his dashboard`); })(); }
@@ -5022,12 +5023,12 @@ function vrDefeat(p,why){ commit(st=>{ st.pieces=st.pieces.filter(x=>x.id!==p.id
 // after a player attacks a VR boss (called from the attack actions)
 async function vrAfterAttacked(att,g,r){ g=P(g.id); if(!isVrBoss(g)||!att) return; const B=g.vr;
   if(B==="mantis"&&r&&r.bang){ const pls=S.st.pieces.filter(x=>isPlayer(x)&&x.id!==att.id&&lineClear(att,x)).sort((a,b)=>dist(att,a)-dist(att,b)); const tg=pls[0]||att;
-    addLog(`Mind Control: ${nameOf(att)} rolled a ! — must attack ${tg.id===att.id?"themselves":nameOf(tg)} with 1 white`);
+    await vrAbility(g,"Mind Control",`${nameOf(att)} rolled a ! — now attacks ${tg.id===att.id?"themselves":nameOf(tg)} with 1 white`);
     const rr=await rollPrompt({by:att,kind:"attack",w:1,b:0,vs:defOf(tg),why:`Mind Control — ${nameOf(att)} attacks ${tg.id===att.id?"themselves":nameOf(tg)}`}); if(rr&&rr.hits) hurt(P(tg.id),rr.hits); }
-  if(B==="raven"&&r&&r.bang&&S.st.phase==="Player"){ commit(st=>{ (st.tt[att.id]=st.tt[att.id]||{}).markDeath=true; }, `Mark of Death: ${nameOf(att)} rolled a ! — Sneak and Dash cost +1 for the rest of this turn`); }
+  if(B==="raven"&&r&&r.bang&&S.st.phase==="Player"){ await vrAbility(g,"Mark of Death",`${nameOf(att)} rolled a ! attacking ${g.label}`); commit(st=>{ (st.tt[att.id]=st.tt[att.id]||{}).markDeath=true; }, `Mark of Death: ${nameOf(att)} rolled a ! — Sneak and Dash cost +1 for the rest of this turn`); }
   g=P(g.id); if(!g) return;
-  if(B==="raven"&&r&&r.hits){ const d=faceToward(g,att); if(d!=null) guardFace(g,d,"Retribution"); }
-  if(B==="liquid"&&lineClear(att,g)){ await bossStepToward(g,att,2+(g.skulls||0),"Determined"); }
+  if(B==="raven"&&r&&r.hits){ const d=faceToward(g,att); if(d!=null){ await vrAbility(g,"Retribution",`${g.label} was hit — he turns to face ${nameOf(att)}`); guardFace(g,d,"Retribution"); } }
+  if(B==="liquid"&&lineClear(att,g)){ await vrAbility(g,"Determined",`${nameOf(att)} attacked him with LOS — he moves ${2+(g.skulls||0)} toward them`); await bossStepToward(g,att,2+(g.skulls||0),"Determined"); }
   if(B==="ocelot"||B==="wolf"){ await bossElude(g,att); } }
 function faceToward(g,t){ const p=guardPath(g,t.r,t.c); if(p&&p.length) return p[0].d; if(t.r<g.r) return 0; if(t.r>g.r) return 2; if(t.c>g.c) return 1; return 3; }
 async function bossStepToward(g,t,n,why){ const path=guardPath(g,t.r,t.c)||[]; let moved=0;
@@ -5040,34 +5041,39 @@ async function bossElude(g,att){ const pl=S.st.pieces.filter(isPlayer), unseen=(
       if(!inBounds(r2,c2)||seen.has(kk)||blocked(r2,c2)||wallBetween(s.r,s.c,r2,c2)) continue; const occ=figureAt(r2,c2,g.id); if(occ&&!isPlayer(occ)&&occ.type!=="guard") continue;
       seen.set(kk,key(s.r,s.c)); nx.push({r:r2,c:c2}); if(!occ&&unseen(r2,c2)&&!found) found={r:r2,c:c2}; } fr=nx; }
   if(!found){ addLog(`Elusive: ${g.label} has nowhere out of sight within 6`); const d=faceToward(g,att); if(d!=null) guardFace(g,d,"turns to the attacker"); return; }
-  commit(st=>{ const q=st.pieces.find(x=>x.id===g.id); q.r=found.r; q.c=found.c; }, `Elusive: ${g.label} slips away to ${sq(found.r,found.c)} — out of every player's sight`); await sleep(250);
+  await vrAbility(g,"Elusive",`${g.label} was attacked — slips away to ${sq(found.r,found.c)}`); commit(st=>{ const q=st.pieces.find(x=>x.id===g.id); q.r=found.r; q.c=found.c; }, `Elusive: ${g.label} slips away to ${sq(found.r,found.c)} — out of every player's sight`); await sleep(250);
   const d=faceToward(P(g.id),att); if(d!=null) guardFace(P(g.id),d,"turns toward the attacker"); }
 // Mantis: Puppeteer at the start of his activation
 async function vrStartActivation(g){ if(!isVrBoss(g)) return; if(g.vr==="mantis"){ const toks=S.st.pieces.filter(x=>(x.type==="ko"||x.type==="dead")&&pathDist(g,x)<=3);
+  if(toks.length) await vrAbility(g,"Puppeteer",`${toks.length} KO/dead token${toks.length>1?"s":""} within 3 spaces get up as guards`);
   for(const t of toks){ commit(st=>{ st.pieces=st.pieces.filter(x=>x.id!==t.id); const ng={id:st.nextId++,type:"guard",r:t.r,c:t.c,facing:2}; initPiece(ng,st); ng.noAct=st.round; st.pieces.push(ng); }, `Puppeteer: the ${t.type==="ko"?"KO":"dead"} guard at ${sq(t.r,t.c)} gets up under Mantis's control`);
     const ng=S.st.pieces[S.st.pieces.length-1]; const d=faceToward(ng,g); if(d!=null) guardFace(ng,d,"faces Mantis"); await sleep(200); } } }
 // Ocelot: Ricochet Shot at the end of his activation if he hasn't attacked
 async function vrEndActivation(g){ g=P(g&&g.id); if(!isVrBoss(g)) return; if(g.vr==="ocelot"&&!(EN.attacked||{})[g.id]){
   const bangs=S.st.pieces.filter(x=>x.type==="attn"&&x.mode==="alert"&&dist(x,g)<=6); for(const b of bangs.sort((a,c)=>dist(a,g)-dist(c,g))){ const pls=S.st.pieces.filter(x=>isPlayer(x)&&dist(x,b)<=2).sort((a,c)=>dist(a,g)-dist(c,g));
-    if(pls.length){ const tg=pls[0]; addLog(`Ricochet Shot: ${g.label} bounces a shot off the ! at ${sq(b.r,b.c)} at ${nameOf(tg)}`);
+    if(pls.length){ const tg=pls[0]; await vrAbility(g,"Ricochet Shot",`no attack yet — the ! at ${sq(b.r,b.c)} is within 6; he shoots ${nameOf(tg)}`);
       const r=await rollPrompt({attacker:g,target:tg,kind:"enemy",w:0,b:bossDice(g,tg),vs:defOf(tg),why:`${g.label} Ricochet Shot at ${nameOf(tg)}`}); if(r&&r.hits) hurt(P(tg.id),r.hits); return; } } } }
 // a boss attack (used by guardAttack for VR bosses)
 async function vrBossAttack(g,seen){ const B=g.vr; let tgts=seen;
-  if(B==="liquid"&&EN.activating===g.id){ const t=seen.sort((a,b)=>dist(g,a)-dist(g,b))[0]; if(dist(g,t)>1){ await bossStepToward(g,t,2,"Running Charge"); g=P(g.id); } tgts=[t]; }
+  if(B==="liquid"&&EN.activating===g.id){ const t=seen.sort((a,b)=>dist(g,a)-dist(g,b))[0]; if(dist(g,t)>1){ await vrAbility(g,"Running Charge",`${g.label} sees ${nameOf(t)} — rushes up to 2 spaces, then attacks`); await bossStepToward(g,t,2,"Running Charge"); g=P(g.id); } tgts=[t]; }
   else if(B!=="raven") tgts=[seen.sort((a,b)=>pathDist(g,a)-pathDist(g,b))[0]];
   (EN.attacked=EN.attacked||{})[g.id]=true;
-  for(const t0 of tgts){ const tg=await hurryGetAway(t0), nb=bossDice(P(g.id),tg,(EN.moved||{})[g.id]);
+  if(B==="raven") await vrAbility(g,"Chaingun",`${g.label} attacks ${tgts.length>1?"all "+tgts.length+" players":"the player"} in his LOS${((EN.moved||{})[g.id]||0)<=3?" — moved 3 or fewer, +1 black":""}`);
+  for(const t0 of tgts){ if(B==="liquid"&&dist(g,t0)===1) await vrAbility(g,"One-Two Punch",`attacking ${nameOf(t0)} from next to them — +1 black`); if(B==="wolf"&&dist(g,t0)>=4) await vrAbility(g,"Sniper Shot",`${nameOf(t0)} is ${dist(g,t0)} spaces away — +1 black`);
+    const tg=await hurryGetAway(t0), nb=bossDice(P(g.id),tg,(EN.moved||{})[g.id]);
     const r=await rollPrompt({attacker:g,target:tg,kind:"enemy",w:0,b:nb,vs:defOf(tg),why:`${g.label} attacks ${nameOf(tg)} (${nb} black vs Defense ${defOf(tg)})`});
     if(r){ commit(()=>{}, `${g.label} ATTACKS ${nameOf(tg)} → ${r.hits} hit${r.hits===1?"":"s"}`); if(r.hits) hurt(P(tg.id),r.hits); } else { EN.stop=true; break; } }
   return true; }
+// VR boss ability popup (shows what the ability does and why it fired; "don't show again" per ability)
+function vrAbility(g,title,why){ if(!g||!g.vr) return Promise.resolve(); return bossAbility("vr_"+g.vr,title,why,{repeat:true}); }
 // player-turn triggers: Wolf's Overwatch on moving into her LOS; Raven's Retribution after an action in his LOS
 async function vrAfterMove(p,path){ const g=vrBoss(); if(!g||!p||g.vr!=="wolf") return; const me=P(p.id); if(!me||me.stealth||me.disguised) return;
   const before=!!(S.vrSeenBefore&&S.vrSeenBefore[p.id]); const now=los(g,me.r,me.c);
-  if(now&&!before){ addLog(`Overwatch: ${nameOf(me)} moved into ${g.label}'s sights`);
+  if(now&&!before){ await vrAbility(g,"Overwatch",`${nameOf(me)} moved into ${g.label}'s sights`);
     const r=await rollPrompt({attacker:g,target:me,kind:"enemy",w:0,b:bossDice(g,me),vs:defOf(me),why:`${g.label} Overwatch shot at ${nameOf(me)}`}); if(r&&r.hits) hurt(P(me.id),r.hits); } }
 function vrNoteSight(p){ const g=vrBoss(); S.vrSeenBefore=S.vrSeenBefore||{}; if(g&&p) S.vrSeenBefore[p.id]=los(g,p.r,p.c); }
 async function vrAfterAction(p,kind){ const g=vrBoss(); const me=P(p&&p.id); if(!g||!me||g.vr!=="raven"||S.st.phase!=="Player") return; if(me.stealth||me.disguised) return;
-  if(los(g,me.r,me.c)){ addLog(`Retribution: ${nameOf(me)} acted in ${g.label}'s LOS`);
+  if(los(g,me.r,me.c)){ await vrAbility(g,"Retribution",`${nameOf(me)} finished an action in ${g.label}'s LOS`);
     const r=await rollPrompt({attacker:g,target:me,kind:"enemy",w:0,b:bossDice(g,me,0),vs:defOf(me),why:`${g.label} Retribution — attacks ${nameOf(me)}`}); if(r&&r.hits) hurt(P(me.id),r.hits); } }
 // how far a boss moves this activation (Raven's Pursuit)
 function vrMoveBonus(g){ if(!isVrBoss(g)||g.vr!=="raven") return 0; const z=zoneOfPiece(g); return Math.floor((g.dmg||0)/5)+(S.st.pieces.some(x=>x.type==="attn"&&x.mode==="alert"&&inZone(z,x.r,x.c))?1:0); }
@@ -6119,11 +6125,11 @@ const BOSS_ABILITIES={
            "\"Can You Hear the Screams?\"":"Every time one attack deals Mantis 2 or more damage, the Psychokinesis marker moves down 1 step. Then he reveals the top card of his Boss deck and does its Reaction, and the card goes to the bottom.",
            "Levitation":"Mantis floats through furniture and leapfrogs players. If he can't move the full distance shown, he moves 1 fewer space the opposite way. If nobody is in his sight after moving, he turns right until someone is." } };
 S.abMute={};
-function abilityHtml(c){ const B=BOSSES[c.boss]||{name:"Boss"}; return `<div class="gcard2 boss abil"><div class="gc-head">⚡ ${esc((B.name||"Boss").split(" (")[0].toUpperCase())} · ABILITY</div><div class="ab-title">${esc(c.title)}</div><div class="ab-desc">${esc(c.desc)}</div>${c.why?`<div class="ab-why">▶ ${esc(c.why)}</div>`:""}</div>`; }
+function abilityHtml(c){ const B=BOSSES[c.boss]||(String(c.boss).startsWith("vr_")&&VR_BOSSES[c.boss.slice(3)]?{name:VR_BOSSES[c.boss.slice(3)].name}:{name:"Boss"}); return `<div class="gcard2 boss abil"><div class="gc-head">⚡ ${esc((B.name||"Boss").split(" (")[0].toUpperCase())} · ABILITY</div><div class="ab-title">${esc(c.title)}</div><div class="ab-desc">${esc(c.desc)}</div>${c.why?`<div class="ab-why">▶ ${esc(c.why)}</div>`:""}</div>`; }
 { const _ch2=cardHtml; cardHtml=function(kind,c,extra){ if(kind==="ability") return abilityHtml(c); return _ch2(kind,c,extra); }; }
 // show an ability card; opts.draw = the button draws his Boss deck; opts.repeat = can be hidden for the rest of the fight
-function bossAbility(boss,title,why,opts){ opts=opts||{}; const desc=(BOSS_ABILITIES[boss]||{})[title]||"";
-  addLog(`⚡ ${(BOSSES[boss]||{name:boss}).name.split(" (")[0]} — ${title}${why?`: ${why}`:""}`);
+function bossAbility(boss,title,why,opts){ opts=opts||{}; const desc=(BOSS_ABILITIES[boss]||{})[title]||(String(boss).startsWith("vr_")?((VR_BOSSES[boss.slice(3)]||{abil:[]}).abil.find(a=>a[0]===title)||[,""])[1]:"");
+  addLog(`⚡ ${(BOSSES[boss]||(String(boss).startsWith("vr_")&&VR_BOSSES[boss.slice(3)])||{name:boss}).name.split(" (")[0]} — ${title}${why?`: ${why}`:""}`);
   if(S.sim||(opts.repeat&&S.abMute[boss+title])) return Promise.resolve();
   const card={boss,title,desc,why}; revealCard("ability",card);
   return new Promise(res=>{ modalOn(); const box=document.getElementById("rollbox");
@@ -7530,7 +7536,7 @@ function v60WouldSpawn(zones){ const st=S.st; return (zones||[]).some(z=>{ const
   if(!counts.length||!radios.length) return false; return st.pieces.filter(p=>p.type==="guard"&&inZone(z,p.r,p.c)).length<counts.reduce((a,[,v])=>a+(+v),0); }); }
 function v60SpawnBoss(why){ const av=v60Avail(), X=S.st.pieces.find(p=>p.type==="v60x"); if(!av.length||!X||S.st.pieces.some(p=>p.r===X.r&&p.c===X.c&&blocksFig(p))) return false;
   const b=av[Math.floor(Math.random()*av.length)], B=VR_BOSSES[b], np=Math.max(1,S.st.pieces.filter(isPlayer).length);
-  commit(s=>{ const g={id:s.nextId++,type:"guard",r:X.r,c:X.c,facing:0,noAct:s.round}; initPiece(g,s); Object.assign(g,{vr:b,label:B.name.replace(/^VR /,""),hp:B.hp[Math.min(4,np)-1],def:B.def,dmg:0,kod:0,skulls:0}); s.pieces.push(g); },
+  commit(s=>{ const g={id:s.nextId++,type:"guard",r:X.r,c:X.c,facing:0}; if(why!=="Radio-In") g.noAct=s.round; /* spawned by Radio-In = activates like the other spawned guards */ initPiece(g,s); Object.assign(g,{vr:b,label:B.name.replace(/^VR /,""),hp:B.hp[Math.min(4,np)-1],def:B.def,dmg:0,kod:0,skulls:0}); s.pieces.push(g); },
     `${why}: ${B.name} materializes on the X at ${sq(X.r,X.c)} instead of the first guard — facing the top of the board`);
   addFx(X.r,X.c,"zap",1); toast(`⚠ ${B.name} spawned!`); return true; }
 { const _ri60=radioIn; radioIn=async function(zones){ if(v60()&&v60WouldSpawn(zones)) v60SpawnBoss("Radio-In"); return _ri60(zones); }; }
