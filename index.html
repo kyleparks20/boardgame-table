@@ -1004,9 +1004,15 @@ function trailAdd(d,r,c){ const T=d.trail; if(!T) return; let last=T[T.length-1]
   const back=T.findIndex(t=>t.r===r&&t.c===c); if(back>=0){ T.length=back+1; return; }
   while(last.r!==r||last.c!==c){ const dr=r-last.r, dc=c-last.c; const stepR=Math.abs(dr)>=Math.abs(dc)?Math.sign(dr):0, stepC=stepR?0:Math.sign(dc);
     const n={r:last.r+stepR,c:last.c+stepC}; const b=T.findIndex(t=>t.r===n.r&&t.c===n.c); if(b>=0){ T.length=b+1; } else T.push(n); last=T[T.length-1]; } }
+function sightWarnOn(){ try{ return localStorage.getItem("st-sightwarn")!=="off"; }catch(e){ return true; } }
+// guards/cameras that would see the player on a trail square, as they stand right now (their later moves can't be predicted)
+function trailSeers(p,t){ if(!sightWarnOn()||!S.st||S.st.phase!=="Player") return []; try{ return viewersSeeing(t.r,t.c,p); }catch(e){ return []; } }
 function drawTrail(){ const d=S.drag; if(!d||!d.trail||d.trail.length<2||!d.moved) return; const p=P(d.id); if(!p||!isPlayer(p)) return;
-  ctx.save(); ctx.translate(M,M); d.trail.forEach((t,i)=>{ if(!i) return; const f=figureAt(t.r,t.c,p.id); ctx.fillStyle=f?"rgba(255,170,60,.38)":"rgba(70,220,120,.38)"; ctx.fillRect(t.c*CS+2,t.r*CS+2,CS-4,CS-4);
-    ctx.strokeStyle=f?"#ffb347":"#5fe08a"; ctx.lineWidth=2; ctx.strokeRect(t.c*CS+3,t.r*CS+3,CS-6,CS-6); });
+  const seers=new Map(); d.trail.forEach((t,i)=>{ if(i) trailSeers(p,t).forEach(v=>seers.set(v.id,v)); });
+  ctx.save(); ctx.translate(M,M); d.trail.forEach((t,i)=>{ if(!i) return; const f=figureAt(t.r,t.c,p.id), seen=!f&&trailSeers(p,t).length; ctx.fillStyle=f?"rgba(255,170,60,.38)":seen?"rgba(235,60,50,.42)":"rgba(70,220,120,.38)"; ctx.fillRect(t.c*CS+2,t.r*CS+2,CS-4,CS-4);
+    ctx.strokeStyle=f?"#ffb347":seen?"#ff5a4a":"#5fe08a"; ctx.lineWidth=2; ctx.strokeRect(t.c*CS+3,t.r*CS+3,CS-6,CS-6); });
+  seers.forEach(v=>{ const x=v.c*CS+CS/2, y=v.r*CS+CS/2; ctx.strokeStyle="#ff4a3a"; ctx.lineWidth=4; ctx.setLineDash([6,4]); ctx.beginPath(); ctx.arc(x,y,CS*0.46,0,7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle="#ff4a3a"; ctx.font=`bold ${Math.round(CS*0.22)}px system-ui`; ctx.textAlign="center"; ctx.fillText("👁",x,v.r*CS-2); });
   ctx.strokeStyle="rgba(200,255,215,.55)"; ctx.lineWidth=3; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.beginPath(); d.trail.forEach((t,i)=>{ const x=t.c*CS+CS/2, y=t.r*CS+CS/2; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke(); ctx.restore(); }
 function render(){
   const st=S.st, dpr=Math.min(2,window.devicePixelRatio||1), W=stage.clientWidth, H=stage.clientHeight;
@@ -3384,7 +3390,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="10.83";
+const APP_VERSION="10.84";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
@@ -3856,14 +3862,14 @@ function renderMissionPane(){ const el=document.getElementById("pane-mission"); 
   renderLog("log2"); }
 function renderBuilderPane(){ const el=document.getElementById("pane-builder"); if(!el) return;
   el.innerHTML=`<div class="scard"><b>Campaign</b><div class="row"><button class="on" data-scr="lobby">Lobby</button>${S.st.camp?`<button class="sm" data-scr="missions">Missions</button><button class="sm" data-scr="memory">Memory Box</button>`:""}</div></div>
-    <div class="grid2">${[["unstick","🔧 Unstick the screen"],["game","⏱ Rules, deck & cameras"],["ref","📖 Reference cards"],["log","📜 Full log"]].map(([k,l])=>`<button class="sm" data-bp="${k}">${l}</button>`).join("")}</div>
+    <div class="grid2">${[["unstick","🔧 Unstick the screen"],["game","⏱ Rules, deck & cameras"],["ref","📖 Reference cards"],["log","📜 Full log"],["sight",`👁 Sight warnings: ${sightWarnOn()?"on":"off"}`]].map(([k,l])=>`<button class="sm" data-bp="${k}">${l}</button>`).join("")}</div>
     <div class="row"><button class="sm" id="bd-undo">↶ Undo</button><button class="sm" id="bd-redo">↷ Redo</button><button class="sm" id="bd-hist">📜 Play-by-play</button></div>
     <details class="scard" ${S.builder?"open":""}><summary><b>Table tools</b> <span class="muted">— setting up or repairing the map</span></summary>
       <div class="row" style="margin:8px 0 0"><b style="flex:1">Builder mode</b><button class="sm ${S.builder?"on":""}" id="bd-mode">${S.builder?"On — anything moves":"Off"}</button></div><p class="muted">Turn on to move any piece and skip turn locks. This phone only.</p>
       <div class="grid2">${[["build","✚ Edit the board"],["map","▦ Map, backdrop & files"],["free","🗺 Free play (any map)"]].map(([k,l])=>`<button class="sm" data-bp="${k}">${l}</button>`).join("")}</div></details>`;
   el.querySelectorAll("[data-scr]").forEach(b=>b.onclick=()=>{ closeAll(); setScreen(b.dataset.scr); });
   el.querySelector("#bd-mode").onclick=()=>{ S.builder=!S.builder; refresh(); };
-  el.querySelectorAll("[data-bp]").forEach(b=>b.onclick=()=>{ const k=b.dataset.bp; if(k==="unstick"){ closeAll(); unstick(); return; } if(k==="free"){ closeAll(); openMenu(); return; } if(k==="log"){ closeAll(); openSheet("log"); return; } closeAll(); openSheet(k); });
+  el.querySelectorAll("[data-bp]").forEach(b=>b.onclick=()=>{ const k=b.dataset.bp; if(k==="sight"){ try{ localStorage.setItem("st-sightwarn",sightWarnOn()?"off":"on"); }catch(e){} b.textContent=`👁 Sight warnings: ${sightWarnOn()?"on":"off"}`; toast(`Sight warnings ${sightWarnOn()?"on — the drag trail turns red where a guard or camera would see you":"off"}`); return; } if(k==="unstick"){ closeAll(); unstick(); return; } if(k==="free"){ closeAll(); openMenu(); return; } if(k==="log"){ closeAll(); openSheet("log"); return; } closeAll(); openSheet(k); });
   el.querySelector("#bd-undo").onclick=undo; el.querySelector("#bd-redo").onclick=redo; el.querySelector("#bd-hist").onclick=()=>{ closeAll(); openHistory(); }; }
 // ---------- undo the last action (this phone, during your own turn) ----------
 S.steps=[];
