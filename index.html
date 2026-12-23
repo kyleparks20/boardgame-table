@@ -1512,7 +1512,7 @@ function playerActList(p,base){ const t=tt(p), act=(label,line)=>({label,line,ru
       ...(S.st.pieces.some(x=>x.type==="secdoor")&&secAt(p)?[act("⇆ Security door",`interact ${p.label}`)]:[]),
       ...(S.st.shafts&&(onLift(p.r,p.c)||Object.keys(S.st.shafts).some(k=>k!==S.st.lift&&[0,1].some(dr=>[0,1].some(dc=>{ const sh=S.st.shafts[k]; return Math.abs(sh.r+dr-p.r)+Math.abs(sh.c+dc-p.c)===1; }))))?[act(onLift(p.r,p.c)?"Ride elevator":"Call elevator",`elevator ${p.label}`)]:[]),
       ...shootActs(p,act), ...equipActs(p,act),
-      {label:`★ Focus & abilities`,run:()=>focusPanel(p)}, ...(has("knock")?[act("Knock",`knock ${p.label}`)]:[]), act("✓ End turn",`end ${p.label}`), ...acts.filter(a=>!/dmg|token|Seen|attention|Rations|Disguise/i.test(a.label))]); }
+      {label:`★ Focus & abilities`,run:()=>focusPanel(p)}, ...(merylHelp(p)?[act("+1 action (Meryl's token)",`focus ${p.label} +1 action`)]:[]), ...(has("knock")?[act("Knock",`knock ${p.label}`)]:[]), act("✓ End turn",`end ${p.label}`), ...acts.filter(a=>!/dmg|token|Seen|attention|Rations|Disguise/i.test(a.label))]); }
 // only show actions the player can actually take right now: enough actions left for the cost
 function actPossible(p,list){ const left=actionsLeft(p);
   return list.filter(a=>{ if(!a.line) return true; const k=a.line.split(/\s+/)[0]; if(k==="end"||k==="focus") return true;
@@ -2416,7 +2416,12 @@ async function doDrag(p,bodySq,toSq,dropSq){
   return `drag — moved to ${sq(me.r,me.c)}, body at ${sq(drop.r,drop.c)} (noisy)`;
 }
 async function doFocus(p,what,mode){ if(S.st.noFocus) throw "no Focus tokens in this stage";
-  const T=TYPES[p.type]; if(/^-1 ?die/i.test(what)) what=what.replace(/^-1 ?die/i,"-1 white die"); const i=T.focus.findIndex(n=>n.toLowerCase().replace(/\s/g,"").startsWith(what.toLowerCase().replace(/\s/g,"")));
+  const T=TYPES[p.type]; if(/^-1 ?die/i.test(what)) what=what.replace(/^-1 ?die/i,"-1 white die");
+  if(mode!=="refresh"&&/^\+1 ?action/i.test(what)&&!T.focus.includes("+1 action")){ const h=merylHelp(p); if(!h) throw `${nameOf(p)} has no +1 action token, and Meryl's isn't ready within 2 spaces`;
+    if(S.st.phase==="Player"&&!flow().active&&isMine(p)&&!turnDone(p)) startTurn(p); if(flow().active!==p.id) throw `only during ${nameOf(p)}'s turn`;
+    commit(st=>{ st.pieces.find(x=>x.id===h.mer.id).focus[h.i]=false; st.tt[p.id].bonus=(st.tt[p.id].bonus||0)+1; }, `${nameOf(p)} uses Meryl's +1 action token ("I Can Still Help" — within 2 spaces)`);
+    return `+1 action for ${nameOf(p)} (Meryl's token)`; }
+  const i=T.focus.findIndex(n=>n.toLowerCase().replace(/\s/g,"").startsWith(what.toLowerCase().replace(/\s/g,"")));
   if(i<0) throw `${nameOf(p)} has no focus token "${what}" (has: ${T.focus.join(", ")})`;
   // start the turn first, so "undo this turn" goes back to before this Focus (it used to keep a refresh spent)
   if(S.st.phase==="Player"&&!flow().active&&isMine(p)&&!turnDone(p)) startTurn(p);
@@ -3134,6 +3139,9 @@ const FOCUS_DICE={"Reroll":{per:"re"},"Reroll black":{per:"re",dieKind:"b"},"+2"
   "-1 white die / Move 1":{per:"rm",dieKind:"w"},"-1 black":{per:"rm",dieKind:"b"},"+1 white":{add:"w"},"+1 black":{add:"b"}};
 const dist=(a,b)=>Math.abs(a.r-b.r)+Math.abs(a.c-b.c);
 // every ready token that can touch this roll, with who owns it and why it's allowed
+function merylHelp(p){ /* Meryl "I Can Still Help": her ready +1 action token, usable by a teammate within 2 */
+  if(!p||S.st.noFocus||p.type==="meryl"||!isPlayer(p)) return null; const mer=S.st.pieces.find(x=>x.type==="meryl"&&x.id!==p.id); if(!mer||dist(mer,p)>2) return null;
+  const i=TYPES.meryl.focus.indexOf("+1 action"); return (i>=0&&mer.focus&&mer.focus[i])?{mer,i}:null; }
 function focusSourcesBase(owner,dice){
   if(!owner||!isPlayer(owner)||S.st.noFocus) return []; const out=[];
   const add=(pl,why,blackOnly)=>{ const T=TYPES[pl.type]; T.focus.forEach((n,i)=>{ const fx=FOCUS_DICE[n]; if(!fx||!(pl.focus&&pl.focus[i])) return;
@@ -3269,10 +3277,12 @@ function focusPanel(p){ if(busyModal()) return; p=P(p.id); const box=document.ge
     ${(S.st.noFocus?[]:T.focus).map((n,i)=>{ const ready=p.focus&&p.focus[i], cost=fcostOf(p,i), can=act&&!ready&&actionsLeft(p)>=cost;
       return `<div class="row" style="margin:4px 0"><span class="chip ${ready?"w":"b"}" style="min-width:auto;padding:0 8px;font-size:13px">${ready?"READY":"SPENT"}</span><span style="flex:1"><b>${esc(n)}</b> — ${esc(FOCUS_DICE[n]?(FOCUS_FX[n]||n):FOCUS_FX[n]||n)}</span>
         ${ready?(["+1 action","Dash +2","-1 white die / Move 1"].includes(n)&&act?`<button class="sm" data-spend="${i}">Use now</button>`:""):`<button class="sm ${can?"on":""}" data-ref="${i}" ${can?"":"disabled"}>Refresh · ${cost} action${cost>1?"s":""}</button>`}</div>`; }).join("")}
+    ${act&&merylHelp(p)?`<div class="row" style="margin:4px 0"><span class="chip w" style="min-width:auto;padding:0 8px;font-size:13px">MERYL</span><span style="flex:1"><b>+1 action</b> — Meryl's token, "I Can Still Help" (she's within 2 spaces)</span><button class="sm" id="fp-mer">Use now</button></div>`:""}
     <h3>Abilities</h3>${ab.map(a=>`<div style="margin:5px 0"><b>${esc(a.name)}</b> <span class="tag ${a.cls}">${esc(a.state)}</span><div class="muted">${esc(a.how)}</div></div>`).join("")}
     <div class="row"><button class="on" id="fp-x" style="flex:1">Close</button></div>`;
   box.style.display="block";
   box.querySelector("#fp-x").onclick=()=>{ box.style.display="none"; };
+  { const mb=box.querySelector("#fp-mer"); if(mb) mb.onclick=async()=>{ try{ toast(await runAction(`focus ${p.label} +1 action`)); }catch(e){ toast("✗ "+(e.message||e)); } focusPanel(p); refresh(); }; }
   box.querySelectorAll("[data-ref]").forEach(b=>b.onclick=async()=>{ try{ toast(await runAction(`focus ${p.label} refresh ${T.focus[+b.dataset.ref]}`)); }catch(e){ toast("✗ "+(e.message||e)); } focusPanel(p); });
   box.querySelectorAll("[data-spend]").forEach(b=>b.onclick=async()=>{ const fn=T.focus[+b.dataset.spend];
     if(/move 1/i.test(fn)){ box.style.display="none"; modalOff(); try{ toast(await runAction(`focus ${p.label} ${fn}`)); }catch(e){ toast("✗ "+(e.message||e)); } refresh(); return; }
@@ -3390,7 +3400,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="10.84";
+const APP_VERSION="10.85";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
