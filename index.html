@@ -2233,11 +2233,13 @@ async function doMove(p,kind,path){
   const err=useAction(p,kind); if(err) throw err;
   if(!path.length) throw "no squares given";
   const dashMax=2+((tt(p).dashBonus)||0);
-  if(kind==="sneak"&&path.length>2) throw "Sneak moves exactly 1 square (use dash for 2)";
+  if(kind==="sneak"&&path.filter(s=>!figureAt(s.r,s.c,p.id)).length>1) throw "Sneak moves exactly 1 square (use dash for 2)";
   let r=p.r,c=p.c; const leapt=[]; path=path.map(s=>({...s}));
   { const out=[]; for(let i=0;i<path.length;i++){ const s=path[i], why=stepProblem(p,r,c,s.r,s.c); if(why) throw `can't ${kind} to ${sq(s.r,s.c)}: ${why}`;
       if(figureAt(s.r,s.c,p.id)){ const opts=playerLandings(p,r,c,s.r,s.c); if(!opts.length){ const L=playerLeap(p,r,c,s.r,s.c); throw `can't leapfrog at ${sq(s.r,s.c)}: ${typeof L==="string"?L:"no empty space to land on"}`; }
-        const nx=path[i+1]; let L=nx&&opts.find(o=>o.r===nx.r&&o.c===nx.c); if(L) i++;
+        /* a traced path lists every figure in the line it jumps: skip those, they're part of the same 1-space leapfrog */
+        let j=i+1; while(path[j]&&opts[0].over.some(f=>f.r===path[j].r&&f.c===path[j].c)) j++;
+        const nx=path[j]; let L=nx&&opts.find(o=>o.r===nx.r&&o.c===nx.c); if(L) i=j; else if(j>i+1) i=j-1;
         else if(opts.length===1) L=opts[0];
         else { const pick=await pickSquare(`Leapfrog: where does ${nameOf(p)} land?`,(rr,cc)=>opts.some(o=>o.r===rr&&o.c===cc)); if(!pick) throw "cancelled"; L=opts.find(o=>o.r===pick.r&&o.c===pick.c); }
         out.push({r:L.r,c:L.c,leap:L.over}); leapt.push(...L.over); }
@@ -3406,7 +3408,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="10.91";
+const APP_VERSION="10.92";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
