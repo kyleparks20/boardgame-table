@@ -1405,7 +1405,7 @@ function actionsFor(p){
   if(p.type==="attn") add("flip",p.mode==="alert"?"Flip to ?":"Flip to !",()=>flipToken(p),1);
   if(p.type==="ko"){ add("flip",p.stars===1?"Back to ★★":"Stir → ★",()=>flipToken(p),1); add("wake","Wake up → guard",()=>wakeGuard(p),1); }
   if(p.type==="dead") add("mandown","Man down! (remove)",()=>removePiece(p),1);
-  if(p.type==="event") add("collect",`Collect ${p.label||"event"}`,()=>{ S.sel=null; commit(st=>{ st.pieces=st.pieces.filter(x=>x.id!==p.id); },`Event ${p.label||""} collected at ${sq(p.r,p.c)} — resolve it in the campaign book`); },1);
+  if(p.type==="event") add("collect",`Collect ${p.label||"event"}`,()=>{ S.sel=null; commit(st=>{ st.pieces=st.pieces.filter(x=>x.id!==p.id); },`Event ${p.label||""} collected at ${sq(p.r,p.c)} — resolve it in the campaign book`); showCutscene(p.label||""); },1);
   if(p.type==="door") add("door",p.open?"Lock door":"Unlock door",()=>upd(p,q=>{ q.open=!q.open; },`Door at ${sq(p.r,p.c)} ${p.open?"locked":"unlocked"}`),1);
   if(p.type==="terminal") add("hack",p.hacked?"Un-hack":"Mark hacked",()=>upd(p,q=>{ q.hacked=!q.hacked; },`Terminal at ${sq(p.r,p.c)} ${p.hacked?"reset":"hacked"}`),1);
   return A;
@@ -2251,7 +2251,7 @@ async function doMove(p,kind,path){
     commit(st=>{ const q=st.pieces.find(x=>x.id===p.id); q.r=s.r; q.c=s.c; }, `${nameOf(p)} ${a} ${kind.toUpperCase()} ${sq(s.r,s.c)}${s.leap?` (leapfrogs ${s.leap.map(nameOf).join(", ")})`:""}`);
     // walking onto an objective/event collects it
     const ev=S.st.pieces.find(x=>x.type==="event"&&x.r===s.r&&x.c===s.c);
-    if(ev){ commit(st=>{ st.pieces=st.pieces.filter(x=>x.id!==ev.id); const q=st.pieces.find(x=>x.id===p.id); (q.carry=q.carry||[]).push(ev.label||"?"); }, `${nameOf(p)} collects Event ${ev.label} at ${sq(s.r,s.c)} — resolve it in the campaign book`); toast(`${nameOf(p)} collected ${ev.label} — check the campaign book`);
+    if(ev){ commit(st=>{ st.pieces=st.pieces.filter(x=>x.id!==ev.id); const q=st.pieces.find(x=>x.id===p.id); (q.carry=q.carry||[]).push(ev.label||"?"); }, `${nameOf(p)} collects Event ${ev.label} at ${sq(s.r,s.c)} — resolve it in the campaign book`); if(!(CUTSCENES[S.st.stageKey]||{})[ev.label]) toast(`${nameOf(p)} collected ${ev.label} — check the campaign book`);
       if(S.st.liftNeeds&&ev.label===S.st.liftNeeds&&!S.st.lift&&S.st.shafts){ const k=Object.keys(S.st.shafts)[0]; placeLift(k,`Event ${ev.label} collected — the elevator comes down to the ${k} shaft`); toast("The elevator is coming down — with a guard on it"); } }
     if(ev) await stageEvent(P(p.id),ev.label||"");
     vrCollect(P(p.id),s.r,s.c);
@@ -3400,7 +3400,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="10.85";
+const APP_VERSION="10.89";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
@@ -5108,7 +5108,78 @@ async function shock(p){ p=P(p.id); if(!p||!s6Elec()||!isElec(p.r,p.c)) return f
   if(to) commit(s=>{ const q=s.pieces.find(x=>x.id===p.id); q.r=to.r; q.c=to.c; }, `⚡ ${nameOf(p)} is shocked on the electrified floor and thrown back to ${sq(to.r,to.c)}`);
   addFx(p.r,p.c,"zap",0); hurt(P(p.id),2); refresh(); return true; }
 // events picked up in stage 6
-async function stageEvent(p,label){ const st=S.st; if(!st.s6) return;
+/* story cutscenes behind event tokens (paraphrased from the campaign book) */
+const CUTSCENES={stage3:{
+  A:{title:"Cutscene 3A · The Code",cast:"Liquid, Revolver Ocelot, Psycho Mantis, a captured official",lines:[
+    ["","Somewhere below the cells, a captured official hangs from his restraints. He isn't breathing."],
+    ["","Liquid rounds on Ocelot: the interrogation was supposed to break the man, not kill him. Ocelot can only apologise."],
+    ["","From the shadows, the masked psychic Psycho Mantis says he tried to reach into the prisoner's mind, but his mental defenses held to the end."],
+    ["","Liquid turns away. Without that man, the detonation code is gone."],
+    ["Mantis","Boss, I have a good idea."]],
+   note:"Story beat only — no rules effect. The Event A token is removed from the map."},
+  B:{title:"Cutscene 3B · Interference",cast:"Snake, Meryl, Psycho Mantis, Naomi (codec)",lines:[
+    ["","Snake and Meryl break for the elevator. Halfway there, Meryl stops, turns around and opens fire on Snake, pinning him behind cover. She keeps him there, round after round, until the elevator doors slide shut between them."],
+    ["","Above it all, Psycho Mantis floats in the air with his arms spread like a puppeteer working strings, as if he had been steering her the whole time."],
+    ["Mantis","Good girl… just like that."],
+    ["","Then the scene shatters. Snake is back in the corridor, breathing hard. Meryl never fired a shot."],
+    ["Snake","Naomi… I just saw something that wasn't there."],
+    ["Naomi","Psychic interference. That's Psycho Mantis, FOXHOUND's psychic. He's in your head."],
+    ["Snake","So that was Mantis."]],
+   note:"Story beat only — no rules effect. The Event B token is removed from the map."}},
+ stage11:{
+  A:{title:"Cutscene 11A · The Wolf",cast:"Snake, Sniper Wolf, Otacon",lines:[
+    ["","A duel of scopes across the snowfield. A crack, a flash of red, and Sniper Wolf drops into the snow, her rifle skidding out of her hands. Snake walks over and kneels beside her."],
+    ["Wolf","She's lung-shot and knows he can't save her. She asks him to finish it quickly. She is a Kurd, and she always dreamed of dying somewhere this peaceful."],
+    ["Wolf","She was born and raised on a battlefield; gunfire, sirens and screams were her lullabies. Her people were hunted like dogs, and every morning she woke to find more of her family dead beside her while the world looked away."],
+    ["Wolf","Then her hero came, her Saladin, and took her away from all of it."],
+    ["Snake","Saladin? You mean Big Boss?"],
+    ["Wolf","She became a sniper, watching war from the outside, seeing all of mankind's cruelty and stupidity through a rifle scope. She joined these revolutionaries for revenge, but she shamed herself and her people. In the name of vengeance she sold her body and soul. She's no longer a wolf, only a dog."],
+    ["Snake","They call mercenaries like us dogs of war, all for sale at some price. But you're different, untamed and solitary. \"You're no dog… you're a wolf.\""],
+    ["Snake","Wolf… you spared Meryl's life."],
+    ["Wolf","Meryl was never her real target; she doesn't kill for sport. Now she finally understands: she wasn't waiting to kill people, she was waiting for someone like him to kill her. A hero. She asks him to set her free."],
+    ["Snake","\"Rest easy. You'll die as the proud wolf you are.\""],
+    ["","Otacon stumbles up through the snow and sees her."],
+    ["Otacon","\"Why…!? I loved you…\""],
+    ["Wolf","She asks for her gun. Snake places the rifle in her arms. \"She's part of me.\""],
+    ["Wolf","\"Everyone's here now. Okay, hero, set me free.\""],
+    ["","Otacon turns away and covers his face. One shot. Snake: \"Goodbye…\""],
+    ["","Snake lays the handkerchief over her face, returning it to its owner. He doesn't need it."],
+    ["Otacon","Snake once said love could bloom on a battlefield… but he couldn't save her."],
+    ["Snake","He has no more tears to shed. He's heading for the underground base; they're out of time. Otacon will have to protect himself now and trust no one. If Snake can't stop Metal Gear, this whole place will probably be bombed to hell, so Otacon can leave any time and get a head start on a new life."],
+    ["Otacon","He'll hang onto his codec. He wants to keep helping. \"Snake! What was she fighting for? What am I fighting for? What are you fighting for?\""],
+    ["Snake","\"If we make it through this, I'll tell you.\""]],
+   note:"Sniper Wolf was defeated first. Story only. Next: Chapter 12 (campaign book page 115)."},
+  B:{title:"Cutscene 11B · Hal",cast:"Sniper Wolf, Snake, Otacon",lines:[
+    ["","Two shots crack across the snow. Through her scope, Sniper Wolf tracks Snake as he dives for cover, whispering that it will be over soon."],
+    ["","Then a figure runs out from the warehouse doors, waving his arms: Otacon. \"Snake! Wolf!\""],
+    ["Snake","\"Get down, kid! You're gonna get us both killed!\""],
+    ["Wolf","Emmerich? The fool should never have come out here. Then she smiles: he's exactly what she needs, the perfect lure for Snake, just like that witless woman. A few surgically precise shots to hobble him, then bleed him out slowly and watch him beg for his life."],
+    ["","Her crosshair settles on Otacon. Her finger doesn't move. \"He… he will not survive this.\" She lowers the rifle a fraction. \"I… can't… Hal…\""],
+    ["Snake","\"Dammit, kid! Get your ass down!\""],
+    ["Wolf","She curses herself, a fool and an amateur, and orders herself to stop hesitating and fire."],
+    ["","She's too late. Snake's shot finds her first. The rifle spins out of her hands and she falls into the snow."],
+    ["Otacon","\"NO!\" He runs to her side. Snake shot her, and Otacon loved her."],
+    ["Snake","\"I had no choice, kid. I'm sorry.\""],
+    ["Otacon","He begs Snake to help; they can still save her."],
+    ["Wolf","No. It was a kill shot, a good one, mercifully done. This is where she dies, and there is no one to blame. \"Hal.\""],
+    ["Otacon","\"This is all my fault. I'm so sorry…\""],
+    ["Wolf","Don't be. He showed her the face of compassion, a face she thought she'd never see again. Her heart had turned to stone these last years; the kill was all she focused on, and she lost sight of the only target that mattered, the only light left in her life."],
+    ["Wolf","\"…Hal…\""]],
+   note:"Otacon reached Sniper Wolf first. Story only. Next: Chapter 12 (campaign book page 115)."}}};
+function cutsceneText(stage,label){ const c=(CUTSCENES[stage]||{})[label]; if(!c) return "";
+  const st=({stage3:"Stage 3 · Holding Cells / Armory",stage11:"Stage 11 · Sniper Wolf"})[stage]||stage;
+  return `SNEAKING TABLE — ${c.title}\nStage: ${st} · ${stage==="stage11"?(label==="A"?"plays when Sniper Wolf is defeated":"plays when Otacon reaches Sniper Wolf first"):"triggered by collecting Event "+label}\nIn the scene: ${c.cast}\n\n`+c.lines.map(([w,t])=>w?`${w.toUpperCase()}: ${t}`:t).join("\n\n")+`\n\n(${c.note})`; }
+function showCutscene(label,stageKey){ const stage=stageKey||S.st.stageKey, c=(CUTSCENES[stage]||{})[label]; if(!c) return Promise.resolve();
+  addLog(`🎬 ${c.title}`); modalOn(); return new Promise(res=>{ const box=document.getElementById("rollbox");
+    box.innerHTML=`<div class="rb-title">🎬 ${esc(c.title)}</div><div class="muted" style="margin-bottom:6px">${esc(c.cast)}</div>
+      <div style="background:#0d1a12;border:1px solid #2e7d4f;border-radius:10px;padding:10px 12px;line-height:1.5;max-height:55vh;overflow:auto">
+      ${c.lines.map(([w,t])=>w?`<p style="margin:6px 0"><b style="color:#9ff0b8">${esc(w)}:</b> ${esc(t)}</p>`:`<p style="margin:6px 0;font-style:italic;color:#d8e8dc">${esc(t)}</p>`).join("")}</div>
+      <div class="muted" style="margin-top:6px">${esc(c.note)}</div>
+      <div class="row" style="margin-top:8px"><button class="sm" id="cs-ai" style="flex:1">📋 Copy for AI</button><button class="on" id="cs-x" style="flex:1">Return to the mission</button></div>`;
+    box.style.display="block";
+    box.querySelector("#cs-ai").onclick=()=>copyText(cutsceneText(stage,label),"Cutscene copied — paste it to your AI");
+    box.querySelector("#cs-x").onclick=()=>{ box.style.display="none"; modalOff(); res(); }; }); }
+async function stageEvent(p,label){ const st=S.st; if((CUTSCENES[st.stageKey]||{})[label]) await showCutscene(label); if(!st.s6) return;
   if(label==="A"){ commit(s=>{ s.s6.gas=true; s.s6.elec=true; }, "Event A — B2 is now full of poison gas and the grates are electrified (until the Switchboard is destroyed)");
     toast("⚠ Poison gas in B2 — end your turns only in the yellow-bordered areas. Grates are electrified!");
     for(const pl of S.st.pieces.filter(isPlayer)) await shock(pl); }
@@ -7498,7 +7569,7 @@ function vrAllDone(c){ if(!c) return false; const missions=VR_MISSIONS.slice(0,6
 function vrCompletionCheck(){ const c=S.st.camp; if(!c||!vrAllDone(c)||c.memory.some(m=>m.k==="camo030")) return;
   commit(s=>{ s.camp.memory.push({id:"m"+Date.now().toString(36)+"vr030",k:"camo030",slot:"vrall",no:"#030",from:"VR Missions — every mission and VR boss cleared"}); (s.camp.earned=s.camp.earned||[]).push("vrall"); }, "🏅 VR training complete — every VR mission and VR boss cleared. Memory Box: Stealth Camouflage (#030) unlocked");
   try{ saveCamp(); }catch(e){} toast("🏅 VR training complete — Stealth Camouflage (#030) unlocked"); }
-{ const _fmV=finishMission; finishMission=function(result,why){ const r=_fmV(result,why); try{ vrCompletionCheck(); }catch(e){} return r; }; }
+{ const _fmV=finishMission; finishMission=function(result,why){ if(result==="cleared"&&S.st.stageKey==="stage11"&&!S.st.cs11&&!S.scriptRunning){ S.st.cs11=1; const lab=(S.st.wf&&S.st.wf.otaconWin&&!S.st.bossDown)?"B":"A"; showCutscene(lab,"stage11").then(()=>finishMission(result,why)); return; } const r=_fmV(result,why); try{ vrCompletionCheck(); }catch(e){} return r; }; }
 
 // =====================================================================
 // v10.60 — VR 60 · Sneaking (bonus VR mission on the Stage 2 Heliport map, set up differently)
