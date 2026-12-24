@@ -3400,7 +3400,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="10.89";
+const APP_VERSION="10.90";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
@@ -3723,7 +3723,7 @@ function renderScreen(){
     if(!br.queues){ Object.assign(br,newBrief(key_)); }
     const n=activeCount(key_,br), chars=charsOf(key_), spect=br.spect||[], nm=id=>(ps.find(p=>p.id===id)||{name:"(left the room)"}).name, me=id=>id===myId()?" (me)":"";
     h=`<div class="topbar">${back("missions","← Missions")}<div class="ttl">Briefing</div><span></span></div>
-      <div class="brief"><div class="bt">${esc(L.name)}</div>${MISSION_FILES.some(f=>f.key===key_)?`<div class="row"><button class="sm" data-mfbrief="${key_}">📁 Mission File · 🤖 Copy story for AI</button><button class="sm" data-intelgo="files">Read it</button></div>`:""}${objectivesHtml(key_,st,false)}</div>
+      <div class="brief"><div class="bt">${esc(L.name)}</div>${VR_BRIEFS[key_]?`<div class="scard" style="margin:6px 0;border-left:3px solid #5fd38a"><div class="muted" style="margin-bottom:4px">📡 Campbell</div><div style="font-style:italic">${esc(VR_BRIEFS[key_].text)}</div>${VR_BRIEFS[key_].note?`<div class="muted" style="margin-top:4px">${esc(VR_BRIEFS[key_].note)}</div>`:""}<div class="row" style="margin-top:6px"><button class="sm" data-vrbrief="${key_}">🤖 Copy briefing for AI</button></div></div>`:""}${MISSION_FILES.some(f=>f.key===key_)?`<div class="row"><button class="sm" data-mfbrief="${key_}">📁 Mission File · 🤖 Copy story for AI</button><button class="sm" data-intelgo="files">Read it</button></div>`:""}${objectivesHtml(key_,st,false)}</div>
       ${L.vr?`<div class="sh">VR Boss variant</div><div class="scard"><p class="muted" style="margin-top:0">Optional: swap the ✱ guard for a VR boss (+3 blue Guard Order cards). Clear the stage and defeat the boss to unlock that boss's equipment.</p>
         <div class="row">${[["","No boss"],...Object.entries(VR_BOSSES).map(([k_,B])=>[k_,B.name])].map(([k_,lab])=>`<button class="sm ${(br.vrBoss||"")===k_?"on":""}" data-vrboss="${k_}">${esc(lab)}</button>`).join("")}</div>
         ${br.vrBoss&&VR_BOSSES[br.vrBoss]?`<div class="muted" style="margin-top:6px"><b style="color:var(--text)">${VR_BOSSES[br.vrBoss].name}</b> · Defense ${VR_BOSSES[br.vrBoss].def} · 2 black · health ${VR_BOSSES[br.vrBoss].hp.map((v,i)=>`${i+1}P ${v}`).join(" / ")}${VR_BOSSES[br.vrBoss].abil.map(([a,t])=>`<div>▸ <b>${esc(a)}</b> — ${esc(t)}</div>`).join("")}</div>`:""}</div>`:""}
@@ -6135,6 +6135,19 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     b.onclick=e=>{ e.stopPropagation(); const n=S.codec.n, c=CODEC_BY[n]; copyText(`CODEC ${n} · ${c.topic}\n`+c.lines.map(([w,t])=>`${(CODEC_WHO[w]||{n:w}).n}: ${t}`).join("\n"),"Codec copied for the AI"); };
     top.insertBefore(b,top.lastElementChild); return r; }; }
 
+/* VR mission briefings: Campbell's codec line from the VR book (transcribed from Kyle's photos); VR 01 written for the app */
+const VR_BRIEFS={
+  vr01:{text:"Training simulation. Get into the facility, pick up the objectives and reach the exit without being caught.",note:"The VR book page for VR 01 wasn't available, so this line was written for the app."},
+  vr02:{text:"You have just broken out of your cell. Now, you must get to the extraction point by any means necessary to escape."},
+  vr03:{text:"In order for our forces to secure the building, we'll need the security system disabled. Unfortunately, it can't be disabled from a single point. It's using a network of control nodes with backup redundancy. Your mission is to infiltrate the facility and disable enough of these Nodes to shut down the entire security system for our team. Be aware that if a guard sees a Node's been disabled, they'll likely reactivate it!"},
+  vr04:{text:"The Russian military is conducting experiments on a new type of weapon. We need you to infiltrate the facility and gather any evidence you can find. Do not engage them in combat. We don't want to start an international incident."},
+  vr05:{text:"This is a Hostage situation. You are to infiltrate the facility and rescue the hostage(s) and take them to the extraction point. Good luck."},
+  vr06:{text:"This mission will test your team's coordination to stop a nuclear strike. Each of you will have a designated infiltration point. There are stations in this base where you must enter the deactivation code to stop the launch. The trick is that all the codes must be entered at the same time. The world depends on you. Good luck."},
+  vr60:{text:"You were able to acquire top secret information in your prior infiltration mission. Unfortunately, you were captured. Each of you has been strapped with an explosive device that will detonate if you try to escape. You'll need to take the elevator and remove your explosives at one of the disarmament stations, then one of you must escape with the needed intel."}};
+function vrBriefText(k){ const B=VR_BRIEFS[k], L=LAYOUTS[k]||{}, W=WIN[k]||{}, O=OBJ[k]||{};
+  return `SNEAKING TABLE — VR MISSION BRIEFING\n${L.name||k}\nThis is a VR training simulation, separate from the Shadow Moses story.\n\nCAMPBELL (codec): ${B.text}`+(B.note?`\n(${B.note})`:"")
+    +(W.how?`\n\nTO WIN: ${W.how}`:"")+((O.special||[]).length?`\n\nSPECIAL RULES:\n`+O.special.map(x=>"- "+x).join("\n"):""); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-vrbrief]"); if(!b) return; e.preventDefault(); e.stopPropagation(); copyText(vrBriefText(b.dataset.vrbrief),"VR briefing copied for the AI"); },true);
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-mfbrief],[data-intelgo]"); if(!b) return; e.preventDefault(); e.stopPropagation();
   if(b.dataset.mfbrief){ const f=MISSION_FILES.find(x=>x.key===b.dataset.mfbrief); if(f) copyText(mfFileText(f),"Mission File copied for the AI"); } else openIntel(b.dataset.intelgo); },true);
 
