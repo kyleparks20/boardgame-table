@@ -3,8 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0d1110">
-<title>Sneaking Table</title>
+<meta name="theme-color" content="#050907">
+<title>Boardgame Table</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Boardgame Table">
+<meta name="description" content="Tactical tabletop companion. Play missions solo or with friends on your own phones.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Boardgame Table">
+<meta property="og:title" content="Join my Boardgame Table lobby">
+<meta property="og:description" content="Your friend invited you to play. Tap to jump straight into their lobby.">
+<meta property="og:image" content="https://kyleparks20.github.io/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kyleparks20.github.io/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -395,6 +411,172 @@ button.taken{text-decoration:line-through;opacity:.5}
 .rb-def.max{background:#3b1416;border-color:#ff6a5a;box-shadow:0 0 14px #ff5a4a88}.rb-def.max small,.rb-def.max span{color:#ffc4bd}
 .tp-step.closed{opacity:.45}.tp-step.closed .tp-h{font-size:12px}
 #endbar{position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:8000;display:none;gap:10px;align-items:center;background:#111a17ee;border:1px solid #5fd38a;border-radius:12px;padding:8px 12px;box-shadow:0 6px 20px #000a;font-weight:700;max-width:94vw;flex-wrap:wrap}
+/* ===== v11 · Boardgame Table menus ===== */
+#scr.mm-on{padding:0;background:#050907}
+.mm{position:relative;min-height:100%;font-family:Inter,system-ui,sans-serif;color:#dfe9e3;isolation:isolate}
+.mm-bg{position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+  radial-gradient(ellipse 70% 55% at 22% 18%,rgba(95,211,138,.13),transparent 70%),
+  radial-gradient(ellipse 50% 40% at 90% 90%,rgba(232,163,61,.06),transparent 70%),
+  linear-gradient(rgba(95,211,138,.055) 1px,transparent 1px) 0 0/44px 44px,
+  linear-gradient(90deg,rgba(95,211,138,.055) 1px,transparent 1px) 0 0/44px 44px,#050907}
+.mm-bg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.mm-radar{position:fixed;z-index:-1;pointer-events:none;width:min(86vh,760px);aspect-ratio:1;right:max(-14vh,-140px);top:9vh;border-radius:50%;opacity:.75;
+  background:radial-gradient(circle,transparent 0 23%,#1b3626 23.2% 23.6%,transparent 24% 48%,#1b3626 48.2% 48.6%,transparent 49% 73%,#1b3626 73.2% 73.6%,transparent 74%),
+  linear-gradient(#1b3626,#1b3626) center/2px 100% no-repeat,linear-gradient(90deg,#1b3626,#1b3626) center/100% 2px no-repeat;
+  box-shadow:0 0 0 2px #1b3626 inset,0 0 80px rgba(95,211,138,.06)}
+.mm-radar::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(95,211,138,.34),rgba(95,211,138,.08) 12%,transparent 22%);animation:mmSweep 5.5s linear infinite}
+.mm-radar::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;left:66%;top:34%;background:#7ff0a6;box-shadow:0 0 14px #5fd38a,-220px 200px 0 -2px #e8a33d,-90px 270px 0 -2px #e8a33d;animation:mmBlip 5.5s linear infinite}
+@keyframes mmSweep{to{transform:rotate(360deg)}}
+@keyframes mmBlip{0%,8%{opacity:1}40%{opacity:.25}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.mm-radar::before,.mm-radar::after,.lb-pulse{animation:none}}
+.mm-wrap{position:relative;max-width:1240px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top,0px)) clamp(18px,5vw,64px) 28px;min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column}
+.mm-tag{font-family:Rajdhani,Inter,sans-serif;font-weight:700;letter-spacing:.42em;font-size:13px;color:#5fd38a}
+.mm-title{font-family:Rajdhani,Inter,sans-serif;font-weight:700;font-size:clamp(56px,10vw,118px);line-height:.84;margin:.12em 0 .38em;color:#f2f7f4;letter-spacing:.02em;text-shadow:0 0 34px rgba(95,211,138,.22)}
+.mm-title em{font-style:normal;color:transparent;-webkit-text-stroke:2px #5fd38a;text-shadow:0 0 22px rgba(95,211,138,.35)}
+.mm-homegrid{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-end;flex:1;align-content:flex-start}
+.mm-nav{display:flex;flex-direction:column;gap:12px;width:100%;max-width:470px}
+.mm-side{flex:1 1 300px;display:flex;justify-content:flex-end;align-items:flex-end;min-width:0}
+.mm-side .mm-card{max-width:380px;width:100%}
+.mm-btn{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:0 22px;box-sizing:border-box;border:1px solid #2c4a39;border-radius:3px;
+  background:linear-gradient(180deg,rgba(22,40,31,.94),rgba(11,21,16,.94));color:#e6f1ea;font-family:Rajdhani,Inter,sans-serif;font-weight:700;font-size:21px;letter-spacing:.16em;text-align:left;cursor:pointer;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease,background .14s ease;overflow:hidden}
+.mm-btn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#5fd38a;transform:scaleY(0);transition:transform .16s ease}
+.mm-btn::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.14),transparent);transform:skewX(-18deg);opacity:0}
+.mm-btn:hover,.mm-btn:focus-visible{border-color:#5fd38a;box-shadow:inset 0 0 0 1px #5fd38a,0 0 26px rgba(95,211,138,.2);transform:translateX(5px);outline:none}
+.mm-btn:hover::before,.mm-btn:focus-visible::before{transform:scaleY(1)}
+.mm-btn:hover::after{animation:mmShine .7s ease}
+@keyframes mmShine{from{left:-40%;opacity:1}to{left:120%;opacity:1}}
+.mm-btn:active{transform:translateX(5px) scale(.985)}
+.mm-btn .ic{width:22px;height:22px;flex:none;stroke:#5fd38a}
+.mm-btn .ar{margin-left:auto;flex:none}
+.mm-btn .lbl{white-space:nowrap}
+.mm-btn.prim{background:linear-gradient(180deg,#7cefa7,#45bd73);color:#04120a;border-color:#a3f5c3;min-height:74px;box-shadow:0 0 30px rgba(95,211,138,.22),inset 0 1px 0 rgba(255,255,255,.35)}
+.mm-btn.prim small{display:block;font-family:Inter,sans-serif;font-weight:600;font-size:13px;letter-spacing:0;color:#123a22;margin-top:2px;white-space:normal}
+.mm-btn.prim .ic{stroke:#04120a}
+.mm-btn.prim::before{background:#04120a}
+.mm-btn.prim:hover{box-shadow:0 0 40px rgba(95,211,138,.4),inset 0 1px 0 rgba(255,255,255,.35)}
+.mm-btn.amber{background:linear-gradient(180deg,#f6bd5c,#d88f27);color:#1d1203;border-color:#f8d391;justify-content:center}
+.mm-btn.ghost{background:rgba(8,15,11,.6);border-color:#22392c;color:#b9cdc1;font-size:16px;min-height:50px}
+.mm-btn.dashed{background:transparent;border:1px dashed #3a5747;justify-content:center;font-size:17px}
+.mm-btn.small{min-height:48px;font-size:16px;padding:0 16px}
+.mm-btn.prim.small{min-height:52px}
+.mm-btn:disabled{opacity:.42;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.mm-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mm-joinrow{display:flex;gap:10px;align-items:stretch}
+.mm-joinrow .mm-btn{width:auto;flex:none}
+.mm-input{min-height:50px;min-width:0;flex:1;box-sizing:border-box;border:1px solid #2c4a39;background:#07100b;color:#eaf3ee;border-radius:3px;padding:0 14px;font-size:18px;font-family:Rajdhani,Inter,sans-serif;font-weight:700;letter-spacing:.14em}
+.mm-input:focus{outline:none;border-color:#5fd38a;box-shadow:0 0 0 3px rgba(95,211,138,.2)}
+.mm-input.wide{width:100%;letter-spacing:.04em}
+.mm-card{position:relative;box-sizing:border-box;border:1px solid #2a4636;background:linear-gradient(180deg,rgba(13,25,19,.94),rgba(8,15,11,.94));border-radius:4px;padding:20px}
+.mm-card::before{content:"";position:absolute;inset:-1px;pointer-events:none;background:
+  linear-gradient(#5fd38a,#5fd38a) top left/16px 2px no-repeat,linear-gradient(#5fd38a,#5fd38a) top left/2px 16px no-repeat,
+  linear-gradient(#5fd38a,#5fd38a) bottom right/16px 2px no-repeat,linear-gradient(#5fd38a,#5fd38a) bottom right/2px 16px no-repeat}
+.mm-invite{border-color:#6b5222;background:linear-gradient(180deg,rgba(44,30,8,.95),rgba(20,14,5,.95))}
+.mm-invite::before{background:linear-gradient(#e8a33d,#e8a33d) top left/16px 2px no-repeat,linear-gradient(#e8a33d,#e8a33d) top left/2px 16px no-repeat,linear-gradient(#e8a33d,#e8a33d) bottom right/16px 2px no-repeat,linear-gradient(#e8a33d,#e8a33d) bottom right/2px 16px no-repeat}
+.mm-invite .mm-h{color:#e8a33d}
+.mm-h{font-family:Rajdhani,Inter,sans-serif;font-weight:700;letter-spacing:.3em;font-size:12.5px;color:#5fd38a;margin:0 0 10px}
+.mm-pageh{margin:2px 0 0;font-family:Rajdhani,Inter,sans-serif;font-weight:700;font-size:clamp(28px,4vw,42px);line-height:1;color:#f2f7f4;letter-spacing:.03em}
+.mm-big{font-family:Rajdhani,Inter,sans-serif;font-weight:700;font-size:28px;line-height:1.05;color:#f2f7f4;margin-bottom:10px}
+.mm-muted{color:#93ab9d;font-size:14px;display:block}
+.mm-text{color:#c4d6cb;font-size:15px;line-height:1.5;margin:6px 0 10px}
+.mm-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px;color:#7f998a;font-size:13px}
+.mm-name input{background:transparent;border:0;border-bottom:1px dashed #3a5747;color:#dbe9e0;font:600 14px Inter,sans-serif;width:9em;padding:6px 2px;margin-left:4px}
+.mm-name input:focus{outline:none;border-bottom-color:#5fd38a}
+.mm-top{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.mm-back,.mm-iconbtn{flex:none;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #2c4a39;border-radius:3px;background:rgba(8,15,11,.7);cursor:pointer}
+.mm-back:hover,.mm-iconbtn:hover{border-color:#5fd38a;box-shadow:0 0 16px rgba(95,211,138,.2)}
+.mm-cols{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.mm-col-main{flex:999 1 480px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.mm-col-side{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.mm-save{display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;padding:16px 18px;border:1px solid #22392c;background:rgba(12,22,17,.9);border-radius:4px;cursor:pointer;text-align:left;color:inherit;font:inherit;transition:border-color .12s,box-shadow .12s,transform .12s}
+.mm-save:hover{border-color:#3f6a52;transform:translateX(3px)}
+.mm-save.on{border:2px solid #5fd38a;background:linear-gradient(90deg,rgba(28,62,42,.9),rgba(13,28,20,.9));box-shadow:0 0 26px rgba(95,211,138,.14)}
+.mm-savename{display:block;font-family:Rajdhani,Inter,sans-serif;font-weight:700;font-size:21px;color:#eef6f1;margin-bottom:2px}
+.mm-date{display:inline;white-space:nowrap}
+.mm-badge{width:54px;height:54px;flex:none;border-radius:3px;background:#17261e;display:flex;align-items:center;justify-content:center;font-family:Rajdhani,Inter,sans-serif;font-weight:700;font-size:22px;color:#8fb39e;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.mm-save.on .mm-badge{background:#5fd38a;color:#04120a}
+.mm-bar{height:6px;border-radius:3px;background:#1b2c23;overflow:hidden}
+.mm-bar i{display:block;height:100%;background:linear-gradient(90deg,#3fae68,#8ff0b3);box-shadow:0 0 10px #5fd38a}
+.mm-kv{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:8px 0;border-bottom:1px solid #15231b}
+.mm-links{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}
+.mm-links button,.mm-linkbtn{background:none;border:0;color:#7fe3a4;padding:10px 0;cursor:pointer;font:600 14px Inter,sans-serif;text-align:left}
+.mm-links button:hover,.mm-linkbtn:hover{color:#b8f5cd;text-decoration:underline}
+.mm-links .bad{color:#ef9a8a}
+.mm-details summary{cursor:pointer;color:#93ab9d;font-size:14px;padding:8px 0}
+.mm-details .mm-joinrow{margin-top:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* lobby */
+.lb-hostpill{flex:none;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:20px;background:#13261b;font-size:13px;color:#a9dcbb;white-space:nowrap}
+.lb-hostpill::before{content:"";width:9px;height:9px;border-radius:50%;background:#5fd38a;box-shadow:0 0 8px #5fd38a}
+.lb-hostpill.g{background:#2a1f0c;color:#f1c987}.lb-hostpill.g::before{background:#e8a33d;box-shadow:0 0 8px #e8a33d}
+.lb-cols{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:24px;align-items:start;flex:1}
+.lb-switch{display:none}
+.lb-pane{min-width:0;display:flex;flex-direction:column;gap:10px}
+.lb-coderow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lb-code{font-family:Rajdhani,Inter,sans-serif;font-weight:700;font-size:40px;letter-spacing:.12em;color:#f2f7f4;text-shadow:0 0 18px rgba(95,211,138,.3)}
+.lb-recent{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid #15231b}
+.lb-recent .mm-btn{width:auto}
+.lb-person{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #2a4636;background:rgba(12,22,17,.9);border-radius:4px}
+.lb-pname{display:block;font-weight:600;font-size:16px;color:#eef6f1}
+.lb-hosttag{font-family:Rajdhani,Inter,sans-serif;font-size:12px;letter-spacing:.14em;color:#e8a33d;margin-left:4px}
+.lb-tok{width:46px;height:46px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Rajdhani,Inter,sans-serif;font-weight:700;font-size:22px;color:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 16px rgba(255,255,255,.1)}
+.lb-tok.empty{background:transparent;border:1px dashed #3a5747;color:#6f8a7b;box-shadow:none}
+.lb-state{font-family:Rajdhani,Inter,sans-serif;font-weight:700;letter-spacing:.16em;font-size:13px;white-space:nowrap}
+.lb-state.ok{color:#5fd38a}.lb-state.wait{color:#e8a33d}
+.lb-chars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.lb-char{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:96px;padding:10px 4px;border:1px solid #2c4a39;border-radius:4px;background:rgba(8,15,11,.7);color:#b9cdc1;font-size:12px;cursor:pointer;transition:border-color .12s,transform .12s}
+.lb-char b{font-size:13px;color:#e6f1ea}
+.lb-char:hover:not(:disabled){border-color:#5fd38a;transform:translateY(-2px)}
+.lb-char.mine{border:2px solid #5fd38a;background:#10241a;box-shadow:0 0 18px rgba(95,211,138,.2)}
+.lb-char.lb-taken{opacity:.62}
+.lb-char:disabled{opacity:.35;cursor:not-allowed}
+.lb-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.lb-tab{min-height:44px;padding:0 18px;border:1px solid #2c4a39;border-radius:3px;background:rgba(8,15,11,.7);color:#b9cdc1;font-family:Rajdhani,Inter,sans-serif;font-weight:700;font-size:16px;letter-spacing:.14em;cursor:pointer}
+.lb-tab:hover{border-color:#5fd38a}
+.lb-tab.on{background:#5fd38a;color:#04120a;border-color:#5fd38a;box-shadow:0 0 18px rgba(95,211,138,.25)}
+.lb-mcols{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:18px;align-items:start}
+.lb-mlist{display:flex;flex-direction:column;gap:6px;max-height:62vh;overflow:auto;padding-right:4px}
+.lb-m{display:flex;align-items:center;gap:12px;min-height:48px;width:100%;box-sizing:border-box;padding:0 14px;border:1px solid transparent;border-radius:3px;background:rgba(12,22,17,.9);color:#c4d6cb;font:15px Inter,sans-serif;text-align:left;cursor:pointer;transition:border-color .12s,transform .12s}
+.lb-m:hover{border-color:#3f6a52;transform:translateX(3px)}
+.lb-m .num{font-family:Rajdhani,Inter,sans-serif;font-weight:700;width:26px;color:#8fb39e}
+.lb-m.done{color:#9fb7a9}
+.lb-m.on{border:2px solid #5fd38a;background:linear-gradient(90deg,rgba(28,62,42,.95),rgba(13,28,20,.95));color:#f2f7f4;font-weight:600}
+.lb-m.locked{background:transparent;color:#5f7468;cursor:default}
+.lb-map{height:200px;border-radius:3px;background:#0e1a14 center/cover no-repeat;box-shadow:inset 0 0 0 1px #24402f,inset 0 -60px 60px -30px rgba(0,0,0,.7)}
+.lb-map.nomap{background-image:linear-gradient(rgba(95,211,138,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(95,211,138,.1) 1px,transparent 1px);background-size:22px 22px}
+.lb-chips{display:flex;gap:8px;flex-wrap:wrap}
+.lb-chips span{padding:6px 12px;border-radius:14px;background:#17261e;font-size:13px;color:#cfe2d6}
+.lb-chipbtn{min-height:40px;padding:0 14px;border:1px solid #2c4a39;border-radius:20px;background:transparent;color:#cfe2d6;font:600 13px Inter,sans-serif;cursor:pointer}
+.lb-chipbtn.on{background:#5fd38a;color:#04120a;border-color:#5fd38a}
+.lb-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.lb-actions .mm-btn{width:auto;flex:1 1 200px;justify-content:center;font-size:14px}
+.lb-foot{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:18px;margin-top:20px;padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid #1c2e24;background:linear-gradient(180deg,rgba(5,9,7,.75),#050907 45%)}
+.lb-footinfo{flex:1;min-width:0;font-size:14px;color:#cfe2d6;line-height:1.45}
+.lb-go{width:auto!important;min-width:260px;justify-content:center}
+.lb-guestnote{margin:0 0 12px;padding:10px 14px;border-radius:4px;background:#2a1f0c;border:1px solid #6b5222;color:#f1d3a0;font-size:14px}
+.lb-pulse{height:4px;margin-top:16px;border-radius:2px;background:linear-gradient(90deg,transparent,#5fd38a,transparent) 0 0/40% 100% no-repeat,#13261b;animation:lbPulse 1.3s linear infinite}
+@keyframes lbPulse{from{background-position:-40% 0,0 0}to{background-position:140% 0,0 0}}
+#invcard{position:fixed;z-index:120;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 32px));box-sizing:border-box;padding:18px;border:1px solid #6b5222;border-radius:4px;background:linear-gradient(180deg,#2c1e08,#140e05);color:#f2e6d0;box-shadow:0 10px 40px rgba(0,0,0,.6);transform:translateY(140%);transition:transform .3s ease;font:15px Inter,sans-serif}
+#invcard.show{transform:none}
+.mm-share{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.mm-share .mm-btn{justify-content:center;font-size:14px;padding:0 8px;letter-spacing:.08em}
+@media (max-width:899px){
+  .lb-cols{grid-template-columns:minmax(0,1fr)}
+  .lb-pane:not(.on){display:none}
+  .lb-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;margin-bottom:14px;border-radius:4px;background:#0c1711}
+  .lb-switch button{min-height:46px;border:0;border-radius:3px;background:transparent;color:#b9cdc1;font-family:Rajdhani,Inter,sans-serif;font-weight:700;font-size:16px;letter-spacing:.14em;cursor:pointer}
+  .lb-switch button.on{background:#5fd38a;color:#04120a}
+  .lb-mcols{display:flex;flex-direction:column}
+  .lb-mcols .lb-detail{order:-1}
+  .lb-mlist{max-height:none}
+  .lb-map{height:140px}
+  .lb-foot{flex-direction:column;align-items:stretch;gap:10px;margin-left:calc(-1*clamp(18px,5vw,64px));margin-right:calc(-1*clamp(18px,5vw,64px));padding-left:clamp(18px,5vw,64px);padding-right:clamp(18px,5vw,64px)}
+  .lb-go{min-width:0}
+  .mm-top .lb-hostpill{display:none}
+  .mm-side{justify-content:stretch}.mm-side .mm-card{max-width:none}
+  .mm-radar{width:120vw;right:-60vw;top:14vh;opacity:.5}
+}
+@media (max-width:420px){.lb-chars{grid-template-columns:repeat(2,minmax(0,1fr))}.lb-code{font-size:32px}}
 </style>
 </head>
 <body>
@@ -465,7 +647,7 @@ button.taken{text-decoration:line-through;opacity:.5}
       <div class="card"><b>1 · Send the board to your AI</b>
         <div class="row"><label>It plays</label><select id="ai-who" style="flex:1"></select></div>
         <div class="row"><button class="on" id="ai-copy" style="flex:1">Copy full board</button><button id="ai-quick" style="flex:1">Copy quick update</button></div>
-        <div class="row"><button class="sm" id="ai-show" style="flex:1">📄 Show board text on screen</button></div><pre id="ai-pre" style="display:none;white-space:pre-wrap;max-height:50vh;overflow:auto;font-size:11px;background:#0b0f0e;padding:8px;border-radius:8px"></pre>
+        <div class="row"><button class="sm" id="ai-show" style="flex:1">📄 Show board text on screen</button><button class="sm" id="ai-lastroll" style="flex:1">🎲 Copy friend's last roll</button></div><pre id="ai-pre" style="display:none;white-space:pre-wrap;max-height:50vh;overflow:auto;font-size:11px;background:#0b0f0e;padding:8px;border-radius:8px"></pre>
         <p class="muted" style="margin:0" id="ai-sent">Send the full board once per stage (map and walls). After that, quick updates are much shorter.</p>
         <p class="muted">Paste it to Claude, Muse, or any AI. It includes the map, walls, every piece and token, health, the deck, and how to reply.</p>
         <textarea id="ai-text" readonly style="display:none;min-height:160px"></textarea></div>
@@ -1763,6 +1945,14 @@ document.getElementById("bg-file").onchange=e=>{
     img.src=rd.result; };
   rd.readAsDataURL(f); e.target.value="";
 };
+/* online rooms only carry the board state, not the backdrop picture: when a received board is on a different stage
+   (or its backdrop changed), load that stage's built-in art locally so a guest never keeps the last stage's picture */
+function remoteBg(){ const st=S.st, k=st.stageKey||"", key=k+"|"+(st.stage||"")+"|"+(st.bgVer||0); if(S._rbg===key) return; const stageChanged=!S._rbg||S._rbg.split("|")[0]!==k; S._rbg=key;
+  if(net.dc&&net.dc.readyState==="open"&&!stageChanged) return; /* a direct link sends the picture itself */
+  const load=d=>{ S.bg=d; if(d){ const img=new Image(); img.onload=()=>{ S.bgImg=img; render(); }; img.src=d; } else { S.bgImg=null; render(); } };
+  if(k&&BUILT_BG[k]){ if(S.bg!==BUILT_BG[k]) load(BUILT_BG[k]); return; }
+  const d=loadLS("st-bg:"+(st.stage||"")); if(d){ load(d); return; }
+  if(stageChanged){ load(null); if(k&&/^https?:/.test(location.href)) fetch(`${k}-backdrop.jpg`).then(r=>r.ok?r.blob():null).then(b=>{ if(!b||S.st.stageKey!==k) return; const fr=new FileReader(); fr.onload=()=>load(fr.result); fr.readAsDataURL(b); }).catch(()=>{}); } }
 function setBg(data, share){
   S.bg=data;
   if(data){ const img=new Image(); img.onload=()=>{ S.bgImg=img; render(); }; img.src=data; } else S.bgImg=null;
@@ -1855,7 +2045,7 @@ const net = {
     if(m.t==="pong"){ this.lastPong=Date.now(); return; }
     if(m.t==="hello"){ this.peerName=m.name; this.setStatus("Connected to "+m.name,"ok"); }
     if(m.t==="req"){ this.sendBg(); this.sendState(); }
-    if(m.t==="state"){ const first=!S.gotRemote; S.gotRemote=true; S.st=Object.assign(defaultState(), m.s); afterReplace(); if(first) fitView(); }
+    if(m.t==="state"){ const first=!S.gotRemote; S.gotRemote=true; S.st=Object.assign(defaultState(), m.s); afterReplace(); remoteBg(); if(first) fitView(); }
     if(m.t==="bg"){ S.bg=m.d; try{ if(m.d) localStorage.setItem("st-bg",m.d); else localStorage.removeItem("st-bg"); }catch(e){}
       if(m.d){ const img=new Image(); img.onload=()=>{ S.bgImg=img; render(); }; img.src=m.d; } else { S.bgImg=null; render(); } } }
 };
@@ -3158,16 +3348,17 @@ function focusSourcesBase(owner,dice){
   const mer=S.st.pieces.find(p=>p.type==="meryl"&&p.id!==owner.id); if(mer&&dist(mer,owner)<=2) add(mer,"I Can Still Help (within 2)");
   const ota=S.st.pieces.find(p=>p.type==="otacon"&&p.id!==owner.id); if(ota&&dist(ota,owner)<=2&&dice.some(d=>d.k==="b")) add(ota,"Codec Call (black dice only)",true);
   return out; }
+document.addEventListener("click",e=>{ if(!(e.target.closest&&e.target.closest("#ai-lastroll"))) return; const r=S.lastRemoteRoll; if(r&&r.ai) copyText(r.ai,`${r.name||"Your friend"}'s last roll copied for the AI`); else toast("No roll from a friend yet this session"); });
 // share a roll with everyone in the room (they watch; only the roller can press buttons)
 function rollAiText(o,dice,owner){ const sc=scoreDice(dice,o.vs), a=(o.attacker&&P(o.attacker.id))||(o.kind==="enemy"&&S.st.bossStage?bossPiece():null), t=o.target&&P(o.target.id), F=["up","right","down","left"];
   if(!owner) owner=o.by?P(o.by.id):t||null;
   const who=a?`${nameOf(a)} at ${sq(a.r,a.c)}${a.facing!=null&&a.type!=="boss"?` facing ${F[a.facing]||"?"}`:""}`:owner?`${nameOf(owner)} at ${sq(owner.r,owner.c)}`:"Roll";
   return `[${S.st.stage||"stage"} · round ${S.st.round} · ${S.st.phase} phase] ${who}${t?` attacked ${nameOf(t)} at ${sq(t.r,t.c)}`:` — ${o.why||"roll"}`}: rolled ${dice.map(d=>d.v).join(", ")}${o.vs!=null?` vs Defense ${o.vs} → ${sc.hits} hit${sc.hits===1?"":"s"}`:""}${sc.bang?` · ${sc.bang} "!"`:""}${t?` · ${nameOf(t)} at ${Math.max(0,t.hp-(t.dmg||0))}/${t.hp} before this`:""}${t&&isPlayer(t)?` · ${nameOf(t)}'s Focus: ${TYPES[t.type].focus.map((n,i)=>`${n} ${t.focus&&t.focus[i]?"ready":"spent"}`).join(", ")}`:""}`; }
 function shareRoll(o,dice,stage_){ if(!inRoom()) return; const sc=dice?scoreDice(dice,o.vs):null; let ai=null; try{ if(dice&&dice.length&&dice.every(d=>d.v!=null)) ai=rollAiText(o,dice); }catch(e){}
-  room.publishAll(room.topic+"/roll",{from:room.me,name:S.me,id:o._rid,why:o.why,vs:o.vs,dice:dice?dice.map(d=>({k:d.k,v:d.v})):null,hits:sc?sc.hits:null,bang:sc?sc.bang:0,stage:stage_,ai},{qos:0}); }
+  room.publishAll(room.topic+"/roll",{from:room.me,name:S.me,id:o._rid,why:o.why,vs:o.vs,dice:dice?dice.map(d=>({k:d.k,v:d.v})):null,hits:sc?sc.hits:null,bang:sc?sc.bang:0,stage:stage_,ai},{qos:stage_==="close"?1:0}); }
 function showRemoteRoll(m){ let v=document.getElementById("rollview"); if(!v){ v=document.createElement("div"); v.id="rollview"; document.body.appendChild(v); }
   if(m.ai) { S.lastRemoteRoll={ai:m.ai,name:m.name,id:m.id}; v.dataset.ai=m.ai; } else if(v.dataset.id!==m.id) v.dataset.ai="";
-  if(m.stage==="close"){ if(v.dataset.id!==m.id) return; clearTimeout(S.rvRollT); S.rvRollT=setTimeout(()=>{ if(v.dataset.id===m.id) v.classList.remove("show"); },v.dataset.ai?45000:1800); }
+  if(m.stage==="close"){ if(v.dataset.id!==m.id) return; clearTimeout(S.rvRollT); S.rvRollT=setTimeout(()=>{ if(v.dataset.id===m.id) v.classList.remove("show"); },1800); }
   v.dataset.id=m.id;
   v.innerHTML=`${m.vs!=null?`<div class="rb-def ${m.vs>6?"max":""}"><small>DEFENSE</small><b>${m.vs}</b></div>`:""}<div class="rb-title">🎲 ${esc(m.name)} is rolling</div><div class="muted">${esc(m.why||"")}${m.vs!=null?` · each <span class="defn ${m.vs>6?"max":""}">${m.vs}+</span> is a hit`:""}</div>
     ${m.dice?`<div class="rb-dice">${m.dice.map(d=>`<span class="chip ${d.k==="w"?"w":"b"} ${d.v==="!"?"bang":""}">${d.v}</span>`).join("")}</div><div class="rb-score"><b>${m.vs!=null?`${m.hits} hit${m.hits===1?"":"s"}`:"Rolled"}</b>${m.bang?` · <span class="bad">${m.bang} "!"</span>`:""}</div>`:`<div class="muted" style="margin:10px 0">Dice are in the air…</div>`}
@@ -3192,6 +3383,7 @@ function peekBox(box){ box.style.display="none"; const was=document.body.classLi
   let b=document.getElementById("peekback"); if(!b){ b=document.createElement("button"); b.id="peekback"; b.className="on"; b.style.cssText="position:fixed;left:50%;bottom:calc(var(--tabh,56px) + 14px);transform:translateX(-50%);z-index:70;padding:10px 18px;border-radius:20px"; document.body.appendChild(b); }
   b.textContent="🎲 Back to the dice"; b.style.display="block"; b.onclick=()=>{ b.style.display="none"; box.style.display="block"; if(was) document.body.classList.add("modal"); }; }
 function rollPrompt(o){ // o: {w,b,vs,why,by (player rolling), target (player being attacked), kind, note, preview}
+  if(S.st.report||S.st.screen==="report"){ addLog(`(stage over — skipped roll: ${o.why||"roll"})`); return Promise.resolve(null); } /* no dice once the stage is won or lost */
   o._rid=Math.random().toString(36).slice(2,9); modalOn(); S.curRoll=o;
   return new Promise(res0=>{ const res=v=>{ modalOff(); res0(v); };
     const box=document.getElementById("rollbox"); let dice=null, pick=null, rolling=false, hackerAdds=0; const abil=new Set();
@@ -3408,12 +3600,12 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="10.92";
+const APP_VERSION="11.0";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
   code:null, status:"", client:null, key:null, topic:null, me:(loadLS("st-id")||(()=>{ const id=Math.random().toString(36).slice(2,10); saveLS("st-id",id); return id; })()), lastRev:0, people:{}, bi:0, pushTimer:null, applying:false,
-  newCode(){ const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let c=""; for(let i=0;i<4;i++) c+=A[Math.floor(Math.random()*A.length)]; return "MGS-"+c; },
+  newCode(){ const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let c=""; for(let i=0;i<4;i++) c+=A[Math.floor(Math.random()*A.length)]; return "TBL-"+c; },
   set(s){ this.status=s; const d=document.getElementById("net-dot"); if(!(net.dc&&net.dc.readyState==="open")){ d.className=s.startsWith("Live")?"ok":(this.code?"wait":""); d.title=s; } if(S.pane==="net") renderNetPane(); },
   peopleText(){ const now=Date.now(), ps=Object.values(this.people).filter(p=>now-p.t<45000).map(p=>p.name); return [S.me+" (you)",...ps].join(", "); },
   async loadLib(){ if(window.mqtt) return; await new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src=MQTT_SRC; sc.onload=res; sc.onerror=()=>rej(new Error("Couldn't load the room tools — check your internet.")); document.head.appendChild(sc); }); },
@@ -3433,9 +3625,9 @@ const room = {
   connected(){ return this.clients.filter(c=>c.connected); },
   serversText(){ return this.clients.map(c=>`${c._name} ${c.connected?"✓":"…"}`).join(" · ")||"none"; },
   async join(code, creating){
-    code=String(code).toUpperCase(); const mm=/MGS[-\s]*([A-Z0-9]{4})(?![A-Z0-9])/.exec(code);
-    code = mm ? "MGS-"+mm[1] : code.replace(/[^A-Z0-9-]/g,"").replace(/^ROOMCODE/,"");
-    if(/^[A-Z0-9]{4}$/.test(code)) code="MGS-"+code;
+    code=String(code).toUpperCase(); const mm=/(?:MGS|TBL)[-\s]*([A-Z0-9]{4})(?![A-Z0-9])/.exec(code);
+    code = mm ? "TBL-"+mm[1] : code.replace(/[^A-Z0-9-]/g,"").replace(/^ROOMCODE/,"");
+    if(/^[A-Z0-9]{4}$/.test(code)) code="TBL-"+code;
     if(this.clients.length) this.leave(true);
     this.code=code; this.creating=creating; this.lastRev=creating?0:-1; saveLS("st-room",JSON.stringify({code,creating:false})); this.set("Connecting to room…");
     try{ await this.loadLib(); await this.keys(code); }catch(e){ this.set(e.message); return; }
@@ -3478,7 +3670,7 @@ const room = {
     this.lastFrom=m.name||"your friend"; this.lastGot=Date.now();
     this.applying=true; const first=!S.gotRemote; S.gotRemote=true;
     let fixed=false; if(S.st.camp&&m.st.camp&&S.st.camp.id===m.st.camp.id){ const mg=mergeCamp(m.st.camp,S.st.camp); fixed=JSON.stringify(campCore(mg))!==JSON.stringify(campCore(m.st.camp)); m.st.camp=Object.assign(m.st.camp,mg); }
-    S.st=Object.assign(defaultState(), m.st); afterReplace(); if(first) fitView(); this.applying=false;
+    S.st=Object.assign(defaultState(), m.st); afterReplace(); remoteBg(); if(first) fitView(); this.applying=false;
     if(fixed) setTimeout(()=>commit(()=>{}),300);
     toast(`Board updated by ${m.name||"your friend"}`);
   },
@@ -7590,7 +7782,10 @@ function vrAllDone(c){ if(!c) return false; const missions=VR_MISSIONS.slice(0,6
 function vrCompletionCheck(){ const c=S.st.camp; if(!c||!vrAllDone(c)||c.memory.some(m=>m.k==="camo030")) return;
   commit(s=>{ s.camp.memory.push({id:"m"+Date.now().toString(36)+"vr030",k:"camo030",slot:"vrall",no:"#030",from:"VR Missions — every mission and VR boss cleared"}); (s.camp.earned=s.camp.earned||[]).push("vrall"); }, "🏅 VR training complete — every VR mission and VR boss cleared. Memory Box: Stealth Camouflage (#030) unlocked");
   try{ saveCamp(); }catch(e){} toast("🏅 VR training complete — Stealth Camouflage (#030) unlocked"); }
-{ const _fmV=finishMission; finishMission=function(result,why){ if(result==="cleared"&&S.st.stageKey==="stage11"&&!S.st.cs11&&!S.scriptRunning){ S.st.cs11=1; const lab=(S.st.wf&&S.st.wf.otaconWin&&!S.st.bossDown)?"B":"A"; showCutscene(lab,"stage11").then(()=>finishMission(result,why)); return; } const r=_fmV(result,why); try{ vrCompletionCheck(); }catch(e){} return r; }; }
+{ const _fmV=finishMission; finishMission=function(result,why){ if(result==="cleared"&&S.st.stageKey==="stage11"&&!S.st.cs11&&!S.scriptRunning){ S.st.cs11=1; const lab=(S.st.wf&&S.st.wf.otaconWin&&!S.st.bossDown)?"B":"A"; showCutscene(lab,"stage11").then(()=>finishMission(result,why)); return; } const r=_fmV(result,why); try{ vrCompletionCheck(); }catch(e){}
+  /* the stage is over: take any dice window off the screen, here and for friends watching */
+  try{ const rb=document.getElementById("rollbox"); if(rb&&rb.style.display!=="none"&&!/🎬|Stage/.test(rb.querySelector(".rb-title")?.textContent||"")) rb.style.display="none"; clearDice(); if(S.curRoll&&inRoom()) shareRoll(S.curRoll,null,"close"); const rv=document.getElementById("rollview"); if(rv) rv.classList.remove("show"); }catch(e){}
+  return r; }; }
 
 // =====================================================================
 // v10.60 — VR 60 · Sneaking (bonus VR mission on the Stage 2 Heliport map, set up differently)
@@ -7922,6 +8117,285 @@ async function bootSealed(){
 // developers (the other chat) can test an unsealed module locally: index.html?dev → Mission menu → paste plain JS
 window.devLoadModule=src=>runSealed("dev-"+Date.now(),src);
 setTimeout(bootSealed,400);
+</script>
+<script>
+/* =====================================================================
+   v11 — Boardgame Table: main menu, save select, host lobby, invites
+   ===================================================================== */
+(function(){
+const IC={
+  play:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+  join:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>',
+  help:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"/></svg>',
+  gear:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
+  go:'<svg class="ar" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5fd38a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  plus:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  up:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>',
+  copy:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5fd38a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+  check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5fd38a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>',
+  lock:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5f7468" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+};
+const E=s=>esc(String(s==null?"":s));
+
+/* ---------- who is in charge ---------- */
+window.isHost=function(){ if(!inRoom()) return true; if(S.st.hostId) return S.st.hostId===room.me; return loadLS("st-host")===room.code; };
+window.hostName=function(){ const h=S.st.hostId; if(!h||!inRoom()) return "the host"; if(h===room.me) return S.me; return ((room.people||{})[h]||{}).name||"the host"; };
+function guestBlock(what){ toast(`Only ${hostName()} (the host) can ${what}`); }
+
+/* ---------- invites ---------- */
+S.invites=S.invites||[];
+function normCode(c){ c=String(c||"").toUpperCase(); const m=/(?:MGS|TBL)[-\s]*([A-Z0-9]{4})(?![A-Z0-9])/.exec(c)||/^\s*([A-Z0-9]{4})\s*$/.exec(c); return m?"TBL-"+m[1]:""; }
+function shareLink(code){ return location.origin+location.pathname+"?join="+encodeURIComponent(code); }
+window.doJoin=function(code){ code=normCode(code); if(!code){ toast("That code doesn't look right — it's like TBL-AB12"); return; }
+  S.invites=S.invites.filter(i=>i.code!==code); hideInviteCard();
+  if(inRoom()) room.leave(true); S.gotRemote=false; saveLS("st-mode","room"); try{ localStorage.removeItem("st-host"); }catch(e){}
+  S.menu=null; S.st.screen="lobby"; room.join(code,false); renderScreen(); };
+function hostOnline(){ if(!S.st.camp){ toast("Pick a save first"); return; } const c=room.newCode(); saveLS("st-host",c); saveLS("st-mode","room"); room.join(c,true);
+  setTimeout(()=>{ commit(s=>{ s.hostId=room.me; }, `Hosting lobby ${c}`); renderScreen(); },60); }
+function shareInvite(){ const url=shareLink(room.code), text=`Join my Boardgame Table lobby ${room.code} — tap to jump in:`;
+  /* phones: the system share sheet (contacts, Messages, Discord, WhatsApp…) */
+  if(navigator.share&&(navigator.canShare?navigator.canShare({url}):true)){ navigator.share({title:"Boardgame Table",text,url}).catch(e=>{ if(e&&e.name!=="AbortError") shareFallback(url,text); }); return; }
+  shareFallback(url,text); }
+function shareFallback(url,text){ modalOn(); const box=document.getElementById("rollbox"), body=encodeURIComponent(text+" "+url);
+  box.innerHTML=`<div class="rb-title">Share invite link</div><div class="mm-input wide" style="display:flex;align-items:center;font-size:14px;letter-spacing:0;overflow:hidden;white-space:nowrap">${E(url)}</div>
+    <div class="mm-share"><button class="mm-btn small prim" id="sh-copy">COPY LINK</button><a class="mm-btn small" href="sms:?&body=${body}" id="sh-sms">TEXT</a><a class="mm-btn small" href="mailto:?subject=${encodeURIComponent("Boardgame Table invite")}&body=${body}">EMAIL</a></div>
+    <p class="muted" style="margin:10px 0 0">For Discord or any other app: copy the link and paste it into the chat. Friends tap it and land in your lobby.</p>
+    <div class="row" style="margin-top:8px"><button class="sm" id="sh-x" style="flex:1">Close</button></div>`;
+  box.style.display="block"; box.querySelector("#sh-copy").onclick=()=>copyText(`${text} ${url}`,"Invite link copied — paste it in Discord or a text");
+  box.querySelector("#sh-x").onclick=()=>{ box.style.display="none"; modalOff(); }; }
+function recent(){ try{ return JSON.parse(loadLS("st-recent")||"{}")||{}; }catch(e){ return {}; } }
+function saveRecent(){ const r=recent(), now=Date.now(); let ch=false;
+  for(const [id,p] of Object.entries(room.people||{})) if(id!==room.me&&now-p.t<60000&&p.name){ r[id]={name:p.name,t:now}; ch=true; }
+  if(ch){ const keep=Object.entries(r).sort((a,b)=>b[1].t-a[1].t).slice(0,12); saveLS("st-recent",JSON.stringify(Object.fromEntries(keep))); } }
+setInterval(()=>{ if(inRoom()) saveRecent(); },10000);
+function showInviteCard(inv){ let c=document.getElementById("invcard"); if(!c){ c=document.createElement("div"); c.id="invcard"; document.body.appendChild(c); }
+  c.innerHTML=`<div class="mm-h" style="color:#e8a33d">INVITE</div><div style="margin-bottom:10px"><b>${E(inv.name||"A friend")}</b> invited you to their lobby <b class="code">${E(inv.code)}</b></div>
+    <div class="mm-grid2"><button class="mm-btn amber" id="inv-join">JOIN</button><button class="mm-btn ghost" id="inv-later">LATER</button></div>`;
+  c.classList.add("show"); c.querySelector("#inv-join").onclick=()=>doJoin(inv.code); c.querySelector("#inv-later").onclick=()=>hideInviteCard(); }
+function hideInviteCard(){ const c=document.getElementById("invcard"); if(c) c.classList.remove("show"); }
+/* each device listens on its own private inbox channel on the same relay, so friends can invite it */
+const inbox={ client:null, keyCache:{},
+  async topicFor(id){ const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("bgt-inbox:"+id)); return "sneakingtable/v2/inbox/"+[...new Uint8Array(h)].slice(0,16).map(b=>b.toString(16).padStart(2,"0")).join(""); },
+  async key(id){ if(this.keyCache[id]) return this.keyCache[id]; const enc=new TextEncoder(), base=await crypto.subtle.importKey("raw",enc.encode("bgt-inbox-key:"+id),"PBKDF2",false,["deriveKey"]);
+    return this.keyCache[id]=await crypto.subtle.deriveKey({name:"PBKDF2",salt:enc.encode("bgt-inbox-salt"),iterations:20000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]); },
+  async start(){ if(this.client||!/^https?:/.test(location.href)) return; try{ await room.loadLib(); }catch(e){ return; }
+    const topic=await this.topicFor(room.me), k=await this.key(room.me);
+    const c=mqtt.connect(BROKERS[0],{clientId:"stin_"+room.me+"_"+Math.random().toString(36).slice(2,6),clean:true,keepalive:45,reconnectPeriod:5000,connectTimeout:10000}); this.client=c;
+    c.on("connect",()=>c.subscribe(topic,{qos:1}));
+    c.on("message",async(t,payload)=>{ try{ const u8=new Uint8Array(payload), pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:u8.slice(0,12)},k,u8.slice(12)), m=JSON.parse(new TextDecoder().decode(pt));
+      if(!m||!m.code||Date.now()-(m.t||0)>30*60000) return; if(inRoom()&&room.code===m.code) return;
+      const inv={code:normCode(m.code),name:m.name,from:m.from,t:m.t}; S.invites=[inv,...S.invites.filter(i=>i.code!==inv.code)].slice(0,3); showInviteCard(inv); if(S.menu) renderScreen(); }catch(e){} });
+    c.on("error",()=>{}); },
+  async send(toId,payload){ await this.start(); const c=this.client; if(!c) return false; const topic=await this.topicFor(toId), k=await this.key(toId), iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,new TextEncoder().encode(JSON.stringify(payload)))); const out=new Uint8Array(12+ct.length); out.set(iv); out.set(ct,12);
+    const go=()=>c.publish(topic,out,{qos:1}); if(c.connected) go(); else c.once("connect",go); return true; } };
+window.bgtInbox=inbox; window.lbKey=()=>lbKey(); window.bgtClaim=(l,i,n)=>claimChar(l,i,n); window.bgtBriefFor=(k,s)=>briefFor(k,s); window.bgtShare=()=>shareInvite();
+async function inviteRecent(id){ const r=recent()[id]; const ok=await inbox.send(id,{code:room.code,name:S.me,from:room.me,t:Date.now()});
+  toast(ok?`Invite sent to ${r?r.name:"your friend"} — it pops up if their game is open`:"Couldn't reach the relay — share the link instead"); }
+
+/* ---------- small helpers ---------- */
+function lastCamp(){ if(S.st.camp) return {id:S.st.camp.id,name:S.st.camp.name,camp:S.st.camp};
+  const all=Object.entries(camps()).sort((a,b)=>b[1].t-a[1].t); if(!all.length) return null; const [id,v]=all[0]; return {id,name:v.name,camp:(v.state||{}).camp}; }
+function stageOfCamp(c){ if(!c) return ""; const list=c.kind==="tanker"?["tanker","tanker2","tanker3"]:CAMPAIGN; const open=(c.unlocked||[]).filter(k=>LAYOUTS[k]); const nx=open.find(k=>!(c.best&&c.best[k]&&c.best[k].result==="cleared"))||open[open.length-1]; return nx&&LAYOUTS[nx]?LAYOUTS[nx].name:""; }
+function clearedOf(c){ return c?Object.values(c.best||{}).filter(b=>b.result==="cleared").length:0; }
+function totalOf(c){ return c&&c.kind==="tanker"?3:14; }
+function useCharsOf(k){ const L=LAYOUTS[k], all=allChars(k), max=L.roster?Math.max(...Object.keys(L.roster).map(Number)):all.length; return all.slice(0,Math.min(max,all.length)); }
+function lbKey(){ const c=S.st.camp||{}; if(S.st.brief&&S.st.brief.key&&LAYOUTS[S.st.brief.key]) return S.st.brief.key;
+  const open=CAMPAIGN.filter(k=>(c.unlocked||[]).includes(k)); return open.find(k=>!(c.best&&c.best[k]&&c.best[k].result==="cleared"))||open[open.length-1]||CAMPAIGN[0]; }
+function briefFor(k,s){ s=s||S.st; if(s.brief&&s.brief.key===k&&s.brief.queues) return s.brief; const old=s.brief&&s.brief.queues, nb=newBrief(k);
+  if(old){ const use=useCharsOf(k).map(t=>TYPES[t].name); use.forEach(l=>{ if(old[l]&&old[l].length) nb.queues[l]=old[l]; }); nb.spect=s.brief.spect||nb.spect; }
+  if(!LAYOUTS[k].vr){ const use=useCharsOf(k).map(t=>TYPES[t].name); let gap=false; use.forEach(l=>{ if(gap) nb.queues[l]=[]; if(!(nb.queues[l]||[]).length) gap=true; }); }
+  return nb; }
+function selectMission(k){ if(!isHost()) return guestBlock("pick the mission"); if(!LAYOUTS[k]) return;
+  commit(s=>{ s.brief=briefFor(k,s); }, `Mission picked: ${LAYOUTS[k].name}`); }
+function claimChar(lab,pid,pname){ const k=lbKey(); if(inRoom()&&!isHost()&&pid!==myId()) return guestBlock("move other players");
+  const use=useCharsOf(k).map(t=>TYPES[t].name), vr=!!LAYOUTS[k].vr;
+  commit(s=>{ s.brief=briefFor(k,s); const q=s.brief.queues; use.forEach(l=>q[l]=q[l]||[]); const has=q[lab].some(r=>r.id===pid);
+    if(has){ if(!vr){ const i=use.indexOf(lab); if(use.slice(i+1).some(l=>q[l].length)&&q[lab].length===1){ setTimeout(()=>toast(`Someone else has to take ${lab} first — the characters fill in order`),0); return; } } q[lab]=q[lab].filter(r=>r.id!==pid); }
+    else { if(!vr){ const i=use.indexOf(lab); if(i>0&&!q[use[i-1]].length){ setTimeout(()=>toast(`Fill ${use[i-1]} first — the characters go in order`),0); return; } }
+      if(inRoom()) Object.keys(q).forEach(l=>q[l]=q[l].filter(r=>r.id!==pid)); q[lab]=[{id:pid,name:pname},...q[lab].filter(r=>r.id!==pid)]; }
+    s.brief.spect=(s.brief.spect||[]).filter(x=>x!==pid); s.brief.seats={}; }); }
+function toggleReady(){ commit(s=>{ s.lobbyReady=s.lobbyReady||{}; s.lobbyReady[myId()]=!s.lobbyReady[myId()]; }); }
+function startFromLobby(){ if(!isHost()) return guestBlock("start the mission"); const k=lbKey();
+  if(!S.st.brief||S.st.brief.key!==k) commit(s=>{ s.brief=briefFor(k,s); });
+  if(!activeCount(k,S.st.brief)){ toast(`Someone has to play ${TYPES[useCharsOf(k)[0]].name} — tap a character to pick it`); return; }
+  commit(s=>{ s.lobbyReady={}; });
+  if(!needsLoadout(k)) return launchMission(k,0);
+  commit(s=>{ const lo=s.brief.loadout=s.brief.loadout||{}; charsOf(k).forEach(t=>{ const lab=TYPES[t].name; if(!lo[lab]) lo[lab]=CHARS[t].start.map(x=>`start:${t}:${x}`); }); s.screen="loadout"; }); }
+function howToPlay(){ modalOn(); const box=document.getElementById("rollbox");
+  box.innerHTML=`<div class="rb-title">How to play</div><div style="line-height:1.55;max-height:60vh;overflow:auto">
+    <p><b>1. Pick a save.</b> Play → choose a campaign (or start a new one). Continue jumps straight back into your last one.</p>
+    <p><b>2. Lobby.</b> Pick the mission and your character. Want friends? Tap <b>Host online</b>, then share the invite link — they tap it and land in your lobby.</p>
+    <p><b>3. The host is in charge.</b> The host picks missions, starts them, draws the Guard Order cards and moves between screens. Everyone moves their own character, rolls their own dice, picks their own gear and can copy anything for their AI.</p>
+    <p><b>4. Your turn.</b> Drag your character to move, or tap it for the Turn panel. When every player is done, the host draws the Guard Order card and the guards move.</p>
+    <p><b>5. Stuck on a rule?</b> The AI tab copies the whole board as text for your AI.</p>
+    <p><b>6. Install it like an app.</b> Windows or Android (Chrome/Edge): tap <b>Install app</b> on the main menu, or the install icon in the address bar. iPhone (Safari): Share → <b>Add to Home Screen</b>.</p></div>
+    <div class="row" style="margin-top:8px"><button class="on" id="htp-x" style="flex:1">Got it</button></div>`;
+  box.style.display="block"; box.querySelector("#htp-x").onclick=()=>{ box.style.display="none"; modalOff(); }; }
+
+/* ---------- screens ---------- */
+function shell(inner){ return `<div class="mm"><div class="mm-bg" aria-hidden="true"></div><div class="mm-radar" aria-hidden="true"></div><div class="mm-wrap">${inner}</div></div>`; }
+function topbar(back,kicker,title,right){ return `<div class="mm-top"><button class="mm-back" id="${back}" aria-label="Back">${IC.back}</button><div style="flex:1;min-width:0"><div class="mm-h" style="margin:0">${kicker}</div><h1 class="mm-pageh">${title}</h1></div>${right||""}</div>`; }
+
+function renderHome(){ const lc=lastCamp(), guestRoom=inRoom()&&!isHost();
+  const contSub=guestRoom?`Back to lobby ${E(room.code)}`:lc?`${E(lc.name)}${stageOfCamp(lc.camp)?" · "+E(stageOfCamp(lc.camp)):""}${S.st.camp&&S.st.screen==="play"?" · mission in progress":""}`:"";
+  const inv=S.invites[0];
+  return shell(`<div class="mm-tag">TACTICAL TABLETOP COMPANION</div><h1 class="mm-title">BOARDGAME<br><em>TABLE</em></h1>
+    <div class="mm-homegrid"><div class="mm-nav" role="navigation" aria-label="Main menu">
+      ${lc||guestRoom?`<button class="mm-btn prim" id="mm-cont"><span><span class="lbl">CONTINUE</span><small>${contSub}</small></span>${IC.go}</button>`:""}
+      <button class="mm-btn ${lc||guestRoom?"":"prim"}" id="mm-play">${IC.play}<span class="lbl">PLAY</span>${IC.go}</button>
+      <button class="mm-btn" id="mm-join" aria-expanded="${S.joinOpen?"true":"false"}">${IC.join}<span class="lbl">JOIN A FRIEND</span></button>
+      ${S.joinOpen?`<div class="mm-joinrow"><label class="sr" for="mm-code">Lobby code</label><input class="mm-input" id="mm-code" placeholder="TBL-AB12" autocomplete="off" autocapitalize="characters"><button class="mm-btn prim small" id="mm-dojoin">JOIN</button></div>`:""}
+      <div class="mm-grid2"><button class="mm-btn ghost" id="mm-how">${IC.help}<span class="lbl">HOW TO PLAY</span></button><button class="mm-btn ghost" id="mm-set">${IC.gear}<span class="lbl">SETTINGS</span></button></div>
+    </div>
+    <div class="mm-side">${inv?`<div class="mm-card mm-invite"><div class="mm-h">INVITE WAITING</div><div style="margin-bottom:12px;line-height:1.45"><b>${E(inv.name||"A friend")}</b> invited you to their lobby <b class="code">${E(inv.code)}</b>.</div>
+        <div class="mm-grid2"><button class="mm-btn amber" data-invjoin="${E(inv.code)}">JOIN</button><button class="mm-btn ghost" data-invx="${E(inv.code)}">LATER</button></div></div>`:""}</div></div>
+    ${S.canInstall?`<button class="mm-btn ghost" id="mm-install" style="max-width:470px;margin-top:12px">${IC.up}<span class="lbl">INSTALL APP</span></button>`:""}<div class="mm-foot"><label class="mm-name">Playing as <input id="mm-name" value="${E(S.me)}" maxlength="20" aria-label="Your name"></label><span>v${APP_VERSION} · fan-made companion app</span></div>`); }
+
+function renderSaves(){ const all=Object.entries(camps()).sort((a,b)=>b[1].t-a[1].t);
+  if(S.st.camp&&!all.some(([id])=>id===S.st.camp.id)) all.unshift([S.st.camp.id,{name:S.st.camp.name,t:Date.now(),state:{camp:S.st.camp}}]);
+  if(!S.saveSel||!all.some(([id])=>id===S.saveSel)) S.saveSel=all.length?all[0][0]:null;
+  const sel=all.find(([id])=>id===S.saveSel), sc=sel&&((sel[1].state||{}).camp||(S.st.camp&&S.st.camp.id===sel[0]?S.st.camp:null)), cl=clearedOf(sc), tot=totalOf(sc);
+  const list=all.map(([id,v],i)=>{ const c=(v.state||{}).camp||{}, n=clearedOf(c);
+    return `<button class="mm-save ${id===S.saveSel?"on":""}" data-savesel="${E(id)}"><span class="mm-badge">${c.kind==="tanker"?"TK":String(n+1).padStart(2,"0")}</span><span style="flex:1;min-width:0"><span class="mm-savename">${E(v.name||c.name||"Campaign")}</span><span class="mm-muted">${c.kind==="tanker"?"Tanker":"Shadow Moses"} · ${E(stageOfCamp(c)||"Stage 1")} · ${n} cleared</span></span><span class="mm-muted mm-date">${new Date(v.t||Date.now()).toLocaleDateString()}</span></button>`; }).join("");
+  return shell(topbar("sv-back","PLAY","Choose a save")+`<div class="mm-cols"><div class="mm-col-main">
+      ${list||`<div class="mm-card"><div class="mm-big">No saves yet</div><p class="mm-muted">Start a new campaign — your progress, unlocked missions and Memory Box are saved on this device.</p></div>`}
+      ${S.newOpen?`<div class="mm-card"><div class="mm-h">NEW CAMPAIGN</div><label class="sr" for="sv-name">Campaign name</label><input class="mm-input wide" id="sv-name" placeholder="Name it, e.g. Kyle & Dan" maxlength="30">
+          <div class="mm-grid2" style="margin-top:12px"><button class="mm-btn prim small" data-newkind="mgs">SHADOW MOSES</button><button class="mm-btn small" data-newkind="tanker">TANKER</button></div></div>`:""}
+      <div class="mm-grid2"><button class="mm-btn dashed" id="sv-new">${IC.plus}<span class="lbl">NEW CAMPAIGN</span></button><button class="mm-btn dashed" id="sv-load">${IC.up}<span class="lbl">LOAD SAVE FILE</span></button></div>
+      <details class="mm-details"><summary>Have a campaign code?</summary><div class="mm-joinrow"><input class="mm-input" id="sv-code" placeholder="CAMP-XXXX-XXXX" aria-label="Campaign code"><button class="mm-btn small" id="sv-codego">LOAD</button></div></details>
+    </div>
+    <div class="mm-col-side">${sel?`<div class="mm-card"><div class="mm-h">SELECTED</div>
+      ${S.renameOpen?`<div class="mm-joinrow"><input class="mm-input wide" id="sv-rename" value="${E(sel[1].name)}" aria-label="New name"><button class="mm-btn small" id="sv-renamego">SAVE</button></div>`:`<div class="mm-big">${E(sel[1].name)}</div>`}
+      <div class="mm-kv"><span class="mm-muted">Campaign</span><span>${sc&&sc.kind==="tanker"?"Tanker":"Shadow Moses"}</span></div>
+      <div class="mm-kv"><span class="mm-muted">Next mission</span><span>${E(stageOfCamp(sc)||"Stage 1")}</span></div>
+      <div class="mm-kv"><span class="mm-muted">Memory Box</span><span>${((sc&&sc.memory)||[]).length} item${((sc&&sc.memory)||[]).length===1?"":"s"}</span></div>
+      <div class="mm-bar" style="margin-top:14px"><i style="width:${Math.round(100*cl/tot)}%"></i></div><div class="mm-muted" style="margin:6px 0 16px">${cl} of ${tot} stages cleared</div>
+      <button class="mm-btn prim" id="sv-open"><span class="lbl">OPEN LOBBY</span>${IC.go}</button>
+      <div class="mm-links"><button id="sv-ren">Rename</button><button id="sv-dl">Download backup</button><button class="bad" id="sv-del">${S.delArmed===sel[0]?"Tap again to delete":"Delete"}</button></div></div>`:""}</div></div>`); }
+
+function personRow(p,k){ const br=S.st.brief&&S.st.brief.key===k?S.st.brief:briefFor(k), use=useCharsOf(k), mine=use.filter(t=>((br.queues||{})[TYPES[t].name]||[]).some(r=>r.id===p.id)), first=mine[0];
+  const host=inRoom()?(S.st.hostId?p.id===S.st.hostId:p.me&&isHost()):true, ready=host||!!(S.st.lobbyReady||{})[p.id];
+  return `<div class="lb-person"><span class="lb-tok ${first?"":"empty"}" style="${first?`background:${TYPES[first].color}`:""}">${first?E(TYPES[first].short):"?"}</span>
+    <span style="flex:1;min-width:0"><span class="lb-pname">${E(p.name)}${p.me?" (you)":""}${host&&inRoom()?` <span class="lb-hosttag">HOST</span>`:""}</span><span class="mm-muted">${mine.length?"Playing "+mine.map(t=>TYPES[t].name).join(" + "):"No character yet"}</span></span>
+    ${inRoom()?`<span class="lb-state ${ready?"ok":"wait"}">${host?"HOST":ready?"READY":"NOT READY"}</span>`:""}</div>`; }
+
+function renderLobby(){ const camp=S.st.camp, guest=inRoom()&&!isHost();
+  if(guest&&!S.gotRemote) return shell(topbar("lb-leave","JOINING",`Connecting to ${E(room.code||"")}…`)+`<div class="mm-card"><div class="mm-big">Hang tight</div><p class="mm-muted">Finding your friend's lobby. If this takes more than a few seconds, check the code with them or ask them to send the invite link again.</p><div class="lb-pulse" aria-hidden="true"></div></div>`);
+  if(!camp) return shell(topbar("lb-leave","LOBBY",guest?`${E(hostName())}'s lobby`:"Lobby")+`<div class="mm-card"><div class="mm-big">${guest?"Waiting for the host":"No save picked"}</div><p class="mm-muted">${guest?`${E(hostName())} is picking a save. The lobby fills in by itself.`:"Pick a save first."}</p>${guest?"":`<button class="mm-btn prim" id="lb-pick"><span class="lbl">CHOOSE A SAVE</span>${IC.go}</button>`}</div>`);
+  const k=lbKey(), L=LAYOUTS[k], br=S.st.brief&&S.st.brief.key===k?S.st.brief:briefFor(k), use=useCharsOf(k), ps=people(), me=myId(), tab=S.lbTab||(L.vr?"vr":"story"), pane=S.lbPane||"squad", b=(camp.best||{})[k];
+  const rec=Object.entries(recent()).filter(([id])=>!ps.some(p=>p.id===id)).slice(0,5);
+  const invite=!inRoom()?`<div class="mm-card"><div class="mm-h">PLAY WITH FRIENDS</div><p class="mm-muted" style="margin-top:0">Playing on this device only? Skip this — pick a mission and start. To play on your own phones, host it online and share the link.</p><button class="mm-btn prim small" id="lb-host"><span class="lbl">HOST ONLINE</span>${IC.go}</button></div>`
+    :`<div class="mm-card"><div class="mm-h">INVITE FRIENDS</div><div class="lb-coderow"><span class="lb-code">${E(room.code)}</span><button class="mm-iconbtn" id="lb-copy" aria-label="Copy lobby code">${IC.copy}</button></div>
+      <button class="mm-btn small" id="lb-share" style="margin-top:10px"><span class="lbl">SHARE INVITE LINK</span></button>
+      ${rec.length&&isHost()?`<div class="mm-h" style="margin:14px 0 6px">RECENT PLAYERS</div>${rec.map(([id,r])=>`<div class="lb-recent"><span>${E(r.name)}</span><button class="mm-btn small ghost" data-invite="${E(id)}">INVITE</button></div>`).join("")}`:""}
+      <p class="mm-muted" style="margin:10px 0 0">${room.connected().length?"● Live":"Connecting…"} · friends tap the link, or choose Join a friend and type the code.</p></div>`;
+  const charPick=`<div class="mm-h" style="margin:6px 0 8px">${inRoom()?"PICK YOUR CHARACTER":"WHO'S GOING IN"}</div><div class="lb-chars">${use.map((t,i)=>{ const lab=TYPES[t].name, q=(br.queues||{})[lab]||[], who=q[0], mineC=q.some(r=>r.id===me), lockedC=!L.vr&&i>0&&!(((br.queues||{})[TYPES[use[i-1]].name]||[]).length);
+      return `<button class="lb-char ${mineC?"mine":who?"lb-taken":""}" data-claim="${E(lab)}" ${lockedC&&!mineC?"disabled":""} aria-pressed="${mineC}"><span class="lb-tok" style="background:${TYPES[t].color}">${E(TYPES[t].short)}</span><b>${E(lab)}</b><span>${who?E(who.id===me?"You":who.name):lockedC?`after ${E(TYPES[use[i-1]].name)}`:"Open"}</span></button>`; }).join("")}</div>
+      ${!inRoom()?`<p class="mm-muted" style="margin:8px 0 0">On one device you can take several characters — tap each one you're playing.</p>`:""}`;
+  const squad=`<section class="lb-pane ${pane==="squad"?"on":""}" aria-label="Squad">${invite}
+      <div class="mm-h" style="margin:16px 0 8px">SQUAD · ${ps.length}</div>${ps.map(p=>personRow(p,k)).join("")}
+      <div class="mm-card" style="margin-top:12px">${charPick}${isHost()?`<button class="mm-linkbtn" data-go2="briefing">Turn order, spectators &amp; playing for someone →</button>`:""}</div></section>`;
+  const mlist=tab==="vr"?VR_MISSIONS:CAMPAIGN;
+  const missions=`<section class="lb-pane ${pane==="mission"?"on":""}" aria-label="Mission">
+      <div class="lb-tabs" role="tablist"><button class="lb-tab ${tab==="story"?"on":""}" role="tab" aria-selected="${tab==="story"}" data-lbtab="story">${camp.kind==="tanker"?"TANKER":"CAMPAIGN"}</button><button class="lb-tab ${tab==="vr"?"on":""}" role="tab" aria-selected="${tab==="vr"}" data-lbtab="vr">VR MISSIONS</button>
+        <button class="lb-tab" id="lb-mem">MEMORY BOX</button></div>
+      <div class="lb-mcols"><div class="lb-mlist">${mlist.map((key_,i)=>{ const LL=LAYOUTS[key_]; if(!LL) return ""; const open=tab==="vr"||(camp.unlocked||[]).includes(key_), bb=(camp.best||{})[key_], done=bb&&bb.result==="cleared";
+          if(!open) return `<div class="lb-m locked">${IC.lock}<span>${E(LL.name)}</span></div>`;
+          return `<button class="lb-m ${key_===k?"on":""} ${done?"done":""}" data-mpick="${E(key_)}">${done?IC.check:`<span class="num">${tab==="vr"?"VR":String(i+1).padStart(2,"0")}</span>`}<span>${E(LL.name)}</span></button>`; }).join("")}</div>
+        <div class="mm-card lb-detail"><div class="lb-map" role="img" aria-label="${E(L.name)} map"></div>
+          <div class="mm-big" style="margin-top:12px">${E(L.name)}</div>
+          <p class="mm-text">${E((WIN[k]||{}).how||L.note||"")}</p>
+          <div class="lb-chips"><span>${use.length>1?`1–${use.length} players`:"1 player"}</span>${b?`<span>${b.result==="cleared"?"✓ Cleared":"Not cleared yet"} · best ${b.rounds} rounds</span>`:`<span>New mission</span>`}${L.vr?`<span>Any characters</span>`:""}</div>
+          ${L.vr?`<div class="mm-h" style="margin:14px 0 6px">VR BOSS (OPTIONAL)</div><div class="lb-chips">${[["","No boss"],...Object.entries(VR_BOSSES).map(([x,B])=>[x,B.name])].map(([x,lab])=>`<button class="lb-chipbtn ${(br.vrBoss||"")===x?"on":""}" data-vrboss2="${x}">${E(lab)}</button>`).join("")}</div>`:""}
+          <div class="lb-actions">${MISSION_FILES.some(f=>f.key===k)?`<button class="mm-btn small ghost" data-mfbrief="${E(k)}">MISSION FILE &amp; COPY FOR AI</button>`:""}${VR_BRIEFS[k]?`<button class="mm-btn small ghost" id="lb-vrb">READ BRIEFING</button><button class="mm-btn small ghost" data-vrbrief="${E(k)}">COPY BRIEFING FOR AI</button>`:""}</div></div></div></section>`;
+  const allReady=ps.every(p=>(S.st.hostId?p.id===S.st.hostId:p.me)||(S.st.lobbyReady||{})[p.id]), n=activeCount(k,br);
+  const squadLine=use.map(t=>{ const r=((br.queues||{})[TYPES[t].name]||[])[0]; return r?`${TYPES[t].name} — ${r.name}`:""; }).filter(Boolean).join(" · ")||"nobody picked yet";
+  const foot=guest?`<div class="lb-foot"><div class="lb-footinfo"><b>${E(L.name)}</b> · ${E(squadLine)}<br><span class="mm-muted">${E(hostName())} picks the mission and starts it.</span></div><button class="mm-btn ${(S.st.lobbyReady||{})[me]?"amber":"prim"} lb-go" id="lb-ready" aria-pressed="${!!(S.st.lobbyReady||{})[me]}"><span class="lbl">${(S.st.lobbyReady||{})[me]?"READY ✓":"I'M READY"}</span></button></div>`
+    :`<div class="lb-foot"><div class="lb-footinfo"><b>${E(L.name)}</b> · ${E(squadLine)}<br><span class="mm-muted">${inRoom()?(allReady?"Everyone is ready.":"Waiting on friends to tap Ready — you can start anyway."):"Playing on this device."}</span></div><button class="mm-btn prim lb-go" id="lb-start" ${n?"":"disabled"}><span class="lbl">START MISSION</span>${IC.go}</button></div>`;
+  return shell(topbar("lb-leave",`LOBBY · ${E(camp.name)}`,guest?`${E(hostName())}'s lobby`:"Get your squad ready",inRoom()?`<span class="lb-hostpill ${guest?"g":""}">${guest?`Host: ${E(hostName())}`:"You're the host"}</span>`:"")
+    +`<div class="lb-switch" role="tablist"><button class="${pane==="squad"?"on":""}" role="tab" aria-selected="${pane==="squad"}" data-lbpane="squad">SQUAD ${ps.length}/${use.length}</button><button class="${pane==="mission"?"on":""}" role="tab" aria-selected="${pane==="mission"}" data-lbpane="mission">MISSION</button></div>
+    <div class="lb-cols">${squad}${missions}</div>${foot}`); }
+
+/* ---------- binding ---------- */
+function bind(el){ const q=s=>el.querySelector(s), on=(s,f)=>{ const b=q(s); if(b) b.onclick=f; }, all=(s,f)=>el.querySelectorAll(s).forEach(b=>b.onclick=()=>f(b));
+  // home
+  on("#mm-cont",()=>{ if(inRoom()&&!isHost()){ S.menu=null; renderScreen(); return; } const lc=lastCamp(); if(!lc) return; if(!S.st.camp||S.st.camp.id!==lc.id) loadCampaign(lc.id); S.menu=null;
+    if(!S.st.screen||S.st.screen==="missions") setScreen("lobby"); else renderScreen(); refresh(); });
+  on("#mm-play",()=>{ S.menu="saves"; renderScreen(); });
+  on("#mm-join",()=>{ S.joinOpen=!S.joinOpen; renderScreen(); setTimeout(()=>{ const i=document.getElementById("mm-code"); if(i) i.focus(); },30); });
+  on("#mm-dojoin",()=>doJoin(q("#mm-code").value)); { const i=q("#mm-code"); if(i) i.onkeydown=e=>{ if(e.key==="Enter") doJoin(i.value); }; }
+  on("#mm-install",async()=>{ const p=S.installPrompt; if(!p) return; p.prompt(); try{ await p.userChoice; }catch(e){} S.installPrompt=null; S.canInstall=false; renderScreen(); });
+  on("#mm-how",howToPlay); on("#mm-set",()=>openMenu());
+  { const n=q("#mm-name"); if(n) n.onchange=()=>{ S.me=n.value.trim()||"Player"; saveLS("st-name",S.me); try{ room.hello(); }catch(e){} }; }
+  all("[data-invjoin]",b=>doJoin(b.dataset.invjoin)); all("[data-invx]",b=>{ S.invites=S.invites.filter(i=>i.code!==b.dataset.invx); renderScreen(); });
+  // saves
+  on("#sv-back",()=>{ S.menu="home"; renderScreen(); });
+  all("[data-savesel]",b=>{ S.saveSel=b.dataset.savesel; S.renameOpen=false; S.delArmed=null; renderScreen(); });
+  on("#sv-new",()=>{ S.newOpen=!S.newOpen; renderScreen(); setTimeout(()=>{ const i=document.getElementById("sv-name"); if(i) i.focus(); },30); });
+  all("[data-newkind]",b=>{ const nm=(q("#sv-name").value||"").trim(); if(inRoom()&&!isHost()) room.leave(); S.newOpen=false; S.menu=null; if(b.dataset.newkind==="tanker") newCampaign(nm,"tanker"); else newCampaign(nm); setScreen("lobby"); });
+  on("#sv-load",()=>{ S.afterLoadFile=true; document.getElementById("load-file").click(); });
+  on("#sv-codego",()=>{ S.menu=null; joinCampaign(q("#sv-code").value); });
+  on("#sv-open",()=>{ const id=S.saveSel; if(inRoom()&&!isHost()) room.leave(); if(!S.st.camp||S.st.camp.id!==id) loadCampaign(id); S.menu=null; if(!["play","report","loadout","briefing"].includes(S.st.screen)) setScreen("lobby"); else renderScreen(); refresh(); });
+  on("#sv-ren",()=>{ S.renameOpen=true; renderScreen(); });
+  on("#sv-renamego",()=>{ const nm=q("#sv-rename").value.trim(); if(!nm) return; const all_=camps(); if(all_[S.saveSel]){ all_[S.saveSel].name=nm; try{ localStorage.setItem("st-camps",JSON.stringify(all_)); }catch(e){} }
+    if(S.st.camp&&S.st.camp.id===S.saveSel) commit(s=>{ s.camp.name=nm; }, `Campaign renamed: ${nm}`); S.renameOpen=false; renderScreen(); });
+  on("#sv-dl",()=>{ const v=camps()[S.saveSel]; const data=S.st.camp&&S.st.camp.id===S.saveSel?snapshot():JSON.stringify((v||{}).state||{}); const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([data],{type:"application/json"})); a.download=`${((v&&v.name)||"campaign").replace(/[^\w-]+/g,"_")}-backup.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); });
+  on("#sv-del",()=>{ if(S.delArmed!==S.saveSel){ S.delArmed=S.saveSel; renderScreen(); setTimeout(()=>{ if(S.delArmed){ S.delArmed=null; if(S.menu==="saves") renderScreen(); } },4000); return; } S.delArmed=null; deleteCampaign(S.saveSel); S.saveSel=null; S.menu="saves"; renderScreen(); });
+  // lobby
+  on("#lb-leave",()=>{ if(inRoom()&&!isHost()){ if(!S.leaveArmed){ S.leaveArmed=1; toast("Tap back again to leave the lobby"); setTimeout(()=>S.leaveArmed=0,3000); return; } S.leaveArmed=0; room.leave(); S.menu="home"; renderScreen(); return; } S.menu="saves"; renderScreen(); });
+  on("#lb-pick",()=>{ S.menu="saves"; renderScreen(); });
+  on("#lb-host",hostOnline); on("#lb-copy",()=>copyText(room.code,"Lobby code copied")); on("#lb-share",shareInvite);
+  all("[data-invite]",b=>inviteRecent(b.dataset.invite));
+  all("[data-claim]",b=>claimChar(b.dataset.claim,myId(),S.me));
+  all("[data-mpick]",b=>selectMission(b.dataset.mpick));
+  all("[data-lbtab]",b=>{ S.lbTab=b.dataset.lbtab; renderScreen(); });
+  all("[data-lbpane]",b=>{ S.lbPane=b.dataset.lbpane; renderScreen(); });
+  all("[data-vrboss2]",b=>{ if(!isHost()) return guestBlock("pick the VR boss"); const k=lbKey(); commit(s=>{ s.brief=briefFor(k,s); s.brief.vrBoss=b.dataset.vrboss2||null; }); });
+  all("[data-go2]",b=>{ if(!isHost()) return guestBlock("open that screen"); const k=lbKey(); commit(s=>{ s.brief=briefFor(k,s); s.screen=b.dataset.go2; }); });
+  on("#lb-mem",()=>{ if(!isHost()) return guestBlock("open the Memory Box screen"); setScreen("memory"); });
+  on("#lb-vrb",()=>{ const k=lbKey(), B=VR_BRIEFS[k]; modalOn(); const box=document.getElementById("rollbox"); box.innerHTML=`<div class="rb-title">📡 ${E(LAYOUTS[k].name)}</div><div style="font-style:italic;line-height:1.5">${E(B.text)}</div>${B.note?`<p class="muted">${E(B.note)}</p>`:""}<div class="row" style="margin-top:8px"><button class="sm" id="vb-ai" style="flex:1">🤖 Copy for AI</button><button class="on" id="vb-x" style="flex:1">Close</button></div>`;
+    box.style.display="block"; box.querySelector("#vb-ai").onclick=()=>copyText(vrBriefText(k),"VR briefing copied for the AI"); box.querySelector("#vb-x").onclick=()=>{ box.style.display="none"; modalOff(); }; });
+  on("#lb-start",startFromLobby); on("#lb-ready",toggleReady);
+  { const m=q(".lb-map"); if(m){ const k=lbKey(); if(BUILT_BG[k]) m.style.backgroundImage=`url(${BUILT_BG[k]})`; else m.classList.add("nomap"); } }
+}
+
+/* ---------- host-only screens for guests ---------- */
+function hostGate(el){ if(!inRoom()||isHost()) return; const k=S.st.screen; if(!["briefing","loadout","report","memory"].includes(k)) return;
+  el.querySelectorAll('#b-go,#b-start,#r-next,#r-retry,#r-nextm,#r-undo,[data-go],[data-brief],[data-vrboss],[data-qadd],[data-qx],[data-qup],[data-spect],[data-unspect],[data-unmem],#mem-add').forEach(b=>{ b.disabled=true; b.title=`Only ${hostName()} (the host) can do this`; });
+  const w=el.querySelector(".swrap"); if(w&&!w.querySelector(".lb-guestnote")) w.insertAdjacentHTML("afterbegin",`<div class="lb-guestnote">${E(hostName())} (the host) controls this screen. You can still pick your own gear, read everything and copy it for your AI.</div>`); }
+
+/* ---------- renderScreen: menus first, then the lobby, then the old screens ---------- */
+const _rs=renderScreen;
+renderScreen=function(){ const el=document.getElementById("scr"); if(!el) return;
+  if(S.menu){ el.classList.add("open","mm-on"); el.innerHTML=S.menu==="saves"?renderSaves():renderHome(); bind(el); return; }
+  const k=S.st.screen;
+  if(k==="lobby"||k==="missions"){ el.classList.add("open","mm-on"); el.innerHTML=renderLobby(); bind(el); return; }
+  el.classList.remove("mm-on"); _rs(); hostGate(el); };
+
+/* ---------- guard phase and boss turns run on the host's device only ---------- */
+["flipVirtual","openGuardCard","startBoss"].forEach(fn=>{ const f=window[fn]; if(typeof f!=="function") return;
+  window[fn]=function(){ if(inRoom()&&!isHost()){ toast(`${hostName()} (the host) draws the Guard Order card and runs the guards`); return; } return f.apply(this,arguments); }; });
+
+/* ---------- loading a save file from the Choose-a-save screen ---------- */
+document.getElementById("load-file").addEventListener("change",()=>{ if(!S.afterLoadFile) return; S.afterLoadFile=false; setTimeout(()=>{ S.menu=null; if(!S.st.screen||S.st.screen==="missions") S.st.screen="lobby"; renderScreen(); refresh(); },400); });
+
+/* ---------- start-up: main menu, or straight into a friend's lobby from an invite link ---------- */
+document.title="Boardgame Table";
+{ const qs=new URLSearchParams(location.search), j=qs.get("join");
+  if(j){ qs.delete("join"); try{ history.replaceState(null,"",location.pathname+(qs.toString()?"?"+qs:"")+location.hash); }catch(e){}
+    const code=normCode(j); if(code){ S.invites=[{code,name:"Your friend",t:Date.now()}]; setTimeout(()=>doJoin(code),50); } }
+  else S.menu="home"; }
+setTimeout(()=>{ try{ renderScreen(); }catch(e){ console.error(e); } },0);
+setTimeout(()=>{ try{ inbox.start(); }catch(e){} },1500);
+/* installable web app */
+if("serviceWorker" in navigator&&location.protocol==="https:") window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); S.installPrompt=e; S.canInstall=true; if(S.menu==="home") renderScreen(); });
+window.addEventListener("appinstalled",()=>{ S.canInstall=false; toast("Boardgame Table installed — open it from your home screen or Start menu"); });
+})();
+
 </script>
 </body>
 </html>
