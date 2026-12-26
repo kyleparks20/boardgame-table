@@ -750,6 +750,9 @@ header h1{font-family:Inter,system-ui,sans-serif;font-weight:800;font-size:14px;
 #appnote{position:fixed;z-index:125;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(-50%,180%);display:flex;align-items:center;gap:12px;width:min(560px,calc(100vw - 24px));box-sizing:border-box;padding:12px 12px 12px 16px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:#141a20;color:#dfe7ee;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:transform .3s ease;font:14px/1.4 Inter,sans-serif}
 #appnote.show{transform:translate(-50%,0)}
 .mm-share{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+
+.tp-cancel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;padding:8px 10px;border:1px solid rgba(245,180,74,.35);border-radius:10px;background:rgba(245,180,74,.08);font-size:13px}
+.tp-cancel span{flex:1;min-width:160px}
 </style>
 </head>
 <body>
@@ -3215,7 +3218,7 @@ function showFail(){ const el=document.getElementById("seats"); if(!S.st.failed)
 function restartStage(){ const k=S.st.stageKey||Object.keys(LAYOUTS).find(k=>LAYOUTS[k].name===S.st.stage); if(!k){ toast("Start the stage again from the ☰ menu"); return; } const seats=S.st.seats; startStage(k); if(seats) commit(s=>{ s.seats=seats; }); document.getElementById("seats").classList.remove("open"); }
 function undoFail(){ const f=flow(); if(f.gsnap){ revertGuards(); } else undo(); commit(s=>{ delete s.failed; }, "Stage-failed undone — play on from before it happened"); }
 function startTurn(p){ try{ clearNotices(); }catch(e){} if(!isMine(p)) throw `${nameOf(p)} is played by ${seatLabel(p)}`; if(S.st.failed) throw "the stage has failed — restart or undo from the Turn panel"; const f=flow(); if(f.active===p.id) return; if(f.active) throw `It's ${nameOf(P(f.active))}'s turn — end or undo it first`; if(turnDone(p)) throw `${nameOf(p)} already finished this round`;
-  const snap=snapshot(); commit(st=>{ st.flow=Object.assign(st.flow||{}, {active:p.id,snap}); }, `▶ ${nameOf(p)}'s turn${seatOf(p)?" ("+seatOf(p)+")":""}`);
+  const snap=snapshot(); commit(st=>{ st.flow=Object.assign(st.flow||{}, {active:p.id,snap,activeAt:Date.now()}); }, `▶ ${nameOf(p)}'s turn${seatOf(p)?" ("+seatOf(p)+")":""}`);
   if(S.st.pieces.some(x=>x.type==="item"&&x.item==="timebomb"&&x.owner===p.label)) setTimeout(()=>timeBombs(P(p.id)),50); }
 function revertTurn(){ const f=flow(); if(!f.active||!f.snap) return; const id=f.active, snap=f.snap, nm=nameOf(P(id));
   { // dice already rolled this turn: undoing throws those results away, so ask for a second tap
@@ -3528,15 +3531,21 @@ function rollAiText(o,dice,owner){ const sc=scoreDice(dice,o.vs), a=(o.attacker&
   const who=a?`${nameOf(a)} at ${sq(a.r,a.c)}${a.facing!=null&&a.type!=="boss"?` facing ${F[a.facing]||"?"}`:""}`:owner?`${nameOf(owner)} at ${sq(owner.r,owner.c)}`:"Roll";
   return `[${S.st.stage||"stage"} · round ${S.st.round} · ${S.st.phase} phase] ${who}${t?` attacked ${nameOf(t)} at ${sq(t.r,t.c)}`:` — ${o.why||"roll"}`}: rolled ${dice.map(d=>d.v).join(", ")}${o.vs!=null?` vs Defense ${o.vs} → ${sc.hits} hit${sc.hits===1?"":"s"}`:""}${sc.bang?` · ${sc.bang} "!"`:""}${t?` · ${nameOf(t)} at ${Math.max(0,t.hp-(t.dmg||0))}/${t.hp} before this`:""}${t&&isPlayer(t)?` · ${nameOf(t)}'s Focus: ${TYPES[t.type].focus.map((n,i)=>`${n} ${t.focus&&t.focus[i]?"ready":"spent"}`).join(", ")}`:""}`; }
 function shareRoll(o,dice,stage_){ if(!inRoom()) return; const sc=dice?scoreDice(dice,o.vs):null; let ai=null; try{ if(dice&&dice.length&&dice.every(d=>d.v!=null)) ai=rollAiText(o,dice); }catch(e){}
-  room.publishAll(room.topic+"/roll",{from:room.me,name:S.me,id:o._rid,why:o.why,vs:o.vs,dice:dice?dice.map(d=>({k:d.k,v:d.v})):null,hits:sc?sc.hits:null,bang:sc?sc.bang:0,stage:stage_,ai},{qos:stage_==="close"?1:0}); }
+  o._seq=(o._seq||0)+1; room.publishAll(room.topic+"/roll",{from:room.me,name:S.me,id:o._rid,seq:o._seq,why:o.why,vs:o.vs,dice:dice?dice.map(d=>({k:d.k,v:d.v})):null,hits:sc?sc.hits:null,bang:sc?sc.bang:0,stage:stage_,ai},{qos:stage_==="close"?1:0}); }
 function showRemoteRoll(m){ let v=document.getElementById("rollview"); if(!v){ v=document.createElement("div"); v.id="rollview"; document.body.appendChild(v); }
+  /* messages can arrive out of order: once a roll is closed, ignore anything older for it */
+  S.rvClosed=S.rvClosed||{}; S.rvSeq=S.rvSeq||{};
+  if(S.rvClosed[m.id]&&m.stage!=="close") return;
+  if(m.seq&&S.rvSeq[m.id]&&m.seq<S.rvSeq[m.id]) return; if(m.seq) S.rvSeq[m.id]=m.seq;
+  if(m.stage==="close"){ S.rvClosed[m.id]=Date.now(); clearTimeout(S.rvRollT); S.rvRollT=setTimeout(()=>{ v.classList.remove("show"); },1500); if(v.dataset.id!==m.id){ return; } }
+  clearTimeout(S.rvIdleT); S.rvIdleT=setTimeout(()=>v.classList.remove("show"),90000);
   if(m.ai) { S.lastRemoteRoll={ai:m.ai,name:m.name,id:m.id}; v.dataset.ai=m.ai; } else if(v.dataset.id!==m.id) v.dataset.ai="";
-  if(m.stage==="close"){ if(v.dataset.id!==m.id) return; clearTimeout(S.rvRollT); S.rvRollT=setTimeout(()=>{ if(v.dataset.id===m.id) v.classList.remove("show"); },1800); }
+  
   v.dataset.id=m.id;
   v.innerHTML=`${m.vs!=null?`<div class="rb-def ${m.vs>6?"max":""}"><small>DEFENSE</small><b>${m.vs}</b></div>`:""}<div class="rb-title">🎲 ${esc(m.name)} is rolling</div><div class="muted">${esc(m.why||"")}${m.vs!=null?` · each <span class="defn ${m.vs>6?"max":""}">${m.vs}+</span> is a hit`:""}</div>
     ${m.dice?`<div class="rb-dice">${m.dice.map(d=>`<span class="chip ${d.k==="w"?"w":"b"} ${d.v==="!"?"bang":""}">${d.v}</span>`).join("")}</div><div class="rb-score"><b>${m.vs!=null?`${m.hits} hit${m.hits===1?"":"s"}`:"Rolled"}</b>${m.bang?` · <span class="bad">${m.bang} "!"</span>`:""}</div>`:`<div class="muted" style="margin:10px 0">Dice are in the air…</div>`}
     <div class="muted">${m.stage==="close"?"Result applied.":"You're watching — "+esc(m.name)+" confirms the result."}</div>
-    ${v.dataset.ai?`<div class="row" style="margin-top:6px"><button class="sm" id="rv-ai" style="flex:1">🤖 Copy for AI</button><button class="sm" id="rv-ok">OK</button></div>`:""}`;
+    <div class="row" style="margin-top:6px">${v.dataset.ai?`<button class="sm" id="rv-ai" style="flex:1">🤖 Copy for AI</button>`:""}<button class="sm" id="rv-ok" ${v.dataset.ai?"":`style="flex:1"`}>✕ Close</button></div>`;
   v.classList.add("show");
   { const ab=v.querySelector("#rv-ai"); if(ab) ab.onclick=()=>copyText(v.dataset.ai,"Roll copied for the AI"); const ok=v.querySelector("#rv-ok"); if(ok) ok.onclick=()=>v.classList.remove("show"); }
   if(m.stage==="rolled"&&m.dice){ const ds=m.dice.map(d=>({...d})); throwDice(ds,m.vs).then(()=>setTimeout(clearDice,1600)); } }
@@ -3773,7 +3782,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.05";
+const APP_VERSION="11.09";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
@@ -6423,7 +6432,7 @@ const mfText=t=>t.replace(/\*([^*]+)\*/g,"**$1**");
 const mfDone=()=>{ const c=S.st.camp; const best=(c&&c.best)||{}; return MISSION_FILES.filter(f=>/^tanker/.test(f.key)===!!(c&&c.kind==="tanker")).filter(f=>f.key==="tanker"||f.key==="tanker3"&&false||f.key===S.st.stageKey||(best[f.key]&&best[f.key].result==="cleared")||f.key==="stage1"||(isTestCamp(c)&&c.unlocked.includes(f.key))); };
 function mfFileText(f){ const pages=MF_PAGES.filter(p=>p.key===f.key); return `MISSION FILE — ${f.title}\n`+pages.map(p=>`[page ${String(p.n).padStart(2,"0")}]\n${mfText(p.text)}`).join("\n\n"); }
 function openIntel(tab){ const ov=document.createElement("div"); ov.id="intel"; ov.className="intel-ov";
-  const draw=t=>{ tab=t; ov.innerHTML=`<div class="intel"><div class="intel-top"><b>🗂 Intel</b><div class="row">${[["files","📁 Mission Files"],["backs","🪪 Dashboard backs"],["insert","🎒 Memory Box insert"]].map(([k,l])=>`<button class="sm ${tab===k?"on":""}" data-it="${k}">${l}</button>`).join("")}</div><button class="sm" id="it-x">✕</button></div><div class="intel-body">${tab==="files"?filesHtml():tab==="backs"?backsHtml():insertHtml()}</div></div>`;
+  const draw=t=>{ tab=t; ov.innerHTML=`<div class="intel"><div class="intel-top"><b>🗂 Intel</b><div class="row">${[["files","📁 Mission Files"],["backs","🪪 Dashboard backs"],...(mbOpen()?[["insert","🎒 Memory Box"]]:[])].map(([k,l])=>`<button class="sm ${tab===k?"on":""}" data-it="${k}">${l}</button>`).join("")}</div><button class="sm" id="it-x">✕</button></div><div class="intel-body">${tab==="files"?filesHtml():tab==="backs"?backsHtml():insertHtml()}</div></div>`;
     ov.querySelectorAll("[data-it]").forEach(b=>b.onclick=()=>draw(b.dataset.it)); ov.querySelector("#it-x").onclick=()=>{ ov.remove(); };
     ov.querySelectorAll("[data-mfc]").forEach(b=>b.onclick=()=>{ const f=MISSION_FILES.find(x=>x.key===b.dataset.mfc); copyText(mfFileText(f),"Mission File copied for the AI"); });
     ov.querySelectorAll("[data-bk]").forEach(b=>b.onclick=()=>{ const a=b.dataset.bk, L=S.backs=S.backs||backsDefault(); if(a==="swap") L.order.reverse(); else if(a==="push") L.together=!L.together; else L.rot[a]=(L.rot[a]+180)%360; shareBacks(); draw("backs"); });
@@ -6473,6 +6482,8 @@ function backsText(){ const L=S.backs=S.backs||backsDefault(), st=backsState(L),
   return t; }
 // ---- the Memory Box insert ----
 const mtHidden=()=>MT()&&!mtS().tru;
+/* the Memory Box only turns up on the table once the campaign reaches the Psycho Mantis stage, so nobody is nudged towards it early */
+function mbOpen(){ const c=S.st.camp||{}; return (c.unlocked||[]).includes("stage8")||S.st.stageKey==="stage8"||/[?&]dev\b/.test(location.search); }
 function insertHtml(){ const up=S.insertUp;
   return `<p class="muted">The plastic insert that holds the Memory Box cards.</p><div class="ins ${up?"up":""}"><div class="ins-tray">${((S.st.camp||{}).memory||[]).slice(0,6).map(m=>`<span>${esc((EQUIP[m.k]||{}).name||m.k)}</span>`).join("")||"<span>empty</span>"}</div>
     <div class="ins-under">${up?(mtHidden()?`<div class="mt2"><div class="mt2-h">MANTIS · <small>a second dashboard</small></div>${MT_TRUE_NOTES.map(n=>`<div>${esc(n)}</div>`).join("")}<div class="mt2-f">${codecChip("05.09")}</div></div>`:`<p class="muted">Nothing under here but dust.</p>`):""}</div></div>
@@ -6511,7 +6522,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 
 // ---- Intel buttons: Mission tab + briefing screen (all stages, so it gives nothing away) ----
 { const _mp=renderMissionPane; renderMissionPane=function(){ _mp(); const el=document.getElementById("pane-mission"); if(!el) return; const d=document.createElement("div"); d.className="scard";
-    d.innerHTML=`<b>🗂 Intel</b><div class="row"><button class="sm" data-intel="files">📁 Mission Files</button><button class="sm" data-intel="backs">🪪 Dashboard backs</button><button class="sm" data-intel="insert">🎒 Memory Box insert</button></div>`;
+    d.innerHTML=`<b>🗂 Intel</b><div class="row"><button class="sm" data-intel="files">📁 Mission Files</button><button class="sm" data-intel="backs">🪪 Dashboard backs</button>${mbOpen()?`<button class="sm" data-intel="insert">🎒 Memory Box</button>`:""}</div>`;
     el.insertBefore(d,el.children[1]||null); d.querySelectorAll("[data-intel]").forEach(b=>b.onclick=()=>openIntel(b.dataset.intel)); }; }
 // codec: a copy button on every call
 { const _rc=renderCodec; renderCodec=function(...a){ const r=_rc.apply(this,a); const cd=S.codec; if(!cd||cd.view!=="call"||!CODEC_BY[cd.n]) return r; const top=document.querySelector(".cd-top"); if(!top||top.querySelector("#cd-ai")) return r;
@@ -8252,7 +8263,7 @@ const BOSS_CODECS={mantis:{"Mantis dashboard (corner)":"02.02","his Defense valu
     const eq=[]; plsOf().forEach(p=>(p.equip||[]).forEach(e=>{ const n=EQUIP_CODEC[e.k]; if(n) eq.push(`${(EQUIP[e.k]||{}).name||e.k} ${n}`); }));
     const b=bossPiece(); const bc=b&&BOSS_CODECS[b.boss]; const tru=b&&b.boss==="mantis"&&S.st.mt&&S.st.mt.tru;
     if(eq.length||bc) L.push(`CODEC NUMBERS printed on what you can see: ${[...new Set(eq)].join(", ")}${eq.length&&bc?"; ":""}${bc?Object.entries(bc).filter(([k])=>!(tru&&k==="his Defense value")).map(([k,v])=>`${k} ${v}`).join(", ")+(tru?", the second Mantis dashboard 05.09":""):""}. Ask the Colonel to dial any codec number.`);
-    if(S.st.camp) L.push("ON THE TABLE (any mission, just ask the Colonel): the Mission Files (numbered story pages), the backs of the player dashboards (he can turn them around, swap their sides and push them together), the Memory Box and its insert (he can lift it), and the codec.");
+    if(S.st.camp) L.push(mbOpen()?"ON THE TABLE (any mission, just ask the Colonel): the Mission Files (numbered story pages), the backs of the player dashboards, the Memory Box, and the codec. Like a real table, players can interact with them.":"ON THE TABLE (any mission, just ask the Colonel): the Mission Files (numbered story pages), the backs of the player dashboards, and the codec.");
     return L.length?t+"\n"+L.join("\n"):t; }; }
 // =====================================================================
 // v10.5 — SEALED MISSIONS: puzzle missions built in another chat, encrypted with a password only the players know.
@@ -8625,12 +8636,34 @@ window.addEventListener("pagehide",()=>{ try{ if(inRoom()) room.leave(true); }ca
   room.recv=async function(topic,payload){
     if(topic.endsWith("/hi")){ let m; try{ m=await this.open(new Uint8Array(payload)); }catch(e){ return; }
       if(m&&m.bye&&m.from!==this.me){ delete this.people[m.from]; if(S.menu||["lobby","missions"].includes(S.st.screen)) renderScreen(); return; } }
+    if(topic.endsWith("/roll")){ let m; try{ m=await this.open(new Uint8Array(payload)); }catch(e){ return; }
+      if(m&&m.cut){ if(m.from!==this.me) showCutscene(m.cut.label,m.cut.stage,true); return; } }
     const mine=S.st.lobby&&S.st.lobby.m&&S.st.lobby.m[myId()]?JSON.parse(JSON.stringify(S.st.lobby.m[myId()])):null;
+    const f0=S.st.flow?{active:S.st.flow.active,snap:S.st.flow.snap,activeAt:S.st.flow.activeAt||0}:null, used0=f0&&f0.active&&S.st.tt&&S.st.tt[f0.active]?(S.st.tt[f0.active].used||0):0;
     await _recv(topic,payload);
     if(!topic.endsWith("/state")) return;
+    /* two players tapped Start turn at about the same time: the earlier tap keeps the turn (ties go to the lower id), the other is told */
+    try{ const f1=S.st.flow||{}, mineP=f0&&f0.active&&P(f0.active);
+      if(mineP&&isMine(mineP)&&f1.active!==f0.active&&!used0&&Date.now()-f0.activeAt<20000&&S.st.phase==="Player"&&!turnDone(mineP)){
+        const other=f1.active&&P(f1.active), oUsed=other&&S.st.tt&&S.st.tt[other.id]?(S.st.tt[other.id].used||0):0;
+        const iWin=!other||(!oUsed&&((f0.activeAt<(f1.activeAt||Infinity))||(f0.activeAt===(f1.activeAt||0)&&String(f0.active)<String(f1.active))));
+        if(iWin) setTimeout(()=>commit(s=>{ s.flow=Object.assign(s.flow||{}, {active:f0.active,snap:f0.snap,activeAt:f0.activeAt}); }, `${nameOf(mineP)} started first — it's their turn`),150);
+        else toast(`${nameOf(other)} started their turn first — yours is next`); } }catch(e){}
     if(S.st.kicked&&S.st.kicked[room.me]&&S.st.kicked[room.me]>(S.joinedAt||0)){ room.leave(); S.menu="home"; renderScreen(); alertMsg("The host removed you from the lobby"); return; }
     const inc=S.st.lobby&&S.st.lobby.m?S.st.lobby.m[myId()]:null;
     if(mine&&(!inc||(mine.t||0)>(inc.t||0))&&!(S.st.kicked&&S.st.kicked[room.me])){ setTimeout(()=>commit(s=>{ s.lobby=s.lobby||{order:[],m:{}}; s.lobby.m=s.lobby.m||{}; s.lobby.m[myId()]=mine; }),120); } }; }
+
+/* ---------- if someone started a turn but hasn't done anything yet, anyone can cancel it ---------- */
+{ const _rtp=renderTurnPanel; renderTurnPanel=function(){ _rtp.apply(this,arguments); try{ const el=document.getElementById("tp-body"), f=flow(), a=f.active&&P(f.active); if(!el||!a||S.st.phase!=="Player") return;
+    const used=S.st.tt&&S.st.tt[a.id]?(S.st.tt[a.id].used||0):0; if(used||isMine(a)) return;
+    el.insertAdjacentHTML("afterbegin",`<div class="tp-cancel"><span>${esc(nameOf(a))} started their turn but hasn't done anything yet.</span><button class="sm" id="tp-cancelstart">↩ Cancel their start</button></div>`);
+    el.querySelector("#tp-cancelstart").onclick=()=>{ commit(s=>{ if(s.flow&&s.flow.active===a.id&&!((s.tt&&s.tt[a.id]&&s.tt[a.id].used)||0)){ s.flow.active=null; s.flow.snap=null; } }, `↩ ${nameOf(a)}'s turn start was cancelled (nothing had happened yet)`); toast("Turn start cancelled — anyone can start now"); };
+  }catch(e){} }; }
+
+/* ---------- story cutscenes pop up for everyone in the game, not just whoever triggered them ---------- */
+{ const _sc=showCutscene; showCutscene=function(label,stageKey,fromRemote){ const stage=stageKey||S.st.stageKey;
+    if(!fromRemote&&inRoom()&&(CUTSCENES[stage]||{})[label]) try{ room.publishAll(room.topic+"/roll",{from:room.me,name:S.me,cut:{label,stage},t:Date.now()},{qos:1}); }catch(e){}
+    return _sc(label,stageKey); }; }
 
 /* ---------- update check: a banner when a newer version is uploaded ---------- */
 async function checkUpdate(){ if(!/^https?:/.test(location.href)) return; try{ const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const t=await r.text(); const m=/const APP_VERSION="([^"]+)"/.exec(t);
