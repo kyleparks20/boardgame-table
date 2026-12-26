@@ -3600,7 +3600,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.0";
+const APP_VERSION="11.01";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
@@ -4071,13 +4071,24 @@ function renderMissionPane(){ const el=document.getElementById("pane-mission"); 
   el.querySelectorAll("[data-mgo]").forEach(b=>b.onclick=()=>{ closeAll(); setScreen(b.dataset.mgo); });
   renderLog("log2"); }
 function renderBuilderPane(){ const el=document.getElementById("pane-builder"); if(!el) return;
-  el.innerHTML=`<div class="scard"><b>Campaign</b><div class="row"><button class="on" data-scr="lobby">Lobby</button>${S.st.camp?`<button class="sm" data-scr="missions">Missions</button><button class="sm" data-scr="memory">Memory Box</button>`:""}</div></div>
+  const guestG=inRoom()&&!isHost();
+  el.innerHTML=`<div class="scard"><b>${inRoom()?(guestG?`Game · hosted by ${esc(hostName())}`:"Game · you're the host"):"Game"}</b>
+    ${guestG?`<div class="row"><button class="sm" id="gm-resync">🔄 Re-sync with ${esc(hostName())}</button><button class="sm" id="gm-leave">🚪 Leave game</button></div><p class="muted" style="margin:4px 0 0">Only the host can end the mission or take everyone back to the lobby.</p>`
+      :`<div class="row"><button class="on" id="gm-lobby">${inRoom()?"🏠 Everyone back to lobby":"🏠 Back to lobby"}</button>${S.st.camp?`<button class="sm" id="gm-mem">Memory Box</button>`:""}<button class="sm" id="gm-main">Main menu</button></div>${inRoom()?`<p class="muted" style="margin:4px 0 0">Lobby code <b>${esc(room.code)}</b> · friends stay connected.</p>`:""}`}</div>
     <div class="grid2">${[["unstick","🔧 Unstick the screen"],["game","⏱ Rules, deck & cameras"],["ref","📖 Reference cards"],["log","📜 Full log"],["sight",`👁 Sight warnings: ${sightWarnOn()?"on":"off"}`]].map(([k,l])=>`<button class="sm" data-bp="${k}">${l}</button>`).join("")}</div>
     <div class="row"><button class="sm" id="bd-undo">↶ Undo</button><button class="sm" id="bd-redo">↷ Redo</button><button class="sm" id="bd-hist">📜 Play-by-play</button></div>
     <details class="scard" ${S.builder?"open":""}><summary><b>Table tools</b> <span class="muted">— setting up or repairing the map</span></summary>
       <div class="row" style="margin:8px 0 0"><b style="flex:1">Builder mode</b><button class="sm ${S.builder?"on":""}" id="bd-mode">${S.builder?"On — anything moves":"Off"}</button></div><p class="muted">Turn on to move any piece and skip turn locks. This phone only.</p>
       <div class="grid2">${[["build","✚ Edit the board"],["map","▦ Map, backdrop & files"],["free","🗺 Free play (any map)"]].map(([k,l])=>`<button class="sm" data-bp="${k}">${l}</button>`).join("")}</div></details>`;
   el.querySelectorAll("[data-scr]").forEach(b=>b.onclick=()=>{ closeAll(); setScreen(b.dataset.scr); });
+  { const g=id=>el.querySelector(id);
+    if(g("#gm-lobby")) g("#gm-lobby").onclick=()=>{ const mid=S.st.screen==="play"&&!S.st.report; if(mid&&!S.gmArmed){ S.gmArmed=1; g("#gm-lobby").textContent="Tap again — this ends the mission"; setTimeout(()=>{ S.gmArmed=0; try{ renderBuilderPane(); }catch(e){} },3500); return; }
+      S.gmArmed=0; closeAll(); commit(s=>{ s.screen="lobby"; s.lobbyReady={}; }, inRoom()?`${S.me} (host) took everyone back to the lobby`:"Back to the lobby"); };
+    if(g("#gm-mem")) g("#gm-mem").onclick=()=>{ closeAll(); setScreen("memory"); };
+    if(g("#gm-main")) g("#gm-main").onclick=()=>{ closeAll(); S.menu="home"; renderScreen(); };
+    if(g("#gm-resync")) g("#gm-resync").onclick=()=>{ room.pull(); toast(`Asking ${hostName()} for the latest board…`); closeAll(); };
+    if(g("#gm-leave")) g("#gm-leave").onclick=()=>{ if(!S.gmArmed){ S.gmArmed=1; g("#gm-leave").textContent="Tap again to leave"; setTimeout(()=>{ S.gmArmed=0; try{ renderBuilderPane(); }catch(e){} },3500); return; }
+      S.gmArmed=0; closeAll(); room.leave(); S.menu="home"; renderScreen(); toast("You left the game"); }; }
   el.querySelector("#bd-mode").onclick=()=>{ S.builder=!S.builder; refresh(); };
   el.querySelectorAll("[data-bp]").forEach(b=>b.onclick=()=>{ const k=b.dataset.bp; if(k==="sight"){ try{ localStorage.setItem("st-sightwarn",sightWarnOn()?"off":"on"); }catch(e){} b.textContent=`👁 Sight warnings: ${sightWarnOn()?"on":"off"}`; toast(`Sight warnings ${sightWarnOn()?"on — the drag trail turns red where a guard or camera would see you":"off"}`); return; } if(k==="unstick"){ closeAll(); unstick(); return; } if(k==="free"){ closeAll(); openMenu(); return; } if(k==="log"){ closeAll(); openSheet("log"); return; } closeAll(); openSheet(k); });
   el.querySelector("#bd-undo").onclick=undo; el.querySelector("#bd-redo").onclick=redo; el.querySelector("#bd-hist").onclick=()=>{ closeAll(); openHistory(); }; }
@@ -8227,8 +8238,8 @@ function howToPlay(){ modalOn(); const box=document.getElementById("rollbox");
   box.innerHTML=`<div class="rb-title">How to play</div><div style="line-height:1.55;max-height:60vh;overflow:auto">
     <p><b>1. Pick a save.</b> Play → choose a campaign (or start a new one). Continue jumps straight back into your last one.</p>
     <p><b>2. Lobby.</b> Pick the mission and your character. Want friends? Tap <b>Host online</b>, then share the invite link — they tap it and land in your lobby.</p>
-    <p><b>3. The host is in charge.</b> The host picks missions, starts them, draws the Guard Order cards and moves between screens. Everyone moves their own character, rolls their own dice, picks their own gear and can copy anything for their AI.</p>
-    <p><b>4. Your turn.</b> Drag your character to move, or tap it for the Turn panel. When every player is done, the host draws the Guard Order card and the guards move.</p>
+    <p><b>3. The host runs the menus.</b> The host picks missions, starts and ends them, and can send everyone back to the lobby. Friends can leave or re-sync for themselves.</p>
+    <p><b>4. In the mission, everyone plays.</b> On your turn you move your own character, roll your own dice and close your own dice windows. When every player is done, anyone can draw the Guard Order card and the guards move — the host doesn't need to do anything.</p>
     <p><b>5. Stuck on a rule?</b> The AI tab copies the whole board as text for your AI.</p>
     <p><b>6. Install it like an app.</b> Windows or Android (Chrome/Edge): tap <b>Install app</b> on the main menu, or the install icon in the address bar. iPhone (Safari): Share → <b>Add to Home Screen</b>.</p></div>
     <div class="row" style="margin-top:8px"><button class="on" id="htp-x" style="flex:1">Got it</button></div>`;
@@ -8376,8 +8387,7 @@ renderScreen=function(){ const el=document.getElementById("scr"); if(!el) return
   el.classList.remove("mm-on"); _rs(); hostGate(el); };
 
 /* ---------- guard phase and boss turns run on the host's device only ---------- */
-["flipVirtual","openGuardCard","startBoss"].forEach(fn=>{ const f=window[fn]; if(typeof f!=="function") return;
-  window[fn]=function(){ if(inRoom()&&!isHost()){ toast(`${hostName()} (the host) draws the Guard Order card and runs the guards`); return; } return f.apply(this,arguments); }; });
+/* (v11.01) anyone in the game can draw the Guard Order card and run the guards — the host only controls menus */
 
 /* ---------- loading a save file from the Choose-a-save screen ---------- */
 document.getElementById("load-file").addEventListener("change",()=>{ if(!S.afterLoadFile) return; S.afterLoadFile=false; setTimeout(()=>{ S.menu=null; if(!S.st.screen||S.st.screen==="missions") S.st.screen="lobby"; renderScreen(); refresh(); },400); });
