@@ -577,6 +577,179 @@ button.taken{text-decoration:line-through;opacity:.5}
   .mm-radar{width:120vw;right:-60vw;top:14vh;opacity:.5}
 }
 @media (max-width:420px){.lb-chars{grid-template-columns:repeat(2,minmax(0,1fr))}.lb-code{font-size:32px}}
+/* ===== v11.02 lobby (PC first, phone-friendly) ===== */
+.mm-tagchip{font:700 10.5px Rajdhani,Inter,sans-serif;letter-spacing:.16em;color:#04120a;background:#5fd38a;padding:2px 7px;border-radius:2px;vertical-align:middle;margin-left:6px}
+.lb-topright{display:flex;align-items:center;gap:12px;flex:none}
+.lb-topright .mm-btn{width:auto}
+.lb-topcode{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05}
+.lb-topcode .mm-muted{font:700 11px Rajdhani,Inter,sans-serif;letter-spacing:.24em}
+.lb-topcode b{font:700 26px Rajdhani,Inter,sans-serif;letter-spacing:.12em;color:#f2f7f4;text-shadow:0 0 14px rgba(95,211,138,.3)}
+.lb-grid{display:grid;grid-template-columns:minmax(380px,5fr) minmax(0,7fr);gap:28px;align-items:start;flex:1}
+.lb-col{min-width:0;display:flex;flex-direction:column;gap:12px}
+.lb-colhead{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.lb-colhead .mm-btn{width:auto}
+.lb-roster{display:flex;flex-direction:column;gap:8px}
+.lb-member{position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:72px;padding:10px 12px 10px 0;border:1px solid #2a4636;background:linear-gradient(90deg,rgba(18,34,26,.95),rgba(10,19,14,.95));border-radius:3px;overflow:hidden}
+.lb-member::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#2a4636}
+.lb-member.me::before{background:#5fd38a;box-shadow:0 0 12px #5fd38a}
+.lb-member.spect{opacity:.8}
+.lb-slot{width:34px;flex:none;text-align:center;font:700 18px Rajdhani,Inter,sans-serif;color:#5f7f6d;margin-left:4px}
+.lb-mid{flex:1;min-width:120px}
+.lb-you{font:700 10.5px Rajdhani,Inter,sans-serif;letter-spacing:.16em;color:#04120a;background:#5fd38a;padding:1px 6px;border-radius:2px;margin-left:4px;vertical-align:middle}
+.lb-state.host{color:#e8a33d}.lb-state.spec{color:#8fb7d8}
+.lb-ord{display:flex;flex-direction:column;gap:2px}
+.mm-mini{min-height:30px!important;width:34px;padding:0!important;border:1px solid #2c4a39!important;border-radius:3px!important;background:rgba(8,15,11,.8)!important;color:#b9cdc1;font-size:13px;cursor:pointer}
+.mm-mini:hover:not(:disabled){border-color:#5fd38a!important;color:#fff}
+.mm-mini:disabled{opacity:.3}
+.lb-mmenu{flex-basis:100%;display:flex;gap:8px;padding:8px 0 2px 50px}
+.lb-mmenu .mm-btn{width:auto}
+.mm-btn.bad{color:#ffb3a8;border-color:#7a2f25}
+.lb-open{min-height:60px;border:1px dashed #3a5747!important;border-radius:3px!important;background:transparent!important;color:#8fb39e;font:700 15px Rajdhani,Inter,sans-serif;letter-spacing:.12em;cursor:pointer}
+.lb-open:hover{border-color:#5fd38a!important;color:#d6f5e2}
+.lb-you-card .lb-colhead{margin-bottom:10px;min-height:0}
+.lb-spect{display:flex;align-items:center;gap:8px;font-size:14px;color:#cfe2d6;cursor:pointer;min-height:44px}
+.lb-spect input{width:20px;height:20px;accent-color:#5fd38a}
+.lb-hero{padding:0;overflow:hidden}
+.lb-hero .lb-map{height:300px;border-radius:0}
+.lb-herotxt{position:absolute;left:0;right:0;bottom:0;padding:22px 22px 18px;background:linear-gradient(180deg,transparent,rgba(4,8,6,.92) 55%)}
+.lb-title{font:700 clamp(30px,3.2vw,44px)/1 Rajdhani,Inter,sans-serif;color:#f2f7f4;letter-spacing:.02em;margin-top:4px;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.lb-actions .mm-btn{flex:1 1 220px}
+.lb-warn{margin:0 0 16px;padding:12px 16px;border:1px solid #6b5222;border-radius:3px;background:#2a1f0c;color:#f1d3a0;font-size:14px}
+.lb-readyline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.lb-rchip{font:700 12px Rajdhani,Inter,sans-serif;letter-spacing:.12em;padding:4px 10px;border-radius:2px;background:#16261d;color:#cfe2d6}
+.lb-rchip.ok{background:#173b26;color:#8ff0b3}.lb-rchip.wait{background:#33260d;color:#f1c987}.lb-rchip.host{background:#2a2410;color:#e8c36d}.lb-rchip.spec{background:#14222d;color:#9cc4e4}
+.lb-go{min-width:300px;min-height:64px!important;font-size:20px!important}
+/* mission picker */
+.lb-picker{position:fixed;inset:0;z-index:70;background:rgba(3,6,4,.88);backdrop-filter:blur(4px);padding:calc(28px + env(safe-area-inset-top,0px)) clamp(16px,5vw,64px) 28px;overflow:auto}
+.lb-pickhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:1240px;margin:0 auto 18px}
+.lb-pickhead .lb-tabs{flex:1}
+.lb-mgrid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.lb-mcard{display:flex;flex-direction:column;padding:0!important;border:1px solid #2a4636!important;border-radius:3px!important;background:#0b1510!important;text-align:left;overflow:hidden;cursor:pointer;transition:transform .12s,border-color .12s,box-shadow .12s}
+.lb-mcard:hover:not(:disabled){transform:translateY(-3px);border-color:#5fd38a!important;box-shadow:0 8px 26px rgba(95,211,138,.15)}
+.lb-mcard.on{border:2px solid #5fd38a!important;box-shadow:0 0 22px rgba(95,211,138,.22)}
+.lb-mcard.locked{opacity:.45;cursor:not-allowed}
+.lb-mthumb{display:block;height:130px;background:#0e1a14 center/cover no-repeat}
+.lb-mthumb.nomap,.lb-map.nomap{background-image:linear-gradient(rgba(95,211,138,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(95,211,138,.1) 1px,transparent 1px);background-size:22px 22px}
+.lb-mtxt{display:flex;flex-direction:column;gap:3px;padding:12px 14px 14px}
+.lb-mtxt b{font:700 19px Rajdhani,Inter,sans-serif;color:#eef6f1}
+.lb-mnum{font:700 12px Rajdhani,Inter,sans-serif;letter-spacing:.2em;color:#5fd38a}
+/* update banner */
+#updbar{position:fixed;z-index:130;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translate(-50%,-160%);display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:10px 12px 10px 18px;border:1px solid #5fd38a;border-radius:4px;background:linear-gradient(180deg,#123222,#0a1a12);color:#e6f6ec;box-shadow:0 10px 30px rgba(0,0,0,.55);transition:transform .3s ease;font:14px Inter,sans-serif}
+#updbar.show{transform:translate(-50%,0)}
+#updbar .mm-btn{width:auto}
+/* ===== the older screens (briefing, loadout, Memory Box, report) in the new frame ===== */
+#scr.mm-old .swrap{position:relative;max-width:1100px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top,0px)) clamp(16px,4vw,48px) 40px;font-family:Inter,system-ui,sans-serif}
+#scr.mm-old .topbar{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+#scr.mm-old .topbar .ttl{flex:1;font:700 clamp(26px,3.4vw,38px)/1 Rajdhani,Inter,sans-serif;color:#f2f7f4;letter-spacing:.03em}
+#scr.mm-old .sh,#scr.mm-old .sh2{font:700 13px Rajdhani,Inter,sans-serif;letter-spacing:.28em;color:#5fd38a;text-transform:uppercase;margin:18px 0 8px}
+#scr.mm-old .scard,#scr.mm-old .eq,#scr.mm-old .mcard,#scr.mm-old .brief{position:relative;border:1px solid #2a4636;background:linear-gradient(180deg,rgba(13,25,19,.94),rgba(8,15,11,.94));border-radius:4px}
+#scr.mm-old .scard::before,#scr.mm-old .brief::before{content:"";position:absolute;inset:-1px;pointer-events:none;background:linear-gradient(#5fd38a,#5fd38a) top left/14px 2px no-repeat,linear-gradient(#5fd38a,#5fd38a) top left/2px 14px no-repeat,linear-gradient(#5fd38a,#5fd38a) bottom right/14px 2px no-repeat,linear-gradient(#5fd38a,#5fd38a) bottom right/2px 14px no-repeat}
+#scr.mm-old .bt{font:700 30px Rajdhani,Inter,sans-serif;color:#f2f7f4}
+#scr.mm-old button.big,#scr.mm-old #b-go,#scr.mm-old #b-start,#scr.mm-old #r-next,#scr.mm-old #r-nextm{min-height:64px;font:700 20px Rajdhani,Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+/* ===== whole-app cohesion: buttons and panels in the game use the same look ===== */
+button{border-radius:4px;transition:border-color .12s,box-shadow .12s,background .12s}
+button:hover:not(:disabled){border-color:#4f8f6a}
+button.on{background:linear-gradient(180deg,#2f8a56,#226b42);border-color:#5fd38a;color:#fff;box-shadow:0 0 14px rgba(95,211,138,.18)}
+button.on:hover:not(:disabled){box-shadow:0 0 20px rgba(95,211,138,.32)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.rb-title{font-family:Rajdhani,Inter,sans-serif!important;font-weight:700;letter-spacing:.06em}
+#rollbox{border-radius:6px!important;border-color:#2f5a42!important;background:linear-gradient(180deg,#112018,#0a130e)!important;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 1px rgba(95,211,138,.12)!important}
+header h1{font-family:Rajdhani,Inter,sans-serif;font-weight:700;font-size:17px;letter-spacing:.2em}
+@media (max-width:1099px){ .lb-grid{grid-template-columns:minmax(0,1fr)} .lb-hero .lb-map{height:220px} }
+@media (max-width:899px){
+  .lb-topcode{display:none}
+  .lb-go{min-width:0}
+  .lb-mmenu{padding-left:12px}
+  .lb-mgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .lb-mthumb{height:90px}
+}
+/* ===== v11.03 modern theme: clean graphite, soft glass panels, rounded controls ===== */
+:root{--bg:#0a0c0f;--panel:#12151a;--panel2:#181c22;--line:#262c34;--text:#e6ebf0;--muted:#8b96a3;--accent:#34d399;--accent2:#1f8f63;--warn:#f5b44a}
+#scr.mm-on{background:#090b0e}
+.mm-bg{background:radial-gradient(900px 520px at 12% -8%,rgba(52,211,153,.10),transparent 70%),radial-gradient(800px 600px at 100% 110%,rgba(56,120,255,.07),transparent 70%),#090b0e}
+.mm-bg::after{display:none}
+.mm-radar{opacity:.22;filter:saturate(.7)}
+.mm-tag,.mm-h{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:.14em;font-size:11.5px;color:#7fe7bd}
+.mm-title{font-size:clamp(52px,8.5vw,104px);text-shadow:none}
+.mm-title em{-webkit-text-stroke:0;color:#34d399;text-shadow:0 0 40px rgba(52,211,153,.25)}
+.mm-pageh{font-family:Inter,system-ui,sans-serif;font-weight:800;font-size:clamp(26px,3vw,36px);letter-spacing:-.01em}
+.mm-big,.lb-title,.mm-savename,.lb-mtxt b{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-.01em}
+.lb-title{font-size:clamp(28px,3vw,40px)}
+.mm-btn{clip-path:none;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.045);font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:16px;letter-spacing:.04em;min-height:56px;box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+.mm-btn::before,.mm-btn::after{display:none}
+.mm-btn:hover,.mm-btn:focus-visible{transform:translateY(-1px);border-color:rgba(52,211,153,.55);box-shadow:0 0 0 3px rgba(52,211,153,.14),0 8px 24px rgba(0,0,0,.35);background:rgba(255,255,255,.07)}
+.mm-btn:active{transform:translateY(0) scale(.99)}
+.mm-btn .ic{stroke:#7fe7bd}
+.mm-btn.prim{background:linear-gradient(180deg,#3ee0a0,#22b97c);color:#03140c;border-color:transparent;box-shadow:0 8px 28px rgba(52,211,153,.28),0 1px 0 rgba(255,255,255,.35) inset;min-height:64px}
+.mm-btn.prim:hover{box-shadow:0 0 0 3px rgba(52,211,153,.25),0 12px 34px rgba(52,211,153,.35)}
+.mm-btn.prim small{color:#0b3d27}
+.mm-btn.amber{background:linear-gradient(180deg,#ffc766,#f0a234);border-color:transparent;color:#1f1404;box-shadow:0 8px 26px rgba(245,180,74,.25)}
+.mm-btn.ghost{background:transparent;border-color:rgba(255,255,255,.1);color:#c9d3dc;font-size:14.5px;min-height:50px}
+.mm-btn.dashed{border-style:dashed;border-color:rgba(255,255,255,.16)}
+.mm-btn.small{min-height:46px;font-size:14px;border-radius:10px}
+.mm-btn.prim.small{min-height:48px}
+.lb-go{min-height:60px!important;font-size:17px!important;letter-spacing:.06em!important}
+.mm-card{border-radius:16px;border:1px solid rgba(255,255,255,.07);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02));box-shadow:0 10px 30px rgba(0,0,0,.25);backdrop-filter:blur(6px)}
+.mm-card::before{display:none}
+.mm-invite{border-color:rgba(245,180,74,.35);background:linear-gradient(180deg,rgba(245,180,74,.12),rgba(245,180,74,.04))}
+.mm-input{border-radius:10px;border-color:rgba(255,255,255,.1);background:rgba(0,0,0,.35);font-family:Inter,system-ui,sans-serif;letter-spacing:.08em}
+.mm-back,.mm-iconbtn{border-radius:12px;border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.04)}
+.mm-save{border-radius:14px;border-color:rgba(255,255,255,.07);background:rgba(255,255,255,.03)}
+.mm-save.on{border:1.5px solid #34d399;background:linear-gradient(90deg,rgba(52,211,153,.14),rgba(52,211,153,.03));box-shadow:0 0 0 4px rgba(52,211,153,.08)}
+.mm-badge{clip-path:none;border-radius:12px;background:rgba(255,255,255,.06)}
+.mm-save.on .mm-badge{background:#34d399}
+.mm-bar{background:rgba(255,255,255,.07)}.mm-bar i{background:linear-gradient(90deg,#22b97c,#6ff2c0);box-shadow:none}
+.mm-kv{border-bottom-color:rgba(255,255,255,.06)}
+.mm-tagchip,.lb-you{border-radius:6px;background:#34d399;font-family:Inter,system-ui,sans-serif;letter-spacing:.06em}
+.lb-member{border-radius:14px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.035);min-height:74px}
+.lb-member::before{width:3px;border-radius:3px;top:14px;bottom:14px;left:6px;background:transparent}
+.lb-member.me{border-color:rgba(52,211,153,.4);background:linear-gradient(90deg,rgba(52,211,153,.10),rgba(255,255,255,.03))}
+.lb-member.me::before{background:#34d399;box-shadow:none}
+.lb-slot{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:14px;color:#5d6875}
+.lb-state{font-family:Inter,system-ui,sans-serif;font-size:11.5px;letter-spacing:.1em;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.05)}
+.lb-state.ok{background:rgba(52,211,153,.14)}.lb-state.wait{background:rgba(245,180,74,.13)}.lb-state.host{background:rgba(245,180,74,.13);color:#f7c46c}.lb-state.spec{background:rgba(120,170,230,.13)}
+.lb-tok{box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+.mm-mini{border-radius:8px!important;border-color:rgba(255,255,255,.1)!important;background:rgba(255,255,255,.04)!important}
+.lb-open{border-radius:14px!important;border-color:rgba(255,255,255,.14)!important;font-family:Inter,system-ui,sans-serif;font-size:14px;letter-spacing:.04em}
+.lb-char{border-radius:14px;border-color:rgba(255,255,255,.09);background:rgba(255,255,255,.03)}
+.lb-char.mine{border:1.5px solid #34d399;background:rgba(52,211,153,.1);box-shadow:0 0 0 4px rgba(52,211,153,.08)}
+.lb-tab{border-radius:999px;border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.04);font-family:Inter,system-ui,sans-serif;font-size:13.5px;letter-spacing:.06em}
+.lb-tab.on{background:#34d399;border-color:#34d399;color:#03140c;box-shadow:none}
+.lb-hero{border-radius:16px}
+.lb-chips span{border-radius:999px;background:rgba(255,255,255,.06)}
+.lb-chipbtn{border-radius:999px;border-color:rgba(255,255,255,.12)}
+.lb-chipbtn.on{background:#34d399;border-color:#34d399}
+.lb-rchip{border-radius:999px;font-family:Inter,system-ui,sans-serif;font-size:11.5px;letter-spacing:.06em}
+.lb-foot{border-top-color:rgba(255,255,255,.07);background:linear-gradient(180deg,rgba(9,11,14,.6),#090b0e 45%)}
+.lb-topcode .mm-muted{font-family:Inter,system-ui,sans-serif;font-size:10.5px;letter-spacing:.14em}
+.lb-topcode b{font-family:Inter,system-ui,sans-serif;font-weight:800;font-size:22px;letter-spacing:.08em;text-shadow:none}
+.lb-code{font-family:Inter,system-ui,sans-serif;font-weight:800;font-size:34px;letter-spacing:.08em;text-shadow:none}
+.lb-hostpill{border-radius:999px}
+.lb-picker{background:rgba(6,8,10,.9)}
+.lb-mcard{border-radius:16px!important;border-color:rgba(255,255,255,.08)!important;background:rgba(255,255,255,.03)!important}
+.lb-mcard.on{border:1.5px solid #34d399!important}
+.lb-mnum{font-family:Inter,system-ui,sans-serif;letter-spacing:.12em;color:#7fe7bd}
+.lb-warn,.lb-guestnote{border-radius:12px}
+#invcard{border-radius:16px}
+#updbar{border-radius:14px;border-color:rgba(52,211,153,.5);background:#10161a}
+#scr.mm-old .scard,#scr.mm-old .eq,#scr.mm-old .mcard,#scr.mm-old .brief{border-radius:16px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.035)}
+#scr.mm-old .scard::before,#scr.mm-old .brief::before{display:none}
+#scr.mm-old .sh,#scr.mm-old .sh2{font-family:Inter,system-ui,sans-serif;font-size:11.5px;letter-spacing:.14em;color:#7fe7bd}
+#scr.mm-old .topbar .ttl,#scr.mm-old .bt{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-.01em}
+#scr.mm-old button.big,#scr.mm-old #b-go,#scr.mm-old #b-start,#scr.mm-old #r-next,#scr.mm-old #r-nextm{font-family:Inter,system-ui,sans-serif;font-size:17px;letter-spacing:.06em;border-radius:12px}
+/* in-game controls follow the same style */
+button{border-radius:10px}
+button.on{background:linear-gradient(180deg,#2bc488,#1f9d6b);border-color:transparent;color:#03140c;font-weight:600;box-shadow:0 4px 16px rgba(52,211,153,.2)}
+.rb-title{font-family:Inter,system-ui,sans-serif!important;font-weight:800;letter-spacing:-.005em}
+#rollbox{border-radius:18px!important;border-color:rgba(255,255,255,.08)!important;background:linear-gradient(180deg,#151a20,#0e1216)!important}
+header{background:rgba(10,12,15,.85)!important}
+header h1{font-family:Inter,system-ui,sans-serif;font-weight:800;font-size:14px;letter-spacing:.12em;color:#7fe7bd}
+.lb-btnrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.lb-btnrow .mm-btn{width:auto}
+
+#appnote{position:fixed;z-index:125;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(-50%,180%);display:flex;align-items:center;gap:12px;width:min(560px,calc(100vw - 24px));box-sizing:border-box;padding:12px 12px 12px 16px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:#141a20;color:#dfe7ee;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:transform .3s ease;font:14px/1.4 Inter,sans-serif}
+#appnote.show{transform:translate(-50%,0)}
+.mm-share{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 </style>
 </head>
 <body>
@@ -3600,7 +3773,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.01";
+const APP_VERSION="11.05";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
@@ -3941,7 +4114,7 @@ function renderScreen(){
       <div class="row" style="margin-top:14px"><button class="on big" id="b-go" ${n?"":"disabled"}>${n?(needsLoadout(key_)?"Next: Loadout →":"▶ Start mission"):"Add someone to "+TYPES[use[0]].name}</button></div>`; }
   if(k==="loadout"){ const key_=st.brief.key, chars=charsOf(key_), br=st.brief, lo=br.loadout||{}, solo=chars.length===1;
     const taken=ref=>Object.keys(lo).find(l=>(lo[l]||[]).includes(ref)), nameOfRef=ref=>{ if(ref.startsWith("start:")) return EQUIP[ref.split(":")[2]].name; const m=camp.memory.find(x=>x.id===ref); return m?(EQUIP[m.k]||{name:m.k}).name:"?"; };
-    h=`<div class="topbar">${back("briefing","← Briefing")}<div class="ttl">Loadout</div><span></span></div>
+    h=`<div class="topbar">${back("lobby","← Lobby")}<div class="ttl">Loadout</div><span></span></div>
       <p class="muted">Each character has ${CHARS.snake.slots} slots. Their own gear only they can carry; the shared pool is one of each card for the whole group — once someone takes a card it's greyed out for everyone else.</p>`+
       chars.map(t=>{ const lab=TYPES[t].name, C=CHARS[t], mine=lo[lab]||[], edit=canEditSeat(lab), full=mine.length>=C.slots;
         const chip=(ref,label)=>{ const by=taken(ref), on=by===lab, ek=ref.startsWith("start:")?ref.split(":")[2]:((camp.memory.find(x=>x.id===ref)||{}).k), EE=EQUIP[ek]||{}, notMine=EE.who&&!EE.who.includes(t), off=!on&&(by||full||!edit||notMine);
@@ -4083,7 +4256,7 @@ function renderBuilderPane(){ const el=document.getElementById("pane-builder"); 
   el.querySelectorAll("[data-scr]").forEach(b=>b.onclick=()=>{ closeAll(); setScreen(b.dataset.scr); });
   { const g=id=>el.querySelector(id);
     if(g("#gm-lobby")) g("#gm-lobby").onclick=()=>{ const mid=S.st.screen==="play"&&!S.st.report; if(mid&&!S.gmArmed){ S.gmArmed=1; g("#gm-lobby").textContent="Tap again — this ends the mission"; setTimeout(()=>{ S.gmArmed=0; try{ renderBuilderPane(); }catch(e){} },3500); return; }
-      S.gmArmed=0; closeAll(); commit(s=>{ s.screen="lobby"; s.lobbyReady={}; }, inRoom()?`${S.me} (host) took everyone back to the lobby`:"Back to the lobby"); };
+      S.gmArmed=0; closeAll(); commit(s=>{ s.screen="lobby"; if(s.lobby&&s.lobby.m) Object.values(s.lobby.m).forEach(m=>m.ready=false); }, inRoom()?`${S.me} (host) took everyone back to the lobby`:"Back to the lobby"); };
     if(g("#gm-mem")) g("#gm-mem").onclick=()=>{ closeAll(); setScreen("memory"); };
     if(g("#gm-main")) g("#gm-main").onclick=()=>{ closeAll(); S.menu="home"; renderScreen(); };
     if(g("#gm-resync")) g("#gm-resync").onclick=()=>{ room.pull(); toast(`Asking ${hostName()} for the latest board…`); closeAll(); };
@@ -8161,19 +8334,22 @@ function shareLink(code){ return location.origin+location.pathname+"?join="+enco
 window.doJoin=function(code){ code=normCode(code); if(!code){ toast("That code doesn't look right — it's like TBL-AB12"); return; }
   S.invites=S.invites.filter(i=>i.code!==code); hideInviteCard();
   if(inRoom()) room.leave(true); S.gotRemote=false; saveLS("st-mode","room"); try{ localStorage.removeItem("st-host"); }catch(e){}
-  S.menu=null; S.st.screen="lobby"; room.join(code,false); renderScreen(); };
+  S.menu=null; S.st.screen="lobby"; S.joinedAt=Date.now(); room.join(code,false); renderScreen(); };
 function hostOnline(){ if(!S.st.camp){ toast("Pick a save first"); return; } const c=room.newCode(); saveLS("st-host",c); saveLS("st-mode","room"); room.join(c,true);
   setTimeout(()=>{ commit(s=>{ s.hostId=room.me; }, `Hosting lobby ${c}`); renderScreen(); },60); }
 function shareInvite(){ const url=shareLink(room.code), text=`Join my Boardgame Table lobby ${room.code} — tap to jump in:`;
   /* phones: the system share sheet (contacts, Messages, Discord, WhatsApp…) */
   if(navigator.share&&(navigator.canShare?navigator.canShare({url}):true)){ navigator.share({title:"Boardgame Table",text,url}).catch(e=>{ if(e&&e.name!=="AbortError") shareFallback(url,text); }); return; }
   shareFallback(url,text); }
-function shareFallback(url,text){ modalOn(); const box=document.getElementById("rollbox"), body=encodeURIComponent(text+" "+url);
-  box.innerHTML=`<div class="rb-title">Share invite link</div><div class="mm-input wide" style="display:flex;align-items:center;font-size:14px;letter-spacing:0;overflow:hidden;white-space:nowrap">${E(url)}</div>
-    <div class="mm-share"><button class="mm-btn small prim" id="sh-copy">COPY LINK</button><a class="mm-btn small" href="sms:?&body=${body}" id="sh-sms">TEXT</a><a class="mm-btn small" href="mailto:?subject=${encodeURIComponent("Boardgame Table invite")}&body=${body}">EMAIL</a></div>
-    <p class="muted" style="margin:10px 0 0">For Discord or any other app: copy the link and paste it into the chat. Friends tap it and land in your lobby.</p>
+function shareFallback(url,text){ modalOn(); const box=document.getElementById("rollbox"), body=encodeURIComponent(text+" "+url), canPick=!!(navigator.contacts&&navigator.contacts.select);
+  box.innerHTML=`<div class="rb-title">📤 Invite a friend</div><div class="mm-input wide" style="display:flex;align-items:center;font-size:13px;letter-spacing:0;overflow:hidden;white-space:nowrap">${E(url)}</div>
+    <div class="mm-share">${canPick?`<button class="mm-btn small prim" id="sh-pick">📇 PICK A CONTACT</button>`:""}<button class="mm-btn small ${canPick?"":"prim"}" id="sh-discord">💬 DISCORD</button><a class="mm-btn small" href="sms:?&body=${body}">📱 TEXT</a><a class="mm-btn small" href="mailto:?subject=${encodeURIComponent("Boardgame Table invite")}&body=${body}">✉️ EMAIL</a><button class="mm-btn small" id="sh-copy">📋 COPY LINK</button></div>
+    <p class="muted" style="margin:10px 0 0"><b>Discord:</b> copies the invite and opens Discord — pick your friend and paste (Ctrl+V), then send. Discord doesn't let other apps pick a friend or send for you.</p>
     <div class="row" style="margin-top:8px"><button class="sm" id="sh-x" style="flex:1">Close</button></div>`;
-  box.style.display="block"; box.querySelector("#sh-copy").onclick=()=>copyText(`${text} ${url}`,"Invite link copied — paste it in Discord or a text");
+  box.style.display="block"; const msg=`${text} ${url}`;
+  box.querySelector("#sh-copy").onclick=()=>copyText(msg,"Invite link copied");
+  box.querySelector("#sh-discord").onclick=()=>{ copyText(msg,"Invite copied — paste it in Discord"); setTimeout(()=>{ location.href="discord://-/channels/@me"; },250); setTimeout(()=>{ if(!document.hidden) window.open("https://discord.com/channels/@me","_blank"); },1600); };
+  { const pk=box.querySelector("#sh-pick"); if(pk) pk.onclick=async()=>{ try{ const c=await navigator.contacts.select(["tel","name"],{multiple:false}); const tel=c&&c[0]&&c[0].tel&&c[0].tel[0]; if(tel) location.href=`sms:${tel.replace(/[^\d+]/g,"")}?&body=${body}`; }catch(e){} }; }
   box.querySelector("#sh-x").onclick=()=>{ box.style.display="none"; modalOff(); }; }
 function recent(){ try{ return JSON.parse(loadLS("st-recent")||"{}")||{}; }catch(e){ return {}; } }
 function saveRecent(){ const r=recent(), now=Date.now(); let ch=false;
@@ -8183,7 +8359,7 @@ setInterval(()=>{ if(inRoom()) saveRecent(); },10000);
 function showInviteCard(inv){ let c=document.getElementById("invcard"); if(!c){ c=document.createElement("div"); c.id="invcard"; document.body.appendChild(c); }
   c.innerHTML=`<div class="mm-h" style="color:#e8a33d">INVITE</div><div style="margin-bottom:10px"><b>${E(inv.name||"A friend")}</b> invited you to their lobby <b class="code">${E(inv.code)}</b></div>
     <div class="mm-grid2"><button class="mm-btn amber" id="inv-join">JOIN</button><button class="mm-btn ghost" id="inv-later">LATER</button></div>`;
-  c.classList.add("show"); c.querySelector("#inv-join").onclick=()=>doJoin(inv.code); c.querySelector("#inv-later").onclick=()=>hideInviteCard(); }
+  c.classList.add("show"); c.querySelector("#inv-join").onclick=()=>doJoin(inv.code); c.querySelector("#inv-later").onclick=()=>{ S.invites=S.invites.filter(i=>i.code!==inv.code); hideInviteCard(); if(S.menu) renderScreen(); }; }
 function hideInviteCard(){ const c=document.getElementById("invcard"); if(c) c.classList.remove("show"); }
 /* each device listens on its own private inbox channel on the same relay, so friends can invite it */
 const inbox={ client:null, keyCache:{},
@@ -8196,12 +8372,14 @@ const inbox={ client:null, keyCache:{},
     c.on("connect",()=>c.subscribe(topic,{qos:1}));
     c.on("message",async(t,payload)=>{ try{ const u8=new Uint8Array(payload), pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:u8.slice(0,12)},k,u8.slice(12)), m=JSON.parse(new TextDecoder().decode(pt));
       if(!m||!m.code||Date.now()-(m.t||0)>30*60000) return; if(inRoom()&&room.code===m.code) return;
-      const inv={code:normCode(m.code),name:m.name,from:m.from,t:m.t}; S.invites=[inv,...S.invites.filter(i=>i.code!==inv.code)].slice(0,3); showInviteCard(inv); if(S.menu) renderScreen(); }catch(e){} });
+      const inv={code:normCode(m.code),name:m.name,from:m.from,t:m.t}; S.invites=[inv,...S.invites.filter(i=>i.code!==inv.code)].slice(0,3);
+      /* one invite on screen at a time: the main menu shows it in its own card, anywhere else gets the pop-up */
+      if(S.menu==="home") renderScreen(); else showInviteCard(inv); }catch(e){} });
     c.on("error",()=>{}); },
   async send(toId,payload){ await this.start(); const c=this.client; if(!c) return false; const topic=await this.topicFor(toId), k=await this.key(toId), iv=crypto.getRandomValues(new Uint8Array(12));
     const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,new TextEncoder().encode(JSON.stringify(payload)))); const out=new Uint8Array(12+ct.length); out.set(iv); out.set(ct,12);
     const go=()=>c.publish(topic,out,{qos:1}); if(c.connected) go(); else c.once("connect",go); return true; } };
-window.bgtInbox=inbox; window.lbKey=()=>lbKey(); window.bgtClaim=(l,i,n)=>claimChar(l,i,n); window.bgtBriefFor=(k,s)=>briefFor(k,s); window.bgtShare=()=>shareInvite();
+window.bgtInbox=inbox; window.lbKey=()=>lbKey(); window.bgtPick=l=>pickChar(l); window.bgtRoster=()=>roster(); window.bgtStart=()=>startFromLobby(); window.bgtProblem=()=>lobbyProblem(lbKey()); window.bgtBriefFor=(k,s)=>briefFor(k,s); window.bgtShare=()=>shareInvite();
 async function inviteRecent(id){ const r=recent()[id]; const ok=await inbox.send(id,{code:room.code,name:S.me,from:room.me,t:Date.now()});
   toast(ok?`Invite sent to ${r?r.name:"your friend"} — it pops up if their game is open`:"Couldn't reach the relay — share the link instead"); }
 
@@ -8219,21 +8397,12 @@ function briefFor(k,s){ s=s||S.st; if(s.brief&&s.brief.key===k&&s.brief.queues) 
   if(!LAYOUTS[k].vr){ const use=useCharsOf(k).map(t=>TYPES[t].name); let gap=false; use.forEach(l=>{ if(gap) nb.queues[l]=[]; if(!(nb.queues[l]||[]).length) gap=true; }); }
   return nb; }
 function selectMission(k){ if(!isHost()) return guestBlock("pick the mission"); if(!LAYOUTS[k]) return;
-  commit(s=>{ s.brief=briefFor(k,s); }, `Mission picked: ${LAYOUTS[k].name}`); }
-function claimChar(lab,pid,pname){ const k=lbKey(); if(inRoom()&&!isHost()&&pid!==myId()) return guestBlock("move other players");
-  const use=useCharsOf(k).map(t=>TYPES[t].name), vr=!!LAYOUTS[k].vr;
-  commit(s=>{ s.brief=briefFor(k,s); const q=s.brief.queues; use.forEach(l=>q[l]=q[l]||[]); const has=q[lab].some(r=>r.id===pid);
-    if(has){ if(!vr){ const i=use.indexOf(lab); if(use.slice(i+1).some(l=>q[l].length)&&q[lab].length===1){ setTimeout(()=>toast(`Someone else has to take ${lab} first — the characters fill in order`),0); return; } } q[lab]=q[lab].filter(r=>r.id!==pid); }
-    else { if(!vr){ const i=use.indexOf(lab); if(i>0&&!q[use[i-1]].length){ setTimeout(()=>toast(`Fill ${use[i-1]} first — the characters go in order`),0); return; } }
-      if(inRoom()) Object.keys(q).forEach(l=>q[l]=q[l].filter(r=>r.id!==pid)); q[lab]=[{id:pid,name:pname},...q[lab].filter(r=>r.id!==pid)]; }
-    s.brief.spect=(s.brief.spect||[]).filter(x=>x!==pid); s.brief.seats={}; }); }
-function toggleReady(){ commit(s=>{ s.lobbyReady=s.lobbyReady||{}; s.lobbyReady[myId()]=!s.lobbyReady[myId()]; }); }
-function startFromLobby(){ if(!isHost()) return guestBlock("start the mission"); const k=lbKey();
-  if(!S.st.brief||S.st.brief.key!==k) commit(s=>{ s.brief=briefFor(k,s); });
-  if(!activeCount(k,S.st.brief)){ toast(`Someone has to play ${TYPES[useCharsOf(k)[0]].name} — tap a character to pick it`); return; }
-  commit(s=>{ s.lobbyReady={}; });
-  if(!needsLoadout(k)) return launchMission(k,0);
-  commit(s=>{ const lo=s.brief.loadout=s.brief.loadout||{}; charsOf(k).forEach(t=>{ const lab=TYPES[t].name; if(!lo[lab]) lo[lab]=CHARS[t].start.map(x=>`start:${t}:${x}`); }); s.screen="loadout"; }); }
+  commit(s=>{ s.brief=briefFor(k,s); s.brief.key=k;
+    /* re-seat people for the new mission: keep a character it has; otherwise (or when doubled up while others are free) take a free one */
+    const L=s.lobby; if(L&&L.m){ const use=useCharsOf(k).map(t=>TYPES[t].name), ord=(L.order||[]).concat(Object.keys(L.m).filter(id=>!(L.order||[]).includes(id))), taken=new Set();
+      ord.forEach(id=>{ const m=L.m[id]; if(!m||m.spect) return; let ch=(m.chars||[]).filter(l=>use.includes(l)&&!taken.has(l));
+        if(!ch.length){ const free=use.find(l=>!taken.has(l)); ch=free?[free]:use.slice(0,1); }
+        ch.forEach(l=>taken.add(l)); m.chars=ch; m.ready=false; }); } }, `Mission picked: ${LAYOUTS[k].name}`); }
 function howToPlay(){ modalOn(); const box=document.getElementById("rollbox");
   box.innerHTML=`<div class="rb-title">How to play</div><div style="line-height:1.55;max-height:60vh;overflow:auto">
     <p><b>1. Pick a save.</b> Play → choose a campaign (or start a new one). Continue jumps straight back into your last one.</p>
@@ -8249,28 +8418,27 @@ function howToPlay(){ modalOn(); const box=document.getElementById("rollbox");
 function shell(inner){ return `<div class="mm"><div class="mm-bg" aria-hidden="true"></div><div class="mm-radar" aria-hidden="true"></div><div class="mm-wrap">${inner}</div></div>`; }
 function topbar(back,kicker,title,right){ return `<div class="mm-top"><button class="mm-back" id="${back}" aria-label="Back">${IC.back}</button><div style="flex:1;min-width:0"><div class="mm-h" style="margin:0">${kicker}</div><h1 class="mm-pageh">${title}</h1></div>${right||""}</div>`; }
 
-function renderHome(){ const lc=lastCamp(), guestRoom=inRoom()&&!isHost();
-  const contSub=guestRoom?`Back to lobby ${E(room.code)}`:lc?`${E(lc.name)}${stageOfCamp(lc.camp)?" · "+E(stageOfCamp(lc.camp)):""}${S.st.camp&&S.st.screen==="play"?" · mission in progress":""}`:"";
-  const inv=S.invites[0];
+function renderHome(){ const inv=S.invites[0], live=inRoom();
   return shell(`<div class="mm-tag">TACTICAL TABLETOP COMPANION</div><h1 class="mm-title">BOARDGAME<br><em>TABLE</em></h1>
     <div class="mm-homegrid"><div class="mm-nav" role="navigation" aria-label="Main menu">
-      ${lc||guestRoom?`<button class="mm-btn prim" id="mm-cont"><span><span class="lbl">CONTINUE</span><small>${contSub}</small></span>${IC.go}</button>`:""}
-      <button class="mm-btn ${lc||guestRoom?"":"prim"}" id="mm-play">${IC.play}<span class="lbl">PLAY</span>${IC.go}</button>
+      <button class="mm-btn prim" id="mm-play">${IC.play}<span class="lbl">PLAY</span>${IC.go}</button>
       <button class="mm-btn" id="mm-join" aria-expanded="${S.joinOpen?"true":"false"}">${IC.join}<span class="lbl">JOIN A FRIEND</span></button>
       ${S.joinOpen?`<div class="mm-joinrow"><label class="sr" for="mm-code">Lobby code</label><input class="mm-input" id="mm-code" placeholder="TBL-AB12" autocomplete="off" autocapitalize="characters"><button class="mm-btn prim small" id="mm-dojoin">JOIN</button></div>`:""}
       <div class="mm-grid2"><button class="mm-btn ghost" id="mm-how">${IC.help}<span class="lbl">HOW TO PLAY</span></button><button class="mm-btn ghost" id="mm-set">${IC.gear}<span class="lbl">SETTINGS</span></button></div>
+      ${S.canInstall?`<button class="mm-btn ghost" id="mm-install">${IC.up}<span class="lbl">INSTALL APP</span></button>`:""}
     </div>
-    <div class="mm-side">${inv?`<div class="mm-card mm-invite"><div class="mm-h">INVITE WAITING</div><div style="margin-bottom:12px;line-height:1.45"><b>${E(inv.name||"A friend")}</b> invited you to their lobby <b class="code">${E(inv.code)}</b>.</div>
+    <div class="mm-side">${live?`<div class="mm-card"><div class="mm-h">${isHost()?"YOUR LOBBY IS STILL OPEN":"YOU'RE STILL IN A LOBBY"}</div><div style="margin-bottom:12px;line-height:1.45">${isHost()?`Lobby <b class="code">${E(room.code)}</b> is open — friends are still connected.`:`You're connected to <b>${E(hostName())}</b>'s lobby <b class="code">${E(room.code)}</b>.`}</div>
+        <div class="mm-grid2"><button class="mm-btn prim small" id="mm-return"><span class="lbl">RETURN</span></button><button class="mm-btn ghost small" id="mm-leaveroom"><span class="lbl">${isHost()?"CLOSE LOBBY":"LEAVE"}</span></button></div></div>`
+      :inv?`<div class="mm-card mm-invite"><div class="mm-h">INVITE WAITING</div><div style="margin-bottom:12px;line-height:1.45"><b>${E(inv.name||"A friend")}</b> invited you to their lobby <b class="code">${E(inv.code)}</b>.</div>
         <div class="mm-grid2"><button class="mm-btn amber" data-invjoin="${E(inv.code)}">JOIN</button><button class="mm-btn ghost" data-invx="${E(inv.code)}">LATER</button></div></div>`:""}</div></div>
-    ${S.canInstall?`<button class="mm-btn ghost" id="mm-install" style="max-width:470px;margin-top:12px">${IC.up}<span class="lbl">INSTALL APP</span></button>`:""}<div class="mm-foot"><label class="mm-name">Playing as <input id="mm-name" value="${E(S.me)}" maxlength="20" aria-label="Your name"></label><span>v${APP_VERSION} · fan-made companion app</span></div>`); }
-
+    <div class="mm-foot"><label class="mm-name">Playing as <input id="mm-name" value="${E(S.me)}" maxlength="20" aria-label="Your name"></label><span>v${APP_VERSION} · fan-made companion app</span></div>`); }
 function renderSaves(){ const all=Object.entries(camps()).sort((a,b)=>b[1].t-a[1].t);
   if(S.st.camp&&!all.some(([id])=>id===S.st.camp.id)) all.unshift([S.st.camp.id,{name:S.st.camp.name,t:Date.now(),state:{camp:S.st.camp}}]);
   if(!S.saveSel||!all.some(([id])=>id===S.saveSel)) S.saveSel=all.length?all[0][0]:null;
   const sel=all.find(([id])=>id===S.saveSel), sc=sel&&((sel[1].state||{}).camp||(S.st.camp&&S.st.camp.id===sel[0]?S.st.camp:null)), cl=clearedOf(sc), tot=totalOf(sc);
   const list=all.map(([id,v],i)=>{ const c=(v.state||{}).camp||{}, n=clearedOf(c);
-    return `<button class="mm-save ${id===S.saveSel?"on":""}" data-savesel="${E(id)}"><span class="mm-badge">${c.kind==="tanker"?"TK":String(n+1).padStart(2,"0")}</span><span style="flex:1;min-width:0"><span class="mm-savename">${E(v.name||c.name||"Campaign")}</span><span class="mm-muted">${c.kind==="tanker"?"Tanker":"Shadow Moses"} · ${E(stageOfCamp(c)||"Stage 1")} · ${n} cleared</span></span><span class="mm-muted mm-date">${new Date(v.t||Date.now()).toLocaleDateString()}</span></button>`; }).join("");
-  return shell(topbar("sv-back","PLAY","Choose a save")+`<div class="mm-cols"><div class="mm-col-main">
+    return `<button class="mm-save ${id===S.saveSel?"on":""}" data-savesel="${E(id)}"><span class="mm-badge">${c.kind==="tanker"?"TK":String(n+1).padStart(2,"0")}</span><span style="flex:1;min-width:0"><span class="mm-savename">${E(v.name||c.name||"Campaign")}${i===0?` <span class="mm-tagchip">LAST PLAYED</span>`:""}</span><span class="mm-muted">${c.kind==="tanker"?"Tanker":"Shadow Moses"} · ${E(stageOfCamp(c)||"Stage 1")} · ${n} cleared</span></span><span class="mm-muted mm-date">${new Date(v.t||Date.now()).toLocaleDateString()}</span></button>`; }).join("");
+  return shell(topbar("sv-back",inRoom()&&isHost()?`LOBBY ${E(room.code)} · FRIENDS STAY CONNECTED`:"PLAY","Choose a save")+`<div class="mm-cols"><div class="mm-col-main">
       ${list||`<div class="mm-card"><div class="mm-big">No saves yet</div><p class="mm-muted">Start a new campaign — your progress, unlocked missions and Memory Box are saved on this device.</p></div>`}
       ${S.newOpen?`<div class="mm-card"><div class="mm-h">NEW CAMPAIGN</div><label class="sr" for="sv-name">Campaign name</label><input class="mm-input wide" id="sv-name" placeholder="Name it, e.g. Kyle & Dan" maxlength="30">
           <div class="mm-grid2" style="margin-top:12px"><button class="mm-btn prim small" data-newkind="mgs">SHADOW MOSES</button><button class="mm-btn small" data-newkind="tanker">TANKER</button></div></div>`:""}
@@ -8286,61 +8454,123 @@ function renderSaves(){ const all=Object.entries(camps()).sort((a,b)=>b[1].t-a[1
       <button class="mm-btn prim" id="sv-open"><span class="lbl">OPEN LOBBY</span>${IC.go}</button>
       <div class="mm-links"><button id="sv-ren">Rename</button><button id="sv-dl">Download backup</button><button class="bad" id="sv-del">${S.delArmed===sel[0]?"Tap again to delete":"Delete"}</button></div></div>`:""}</div></div>`); }
 
-function personRow(p,k){ const br=S.st.brief&&S.st.brief.key===k?S.st.brief:briefFor(k), use=useCharsOf(k), mine=use.filter(t=>((br.queues||{})[TYPES[t].name]||[]).some(r=>r.id===p.id)), first=mine[0];
-  const host=inRoom()?(S.st.hostId?p.id===S.st.hostId:p.me&&isHost()):true, ready=host||!!(S.st.lobbyReady||{})[p.id];
-  return `<div class="lb-person"><span class="lb-tok ${first?"":"empty"}" style="${first?`background:${TYPES[first].color}`:""}">${first?E(TYPES[first].short):"?"}</span>
-    <span style="flex:1;min-width:0"><span class="lb-pname">${E(p.name)}${p.me?" (you)":""}${host&&inRoom()?` <span class="lb-hosttag">HOST</span>`:""}</span><span class="mm-muted">${mine.length?"Playing "+mine.map(t=>TYPES[t].name).join(" + "):"No character yet"}</span></span>
-    ${inRoom()?`<span class="lb-state ${ready?"ok":"wait"}">${host?"HOST":ready?"READY":"NOT READY"}</span>`:""}</div>`; }
+/* ---------- lobby state: who's here, their character, spectating, ready, and the turn order ---------- */
+function lob(s){ s=s||S.st; return s.lobby||{order:[],m:{}}; }
+function presentIds(){ return people().map(p=>p.id); }
+function memberOf(id,s){ return lob(s).m[id]||null; }
+/* everyone present, in the host's order (new arrivals go to the end) */
+function roster(){ const ps=people(), L=lob(), ord=(L.order||[]).filter(id=>ps.some(p=>p.id===id)); ps.forEach(p=>{ if(!ord.includes(p.id)) ord.push(p.id); });
+  return ord.map(id=>{ const p=ps.find(x=>x.id===id), m=L.m[id]||{}; return {id,name:p.name,me:!!p.me,host:inRoom()?(S.st.hostId?id===S.st.hostId:p.me&&isHost()):true,chars:m.chars||[],spect:!!m.spect,ready:!!m.ready,t:m.t||0}; }); }
+function lobUpd(fn,msg){ commit(s=>{ s.lobby=s.lobby||{order:[],m:{}}; s.lobby.m=s.lobby.m||{}; s.lobby.order=s.lobby.order||[]; fn(s.lobby,s); }, msg); }
+function myEntry(L){ const id=myId(); return L.m[id]=L.m[id]||{chars:[],spect:false,ready:false}; }
+/* the host fills in anyone new: first character nobody has, otherwise they queue on the first character (they play the next run) */
+function autoSeat(){ if(!isHost()||!S.st.camp) return; const k=lbKey(), use=useCharsOf(k).map(t=>TYPES[t].name), L=lob(), ps=people(); const fresh=ps.filter(p=>!L.m[p.id]); if(!fresh.length) return;
+  lobUpd(L2=>{ fresh.forEach(p=>{ const taken=new Set(Object.values(L2.m).flatMap(m=>m.spect?[]:(m.chars||[]))); const free=use.find(l=>!taken.has(l))||use[0];
+    L2.m[p.id]={chars:free?[free]:[],spect:false,ready:false,t:Date.now()}; if(!L2.order.includes(p.id)) L2.order.push(p.id); }); }); }
+/* characters → the mission's runner lists, in roster order */
+function queuesFromLobby(k){ const use=useCharsOf(k).map(t=>TYPES[t].name), q={}; use.forEach(l=>q[l]=[]); const spect=[];
+  roster().forEach(r=>{ if(r.spect){ spect.push(r.id); return; } r.chars.filter(l=>use.includes(l)).forEach(l=>q[l].push({id:r.id,name:r.name})); }); return {q,spect}; }
+function lobbyProblem(k){ const use=useCharsOf(k).map(t=>TYPES[t].name), {q}=queuesFromLobby(k), R=roster(), vr=!!LAYOUTS[k].vr;
+  if(!use.some(l=>q[l].length)) return `Nobody is playing yet — pick a character`;
+  if(!vr){ const first=use.findIndex(l=>!q[l].length); if(first>=0&&use.slice(first+1).some(l=>q[l].length)) return `Someone has to play ${use[first]} — this mission's characters go in order`; if(!q[use[0]].length) return `Someone has to play ${use[0]}`; }
+  const lost=R.filter(r=>!r.spect&&!r.chars.some(l=>use.includes(l))); if(lost.length) return `${lost.map(r=>r.name).join(", ")} ${lost.length>1?"need":"needs"} a character (or Spectate)`;
+  return null; }
+function notReady(){ return roster().filter(r=>!r.host&&!r.spect&&!r.ready); }
+function pickChar(lab){ const k=lbKey(), vr=!!LAYOUTS[k].vr; lobUpd(L=>{ const e=myEntry(L); const has=e.chars.includes(lab);
+    if(!inRoom()) e.chars=has?e.chars.filter(x=>x!==lab):[...e.chars,lab]; else e.chars=has?[]:[lab];
+    e.spect=false; e.ready=false; e.t=Date.now(); if(!L.order.includes(myId())) L.order.push(myId()); }); }
+function setSpect(on){ lobUpd(L=>{ const e=myEntry(L); e.spect=on; if(on) e.chars=[]; e.ready=false; e.t=Date.now(); }, on?`${S.me} is spectating`:`${S.me} is playing`); }
+function toggleReady(){ lobUpd(L=>{ const e=myEntry(L); e.ready=!e.ready; e.t=Date.now(); }); }
+function moveMember(id,dir){ if(!isHost()) return guestBlock("change the order"); lobUpd(L=>{ const ord=roster().map(r=>r.id); const i=ord.indexOf(id), j=i+dir; if(i<0||j<0||j>=ord.length) return; [ord[i],ord[j]]=[ord[j],ord[i]]; L.order=ord; }); }
+function kickMember(id){ if(!isHost()) return; const r=roster().find(x=>x.id===id); lobUpd((L,s)=>{ s.kicked=Object.assign({},s.kicked,{[id]:Date.now()}); delete L.m[id]; L.order=L.order.filter(x=>x!==id); }, `${r?r.name:"A player"} was removed from the lobby`); }
+function makeHost(id){ if(!isHost()) return; const r=roster().find(x=>x.id===id); commit(s=>{ s.hostId=id; }, `${r?r.name:"A player"} is now the host`); try{ localStorage.removeItem("st-host"); }catch(e){} S.memberMenu=null; }
+function startFromLobby(){ if(!isHost()) return guestBlock("start the mission"); const k=lbKey(); const prob=lobbyProblem(k); if(prob){ toast(prob); return; }
+  const nr=notReady(); if(nr.length){ toast(`Waiting for ${nr.map(r=>r.name).join(", ")} to ready up`); return; }
+  const {q,spect}=queuesFromLobby(k);
+  commit(s=>{ s.brief=briefFor(k,s); s.brief.queues=q; s.brief.spect=spect; s.brief.seats={}; const L=s.lobby||{m:{}}; Object.values(L.m||{}).forEach(m=>m.ready=false); });
+  if(!needsLoadout(k)) return launchMission(k,0);
+  commit(s=>{ const lo=s.brief.loadout=s.brief.loadout||{}; charsOf(k).forEach(t=>{ const lab=TYPES[t].name; if(!lo[lab]) lo[lab]=CHARS[t].start.map(x=>`start:${t}:${x}`); }); s.screen="loadout"; }); }
+
+/* ---------- invite dialog (code, share link, recent players) ---------- */
+function inviteDialog(){ modalOn(); const box=document.getElementById("rollbox"), ps=people(), rec=Object.entries(recent()).filter(([id])=>!ps.some(p=>p.id===id)).slice(0,6);
+  box.innerHTML=`<div class="rb-title">👥 Invite friends</div>
+    <div class="lb-coderow"><span class="lb-code">${E(room.code)}</span><button class="mm-iconbtn" id="iv-copy" aria-label="Copy lobby code">${IC.copy}</button></div>
+    <button class="mm-btn prim small" id="iv-share" style="margin-top:12px"><span class="lbl">📤 SHARE INVITE LINK</span></button>
+    <p class="muted" style="margin:8px 0 0">On a phone this opens your share menu — contacts, Messages, Discord… Friends tap the link and land in this lobby.</p>
+    ${rec.length?`<div class="mm-h" style="margin:16px 0 6px">RECENT PLAYERS</div>${rec.map(([id,r])=>`<div class="lb-recent"><span>${E(r.name)}</span><button class="mm-btn small ghost" data-ivr="${E(id)}">✉️ INVITE</button></div>`).join("")}<p class="muted" style="margin:6px 0 0">Pops up on their screen if their game is open.</p>`:""}
+    <div class="row" style="margin-top:12px"><button class="sm" id="iv-x" style="flex:1">Close</button></div>`;
+  box.style.display="block"; const close=()=>{ box.style.display="none"; modalOff(); };
+  box.querySelector("#iv-copy").onclick=()=>copyText(room.code,"Lobby code copied"); box.querySelector("#iv-share").onclick=()=>{ close(); shareInvite(); };
+  box.querySelectorAll("[data-ivr]").forEach(b=>b.onclick=()=>{ inviteRecent(b.dataset.ivr); b.textContent="SENT ✓"; b.disabled=true; });
+  box.querySelector("#iv-x").onclick=close; }
+
+/* ---------- the lobby screen (same for host and friends; only the big button differs) ---------- */
+function memberCard(r,k,i,n){ const use=useCharsOf(k), mine=r.chars.map(l=>use.find(t=>TYPES[t].name===l)).filter(Boolean), first=mine[0], host=isHost(), open=S.memberMenu===r.id;
+  const status=r.host?`<span class="lb-state host">HOST</span>`:r.spect?`<span class="lb-state spec">SPECTATING</span>`:r.ready?`<span class="lb-state ok">✓ READY</span>`:`<span class="lb-state wait">NOT READY</span>`;
+  return `<div class="lb-member ${r.me?"me":""} ${r.spect?"spect":""}">
+    <span class="lb-slot">${i+1}</span>
+    <span class="lb-tok ${first?"":"empty"}" style="${first?`background:${TYPES[first].color}`:""}">${first?E(TYPES[first].short):r.spect?"👁":"?"}</span>
+    <span class="lb-mid"><span class="lb-pname">${E(r.name)}${r.me?` <span class="lb-you">YOU</span>`:""}</span><span class="mm-muted">${r.spect?"Watching this mission":mine.length?"Playing "+mine.map(t=>TYPES[t].name).join(" + "):"Picking a character…"}</span></span>
+    ${status}
+    ${host&&inRoom()&&n>1?`<span class="lb-ord"><button class="mm-mini" data-mv="${E(r.id)}|-1" ${i?"":"disabled"} aria-label="Move ${E(r.name)} up">▲</button><button class="mm-mini" data-mv="${E(r.id)}|1" ${i<n-1?"":"disabled"} aria-label="Move ${E(r.name)} down">▼</button></span>`:""}
+    ${host&&inRoom()&&!r.me?`<button class="mm-mini" data-mmenu="${E(r.id)}" aria-label="More for ${E(r.name)}" aria-expanded="${open}">⋯</button>`:""}
+    ${open?`<div class="lb-mmenu"><button class="mm-btn small ghost" data-mkhost="${E(r.id)}">👑 MAKE HOST</button><button class="mm-btn small ghost bad" data-kick="${E(r.id)}">🚫 REMOVE</button></div>`:""}
+  </div>`; }
+
+function missionPicker(camp){ const tab=S.lbTab||"story", list=tab==="vr"?VR_MISSIONS:CAMPAIGN, k=lbKey();
+  return `<div class="lb-picker" role="dialog" aria-label="Choose a mission"><div class="lb-pickhead"><div class="mm-h" style="margin:0">CHOOSE A MISSION</div>
+      <div class="lb-tabs" role="tablist"><button class="lb-tab ${tab==="story"?"on":""}" role="tab" aria-selected="${tab==="story"}" data-lbtab="story">${camp.kind==="tanker"?"🚢 TANKER":"🎖 CAMPAIGN"}</button><button class="lb-tab ${tab==="vr"?"on":""}" role="tab" aria-selected="${tab==="vr"}" data-lbtab="vr">🕶 VR MISSIONS</button></div>
+      <button class="mm-iconbtn" id="lb-pickx" aria-label="Close">✕</button></div>
+    <div class="lb-mgrid">${list.map((key_,i)=>{ const LL=LAYOUTS[key_]; if(!LL) return ""; const open=tab==="vr"||(camp.unlocked||[]).includes(key_), bb=(camp.best||{})[key_], done=bb&&bb.result==="cleared";
+        return `<button class="lb-mcard ${key_===k?"on":""} ${open?"":"locked"}" ${open?`data-mpick="${E(key_)}"`:"disabled"} data-thumb="${open?E(key_):""}"><span class="lb-mthumb"></span><span class="lb-mtxt"><span class="lb-mnum">${tab==="vr"?"VR":String(i+1).padStart(2,"0")}</span><b>${E(LL.name)}</b><span class="mm-muted">${open?(done?"✓ Cleared":"Not cleared yet"):"🔒 Clear the previous mission"}</span></span></button>`; }).join("")}</div></div>`; }
 
 function renderLobby(){ const camp=S.st.camp, guest=inRoom()&&!isHost();
-  if(guest&&!S.gotRemote) return shell(topbar("lb-leave","JOINING",`Connecting to ${E(room.code||"")}…`)+`<div class="mm-card"><div class="mm-big">Hang tight</div><p class="mm-muted">Finding your friend's lobby. If this takes more than a few seconds, check the code with them or ask them to send the invite link again.</p><div class="lb-pulse" aria-hidden="true"></div></div>`);
-  if(!camp) return shell(topbar("lb-leave","LOBBY",guest?`${E(hostName())}'s lobby`:"Lobby")+`<div class="mm-card"><div class="mm-big">${guest?"Waiting for the host":"No save picked"}</div><p class="mm-muted">${guest?`${E(hostName())} is picking a save. The lobby fills in by itself.`:"Pick a save first."}</p>${guest?"":`<button class="mm-btn prim" id="lb-pick"><span class="lbl">CHOOSE A SAVE</span>${IC.go}</button>`}</div>`);
-  const k=lbKey(), L=LAYOUTS[k], br=S.st.brief&&S.st.brief.key===k?S.st.brief:briefFor(k), use=useCharsOf(k), ps=people(), me=myId(), tab=S.lbTab||(L.vr?"vr":"story"), pane=S.lbPane||"squad", b=(camp.best||{})[k];
-  const rec=Object.entries(recent()).filter(([id])=>!ps.some(p=>p.id===id)).slice(0,5);
-  const invite=!inRoom()?`<div class="mm-card"><div class="mm-h">PLAY WITH FRIENDS</div><p class="mm-muted" style="margin-top:0">Playing on this device only? Skip this — pick a mission and start. To play on your own phones, host it online and share the link.</p><button class="mm-btn prim small" id="lb-host"><span class="lbl">HOST ONLINE</span>${IC.go}</button></div>`
-    :`<div class="mm-card"><div class="mm-h">INVITE FRIENDS</div><div class="lb-coderow"><span class="lb-code">${E(room.code)}</span><button class="mm-iconbtn" id="lb-copy" aria-label="Copy lobby code">${IC.copy}</button></div>
-      <button class="mm-btn small" id="lb-share" style="margin-top:10px"><span class="lbl">SHARE INVITE LINK</span></button>
-      ${rec.length&&isHost()?`<div class="mm-h" style="margin:14px 0 6px">RECENT PLAYERS</div>${rec.map(([id,r])=>`<div class="lb-recent"><span>${E(r.name)}</span><button class="mm-btn small ghost" data-invite="${E(id)}">INVITE</button></div>`).join("")}`:""}
-      <p class="mm-muted" style="margin:10px 0 0">${room.connected().length?"● Live":"Connecting…"} · friends tap the link, or choose Join a friend and type the code.</p></div>`;
-  const charPick=`<div class="mm-h" style="margin:6px 0 8px">${inRoom()?"PICK YOUR CHARACTER":"WHO'S GOING IN"}</div><div class="lb-chars">${use.map((t,i)=>{ const lab=TYPES[t].name, q=(br.queues||{})[lab]||[], who=q[0], mineC=q.some(r=>r.id===me), lockedC=!L.vr&&i>0&&!(((br.queues||{})[TYPES[use[i-1]].name]||[]).length);
-      return `<button class="lb-char ${mineC?"mine":who?"lb-taken":""}" data-claim="${E(lab)}" ${lockedC&&!mineC?"disabled":""} aria-pressed="${mineC}"><span class="lb-tok" style="background:${TYPES[t].color}">${E(TYPES[t].short)}</span><b>${E(lab)}</b><span>${who?E(who.id===me?"You":who.name):lockedC?`after ${E(TYPES[use[i-1]].name)}`:"Open"}</span></button>`; }).join("")}</div>
-      ${!inRoom()?`<p class="mm-muted" style="margin:8px 0 0">On one device you can take several characters — tap each one you're playing.</p>`:""}`;
-  const squad=`<section class="lb-pane ${pane==="squad"?"on":""}" aria-label="Squad">${invite}
-      <div class="mm-h" style="margin:16px 0 8px">SQUAD · ${ps.length}</div>${ps.map(p=>personRow(p,k)).join("")}
-      <div class="mm-card" style="margin-top:12px">${charPick}${isHost()?`<button class="mm-linkbtn" data-go2="briefing">Turn order, spectators &amp; playing for someone →</button>`:""}</div></section>`;
-  const mlist=tab==="vr"?VR_MISSIONS:CAMPAIGN;
-  const missions=`<section class="lb-pane ${pane==="mission"?"on":""}" aria-label="Mission">
-      <div class="lb-tabs" role="tablist"><button class="lb-tab ${tab==="story"?"on":""}" role="tab" aria-selected="${tab==="story"}" data-lbtab="story">${camp.kind==="tanker"?"TANKER":"CAMPAIGN"}</button><button class="lb-tab ${tab==="vr"?"on":""}" role="tab" aria-selected="${tab==="vr"}" data-lbtab="vr">VR MISSIONS</button>
-        <button class="lb-tab" id="lb-mem">MEMORY BOX</button></div>
-      <div class="lb-mcols"><div class="lb-mlist">${mlist.map((key_,i)=>{ const LL=LAYOUTS[key_]; if(!LL) return ""; const open=tab==="vr"||(camp.unlocked||[]).includes(key_), bb=(camp.best||{})[key_], done=bb&&bb.result==="cleared";
-          if(!open) return `<div class="lb-m locked">${IC.lock}<span>${E(LL.name)}</span></div>`;
-          return `<button class="lb-m ${key_===k?"on":""} ${done?"done":""}" data-mpick="${E(key_)}">${done?IC.check:`<span class="num">${tab==="vr"?"VR":String(i+1).padStart(2,"0")}</span>`}<span>${E(LL.name)}</span></button>`; }).join("")}</div>
-        <div class="mm-card lb-detail"><div class="lb-map" role="img" aria-label="${E(L.name)} map"></div>
-          <div class="mm-big" style="margin-top:12px">${E(L.name)}</div>
-          <p class="mm-text">${E((WIN[k]||{}).how||L.note||"")}</p>
-          <div class="lb-chips"><span>${use.length>1?`1–${use.length} players`:"1 player"}</span>${b?`<span>${b.result==="cleared"?"✓ Cleared":"Not cleared yet"} · best ${b.rounds} rounds</span>`:`<span>New mission</span>`}${L.vr?`<span>Any characters</span>`:""}</div>
-          ${L.vr?`<div class="mm-h" style="margin:14px 0 6px">VR BOSS (OPTIONAL)</div><div class="lb-chips">${[["","No boss"],...Object.entries(VR_BOSSES).map(([x,B])=>[x,B.name])].map(([x,lab])=>`<button class="lb-chipbtn ${(br.vrBoss||"")===x?"on":""}" data-vrboss2="${x}">${E(lab)}</button>`).join("")}</div>`:""}
-          <div class="lb-actions">${MISSION_FILES.some(f=>f.key===k)?`<button class="mm-btn small ghost" data-mfbrief="${E(k)}">MISSION FILE &amp; COPY FOR AI</button>`:""}${VR_BRIEFS[k]?`<button class="mm-btn small ghost" id="lb-vrb">READ BRIEFING</button><button class="mm-btn small ghost" data-vrbrief="${E(k)}">COPY BRIEFING FOR AI</button>`:""}</div></div></div></section>`;
-  const allReady=ps.every(p=>(S.st.hostId?p.id===S.st.hostId:p.me)||(S.st.lobbyReady||{})[p.id]), n=activeCount(k,br);
-  const squadLine=use.map(t=>{ const r=((br.queues||{})[TYPES[t].name]||[])[0]; return r?`${TYPES[t].name} — ${r.name}`:""; }).filter(Boolean).join(" · ")||"nobody picked yet";
-  const foot=guest?`<div class="lb-foot"><div class="lb-footinfo"><b>${E(L.name)}</b> · ${E(squadLine)}<br><span class="mm-muted">${E(hostName())} picks the mission and starts it.</span></div><button class="mm-btn ${(S.st.lobbyReady||{})[me]?"amber":"prim"} lb-go" id="lb-ready" aria-pressed="${!!(S.st.lobbyReady||{})[me]}"><span class="lbl">${(S.st.lobbyReady||{})[me]?"READY ✓":"I'M READY"}</span></button></div>`
-    :`<div class="lb-foot"><div class="lb-footinfo"><b>${E(L.name)}</b> · ${E(squadLine)}<br><span class="mm-muted">${inRoom()?(allReady?"Everyone is ready.":"Waiting on friends to tap Ready — you can start anyway."):"Playing on this device."}</span></div><button class="mm-btn prim lb-go" id="lb-start" ${n?"":"disabled"}><span class="lbl">START MISSION</span>${IC.go}</button></div>`;
-  return shell(topbar("lb-leave",`LOBBY · ${E(camp.name)}`,guest?`${E(hostName())}'s lobby`:"Get your squad ready",inRoom()?`<span class="lb-hostpill ${guest?"g":""}">${guest?`Host: ${E(hostName())}`:"You're the host"}</span>`:"")
-    +`<div class="lb-switch" role="tablist"><button class="${pane==="squad"?"on":""}" role="tab" aria-selected="${pane==="squad"}" data-lbpane="squad">SQUAD ${ps.length}/${use.length}</button><button class="${pane==="mission"?"on":""}" role="tab" aria-selected="${pane==="mission"}" data-lbpane="mission">MISSION</button></div>
-    <div class="lb-cols">${squad}${missions}</div>${foot}`); }
+  if(guest&&!S.gotRemote) return shell(topbar("lb-leave","JOINING",`Connecting to ${E(room.code||"")}…`)+`<div class="mm-card" style="max-width:640px"><div class="mm-big">📡 Hang tight</div><p class="mm-muted">Finding your friend's lobby. If this takes more than a few seconds, check the code with them or ask for the invite link again.</p><div class="lb-pulse" aria-hidden="true"></div></div>`);
+  if(!camp) return shell(topbar("lb-leave","LOBBY",guest?`${E(hostName())}'s lobby`:"Lobby")+`<div class="mm-card" style="max-width:640px"><div class="mm-big">${guest?"Waiting for the host":"No save picked"}</div><p class="mm-muted">${guest?`${E(hostName())} is picking a save. The lobby fills in by itself.`:"Pick a save first."}</p>${guest?"":`<button class="mm-btn prim" id="lb-pick"><span class="lbl">CHOOSE A SAVE</span>${IC.go}</button>`}</div>`);
+  setTimeout(autoSeat,0);
+  const k=lbKey(), L=LAYOUTS[k], br=briefFor(k), use=useCharsOf(k), R=roster(), me=myId(), myR=R.find(r=>r.id===me)||{chars:[]}, b=(camp.best||{})[k], {q}=queuesFromLobby(k);
+  const players=R.filter(r=>!r.spect), prob=lobbyProblem(k), nr=notReady(), readyCount=players.filter(r=>r.host||r.ready).length;
+  const ver=room.otherVersion&&room.otherVersion!==APP_VERSION?`<div class="lb-warn">⚠️ Someone in this lobby is on version ${E(room.otherVersion)} and you're on ${APP_VERSION}. Everyone should reload before playing.</div>`:"";
+  const codeChip=inRoom()?`<div class="lb-topcode"><span class="mm-muted">LOBBY CODE</span><b>${E(room.code)}</b></div><button class="mm-btn small" id="lb-invite"><span class="lbl">👥 INVITE</span></button>`
+    :`<button class="mm-btn small prim" id="lb-host"><span class="lbl">🌐 HOST ONLINE</span></button>`;
+  const charRow=`<div class="lb-chars">${use.map(t=>{ const lab=TYPES[t].name, list=q[lab]||[], mineC=myR.chars.includes(lab);
+      return `<button class="lb-char ${mineC?"mine":list.length?"lb-taken":""}" data-pick="${E(lab)}" aria-pressed="${mineC}"><span class="lb-tok" style="background:${TYPES[t].color}">${E(TYPES[t].short)}</span><b>${E(lab)}</b><span>${list.length?list.map(x=>x.id===me?"You":E(x.name)).join(" → "):"Open"}</span></button>`; }).join("")}</div>`;
+  const squad=`<section class="lb-col" aria-label="Squad">
+      <div class="lb-colhead"><span class="mm-h" style="margin:0">SQUAD</span><span class="mm-muted">${players.length} playing${R.length-players.length?` · ${R.length-players.length} watching`:""}</span></div>
+      <div class="lb-roster">${R.map((r,i)=>memberCard(r,k,i,R.length)).join("")}
+        ${inRoom()&&R.length<4?`<button class="lb-open" id="lb-invite2">＋ Open slot — invite a friend</button>`:""}${!inRoom()?`<p class="mm-muted" style="margin:6px 2px 0">Playing on this device. Want friends on their own phones? Tap <b>Host online</b>.</p>`:""}</div>
+      <div class="mm-card lb-you-card"><div class="lb-colhead"><span class="mm-h" style="margin:0">${inRoom()?"YOUR CHARACTER":"WHO'S GOING IN"}</span>
+        <label class="lb-spect"><input type="checkbox" id="lb-spect" ${myR.spect?"checked":""}> 👁 Spectate</label></div>
+        ${myR.spect?`<p class="mm-muted" style="margin:4px 0 0">You're watching this mission. Untick Spectate to play.</p>`:charRow}
+        <p class="mm-muted" style="margin:10px 0 0">${inRoom()?(use.length===1&&players.length>1?"One character, several players: whoever is first in the squad order plays this run, the next player plays the next run.":"Tap a character to play it. Two people on one character take turns run by run, in squad order."):"On one device you can take several characters — tap each one you're playing."}</p></div></section>`;
+  const mission=`<section class="lb-col lb-mcol" aria-label="Mission">
+      <div class="lb-colhead"><span class="mm-h" style="margin:0">MISSION · ${E(camp.name)}</span>${isHost()?`<span class="lb-btnrow"><button class="mm-btn small ghost" id="lb-save"><span class="lbl">📂 CHANGE SAVE</span></button><button class="mm-btn small" id="lb-change"><span class="lbl">🗺 CHANGE MISSION</span></button></span>`:`<span class="mm-muted">${E(hostName())} picks the save and mission</span>`}</div>
+      <div class="mm-card lb-hero"><div class="lb-map" role="img" aria-label="${E(L.name)} map"></div><div class="lb-herotxt"><span class="mm-h" style="margin:0">${L.vr?"VR TRAINING":camp.kind==="tanker"?"TANKER":"CAMPAIGN"}</span><div class="lb-title">${E(L.name)}</div></div></div>
+      <div class="mm-card"><p class="mm-text" style="margin-top:0">🎯 ${E((WIN[k]||{}).how||L.note||"")}</p>
+        <div class="lb-chips"><span>👥 ${use.length>1?`1–${use.length} players`:"1 character"}</span>${b?`<span>${b.result==="cleared"?"✓ Cleared":"✖ Not cleared yet"} · best ${b.rounds} rounds</span>`:`<span>✨ New mission</span>`}${L.vr?`<span>🕶 Any characters</span>`:""}</div>
+        ${L.vr?`<div class="mm-h" style="margin:16px 0 8px">VR BOSS · OPTIONAL</div><div class="lb-chips">${[["","No boss"],...Object.entries(VR_BOSSES).map(([x,B])=>[x,B.name])].map(([x,lab])=>`<button class="lb-chipbtn ${(br.vrBoss||"")===x?"on":""}" data-vrboss2="${x}" ${isHost()?"":"disabled"}>${E(lab)}</button>`).join("")}</div>`:""}
+        <div class="lb-actions">${MISSION_FILES.some(f=>f.key===k)?`<button class="mm-btn small ghost" data-mfbrief="${E(k)}"><span class="lbl">📁 MISSION FILE · 🤖 COPY FOR AI</span></button>`:""}${VR_BRIEFS[k]?`<button class="mm-btn small ghost" id="lb-vrb"><span class="lbl">📡 READ BRIEFING</span></button><button class="mm-btn small ghost" data-vrbrief="${E(k)}"><span class="lbl">🤖 COPY FOR AI</span></button>`:""}<button class="mm-btn small ghost" id="lb-mem"><span class="lbl">🎒 MEMORY BOX</span></button></div></div></section>`;
+  const chips=R.map(r=>`<span class="lb-rchip ${r.host?"host":r.spect?"spec":r.ready?"ok":"wait"}">${E(r.name)} · ${r.host?"HOST":r.spect?"WATCHING":r.ready?"READY":"NOT READY"}</span>`).join("");
+  let btn;
+  if(guest) btn=myR.spect?`<button class="mm-btn ghost lb-go" disabled><span class="lbl">👁 SPECTATING</span></button>`:`<button class="mm-btn ${myR.ready?"amber":"prim"} lb-go" id="lb-ready" aria-pressed="${!!myR.ready}"><span class="lbl">${myR.ready?"✓ READY — TAP TO UNREADY":"READY UP"}</span></button>`;
+  else { const blocked=!!prob||nr.length>0; btn=`<button class="mm-btn prim lb-go" id="lb-start" ${blocked?"disabled":""}><span class="lbl">▶ START MISSION</span>${IC.go}</button>`; }
+  const foot=`<div class="lb-foot"><div class="lb-footinfo">${inRoom()?`<div class="lb-readyline"><b>${readyCount}/${players.length} ready</b>${chips}</div>`:""}<span class="mm-muted">${prob?`⚠️ ${E(prob)}`:nr.length?`Waiting for ${E(nr.map(r=>r.name).join(", "))} to ready up`:guest?`Ready! ${E(hostName())} starts the mission.`:inRoom()?"Everyone's ready — start when you like.":"Ready when you are."}</span></div>${btn}</div>`;
+  return shell(topbar("lb-leave",`LOBBY · ${E(camp.name)}`,guest?`${E(hostName())}'s lobby`:inRoom()?"Your lobby":"Mission setup",`<div class="lb-topright">${codeChip}</div>`)+ver
+    +`<div class="lb-grid">${squad}${mission}</div>${foot}${S.lbPicker&&isHost()?missionPicker(camp):""}`); }
 
 /* ---------- binding ---------- */
 function bind(el){ const q=s=>el.querySelector(s), on=(s,f)=>{ const b=q(s); if(b) b.onclick=f; }, all=(s,f)=>el.querySelectorAll(s).forEach(b=>b.onclick=()=>f(b));
   // home
-  on("#mm-cont",()=>{ if(inRoom()&&!isHost()){ S.menu=null; renderScreen(); return; } const lc=lastCamp(); if(!lc) return; if(!S.st.camp||S.st.camp.id!==lc.id) loadCampaign(lc.id); S.menu=null;
-    if(!S.st.screen||S.st.screen==="missions") setScreen("lobby"); else renderScreen(); refresh(); });
+  on("#mm-return",()=>{ S.menu=null; if(isHost()&&(!S.st.screen||S.st.screen==="missions")) setScreen("lobby"); else renderScreen(); refresh(); });
+  on("#mm-leaveroom",()=>{ room.leave(); toast(isHost()?"Lobby closed":"You left the lobby"); renderScreen(); });
   on("#mm-play",()=>{ S.menu="saves"; renderScreen(); });
   on("#mm-join",()=>{ S.joinOpen=!S.joinOpen; renderScreen(); setTimeout(()=>{ const i=document.getElementById("mm-code"); if(i) i.focus(); },30); });
   on("#mm-dojoin",()=>doJoin(q("#mm-code").value)); { const i=q("#mm-code"); if(i) i.onkeydown=e=>{ if(e.key==="Enter") doJoin(i.value); }; }
   on("#mm-install",async()=>{ const p=S.installPrompt; if(!p) return; p.prompt(); try{ await p.userChoice; }catch(e){} S.installPrompt=null; S.canInstall=false; renderScreen(); });
   on("#mm-how",howToPlay); on("#mm-set",()=>openMenu());
   { const n=q("#mm-name"); if(n) n.onchange=()=>{ S.me=n.value.trim()||"Player"; saveLS("st-name",S.me); try{ room.hello(); }catch(e){} }; }
-  all("[data-invjoin]",b=>doJoin(b.dataset.invjoin)); all("[data-invx]",b=>{ S.invites=S.invites.filter(i=>i.code!==b.dataset.invx); renderScreen(); });
+  if(q("[data-invjoin]")) hideInviteCard();
+  all("[data-invjoin]",b=>doJoin(b.dataset.invjoin)); all("[data-invx]",b=>{ S.invites=S.invites.filter(i=>i.code!==b.dataset.invx); hideInviteCard(); renderScreen(); });
   // saves
   on("#sv-back",()=>{ S.menu="home"; renderScreen(); });
   all("[data-savesel]",b=>{ S.saveSel=b.dataset.savesel; S.renameOpen=false; S.delArmed=null; renderScreen(); });
@@ -8356,22 +8586,59 @@ function bind(el){ const q=s=>el.querySelector(s), on=(s,f)=>{ const b=q(s); if(
     a.href=URL.createObjectURL(new Blob([data],{type:"application/json"})); a.download=`${((v&&v.name)||"campaign").replace(/[^\w-]+/g,"_")}-backup.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); });
   on("#sv-del",()=>{ if(S.delArmed!==S.saveSel){ S.delArmed=S.saveSel; renderScreen(); setTimeout(()=>{ if(S.delArmed){ S.delArmed=null; if(S.menu==="saves") renderScreen(); } },4000); return; } S.delArmed=null; deleteCampaign(S.saveSel); S.saveSel=null; S.menu="saves"; renderScreen(); });
   // lobby
-  on("#lb-leave",()=>{ if(inRoom()&&!isHost()){ if(!S.leaveArmed){ S.leaveArmed=1; toast("Tap back again to leave the lobby"); setTimeout(()=>S.leaveArmed=0,3000); return; } S.leaveArmed=0; room.leave(); S.menu="home"; renderScreen(); return; } S.menu="saves"; renderScreen(); });
+  on("#lb-leave",()=>{ if(inRoom()&&!isHost()){ if(!S.leaveArmed){ S.leaveArmed=1; toast("Tap back again to leave the lobby"); setTimeout(()=>S.leaveArmed=0,3000); return; } S.leaveArmed=0; room.leave(); S.menu="home"; renderScreen(); return; } S.menu="home"; renderScreen(); });
   on("#lb-pick",()=>{ S.menu="saves"; renderScreen(); });
-  on("#lb-host",hostOnline); on("#lb-copy",()=>copyText(room.code,"Lobby code copied")); on("#lb-share",shareInvite);
-  all("[data-invite]",b=>inviteRecent(b.dataset.invite));
-  all("[data-claim]",b=>claimChar(b.dataset.claim,myId(),S.me));
-  all("[data-mpick]",b=>selectMission(b.dataset.mpick));
+  on("#lb-host",hostOnline); on("#lb-invite",inviteDialog); on("#lb-invite2",inviteDialog);
+  all("[data-pick]",b=>pickChar(b.dataset.pick));
+  { const sp=q("#lb-spect"); if(sp) sp.onchange=()=>setSpect(sp.checked); }
+  all("[data-mv]",b=>{ const [id,d]=b.dataset.mv.split("|"); moveMember(id,+d); });
+  all("[data-mmenu]",b=>{ S.memberMenu=S.memberMenu===b.dataset.mmenu?null:b.dataset.mmenu; renderScreen(); });
+  all("[data-kick]",b=>{ if(b.dataset.armed){ kickMember(b.dataset.kick); S.memberMenu=null; return; } b.dataset.armed=1; b.querySelector?b.innerHTML="TAP AGAIN TO REMOVE":0; });
+  all("[data-mkhost]",b=>makeHost(b.dataset.mkhost));
+  on("#lb-save",()=>{ S.menu="saves"; renderScreen(); });
+  on("#lb-change",()=>{ S.lbPicker=true; S.lbTab=LAYOUTS[lbKey()].vr?"vr":"story"; renderScreen(); });
+  on("#lb-pickx",()=>{ S.lbPicker=false; renderScreen(); });
+  all("[data-mpick]",b=>{ S.lbPicker=false; selectMission(b.dataset.mpick); });
   all("[data-lbtab]",b=>{ S.lbTab=b.dataset.lbtab; renderScreen(); });
-  all("[data-lbpane]",b=>{ S.lbPane=b.dataset.lbpane; renderScreen(); });
   all("[data-vrboss2]",b=>{ if(!isHost()) return guestBlock("pick the VR boss"); const k=lbKey(); commit(s=>{ s.brief=briefFor(k,s); s.brief.vrBoss=b.dataset.vrboss2||null; }); });
-  all("[data-go2]",b=>{ if(!isHost()) return guestBlock("open that screen"); const k=lbKey(); commit(s=>{ s.brief=briefFor(k,s); s.screen=b.dataset.go2; }); });
   on("#lb-mem",()=>{ if(!isHost()) return guestBlock("open the Memory Box screen"); setScreen("memory"); });
   on("#lb-vrb",()=>{ const k=lbKey(), B=VR_BRIEFS[k]; modalOn(); const box=document.getElementById("rollbox"); box.innerHTML=`<div class="rb-title">📡 ${E(LAYOUTS[k].name)}</div><div style="font-style:italic;line-height:1.5">${E(B.text)}</div>${B.note?`<p class="muted">${E(B.note)}</p>`:""}<div class="row" style="margin-top:8px"><button class="sm" id="vb-ai" style="flex:1">🤖 Copy for AI</button><button class="on" id="vb-x" style="flex:1">Close</button></div>`;
     box.style.display="block"; box.querySelector("#vb-ai").onclick=()=>copyText(vrBriefText(k),"VR briefing copied for the AI"); box.querySelector("#vb-x").onclick=()=>{ box.style.display="none"; modalOff(); }; });
   on("#lb-start",startFromLobby); on("#lb-ready",toggleReady);
   { const m=q(".lb-map"); if(m){ const k=lbKey(); if(BUILT_BG[k]) m.style.backgroundImage=`url(${BUILT_BG[k]})`; else m.classList.add("nomap"); } }
+  el.querySelectorAll("[data-thumb]").forEach(t=>{ const k=t.dataset.thumb, th=t.querySelector(".lb-mthumb"); if(k&&BUILT_BG[k]&&th) th.style.backgroundImage=`url(${BUILT_BG[k]})`; else if(th) th.classList.add("nomap"); });
 }
+
+
+/* ---------- presence: shorter timeouts, a goodbye when someone leaves, kicks, and keeping your own lobby choices ---------- */
+people=function(){ const now=Date.now(), out=[{id:myId(),name:S.me,me:true}];
+  for(const [id,p] of Object.entries(room.people||{})) if(id!==room.me&&now-p.t<25000) out.push({id,name:p.name}); return out; };
+setInterval(()=>{ try{ if(inRoom()) room.hello(); }catch(e){} },8000);
+setInterval(()=>{ if(inRoom()&&(S.menu||["lobby","missions"].includes(S.st.screen))&&!S.drag&&!document.querySelector("#scr input:focus")) renderScreen(); },6000);
+{ const _leave=room.leave.bind(room);
+  room.leave=function(silent){ if(this.code&&this.connected().length){ const clients=this.clients.slice(), topic=this.topic;
+      this.seal({from:this.me,name:S.me,bye:true,t:Date.now()}).then(pl=>{ clients.forEach(c=>{ try{ c.publish(topic+"/hi",pl,{qos:0}); }catch(e){} }); setTimeout(()=>clients.forEach(c=>{ try{ c.end(true); }catch(e){} }),500); }).catch(()=>{});
+      this.clients=[]; }
+    _leave(silent); try{ localStorage.removeItem("st-host"); }catch(e){} }; }
+window.addEventListener("pagehide",()=>{ try{ if(inRoom()) room.leave(true); }catch(e){} });
+{ const _recv=room.recv.bind(room);
+  room.recv=async function(topic,payload){
+    if(topic.endsWith("/hi")){ let m; try{ m=await this.open(new Uint8Array(payload)); }catch(e){ return; }
+      if(m&&m.bye&&m.from!==this.me){ delete this.people[m.from]; if(S.menu||["lobby","missions"].includes(S.st.screen)) renderScreen(); return; } }
+    const mine=S.st.lobby&&S.st.lobby.m&&S.st.lobby.m[myId()]?JSON.parse(JSON.stringify(S.st.lobby.m[myId()])):null;
+    await _recv(topic,payload);
+    if(!topic.endsWith("/state")) return;
+    if(S.st.kicked&&S.st.kicked[room.me]&&S.st.kicked[room.me]>(S.joinedAt||0)){ room.leave(); S.menu="home"; renderScreen(); alertMsg("The host removed you from the lobby"); return; }
+    const inc=S.st.lobby&&S.st.lobby.m?S.st.lobby.m[myId()]:null;
+    if(mine&&(!inc||(mine.t||0)>(inc.t||0))&&!(S.st.kicked&&S.st.kicked[room.me])){ setTimeout(()=>commit(s=>{ s.lobby=s.lobby||{order:[],m:{}}; s.lobby.m=s.lobby.m||{}; s.lobby.m[myId()]=mine; }),120); } }; }
+
+/* ---------- update check: a banner when a newer version is uploaded ---------- */
+async function checkUpdate(){ if(!/^https?:/.test(location.href)) return; try{ const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const t=await r.text(); const m=/const APP_VERSION="([^"]+)"/.exec(t);
+    if(m&&m[1]!==APP_VERSION) showUpdate(m[1]); }catch(e){} }
+function showUpdate(v){ let b=document.getElementById("updbar"); if(!b){ b=document.createElement("div"); b.id="updbar"; document.body.appendChild(b); }
+  b.innerHTML=`<span>⬆️ <b>Update ready</b> — version ${E(v)} is out (you have ${APP_VERSION}).</span><button class="mm-btn prim small" id="upd-go"><span class="lbl">RELOAD</span></button><button class="mm-iconbtn" id="upd-x" aria-label="Later">✕</button>`;
+  b.classList.add("show"); b.querySelector("#upd-go").onclick=()=>{ try{ persist(); }catch(e){} location.reload(); }; b.querySelector("#upd-x").onclick=()=>b.classList.remove("show"); }
+setInterval(checkUpdate,180000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); }); setTimeout(checkUpdate,8000);
 
 /* ---------- host-only screens for guests ---------- */
 function hostGate(el){ if(!inRoom()||isHost()) return; const k=S.st.screen; if(!["briefing","loadout","report","memory"].includes(k)) return;
@@ -8381,10 +8648,11 @@ function hostGate(el){ if(!inRoom()||isHost()) return; const k=S.st.screen; if(!
 /* ---------- renderScreen: menus first, then the lobby, then the old screens ---------- */
 const _rs=renderScreen;
 renderScreen=function(){ const el=document.getElementById("scr"); if(!el) return;
+  el.classList.remove("mm-old");
   if(S.menu){ el.classList.add("open","mm-on"); el.innerHTML=S.menu==="saves"?renderSaves():renderHome(); bind(el); return; }
   const k=S.st.screen;
   if(k==="lobby"||k==="missions"){ el.classList.add("open","mm-on"); el.innerHTML=renderLobby(); bind(el); return; }
-  el.classList.remove("mm-on"); _rs(); hostGate(el); };
+  _rs(); if(k&&k!=="play"){ el.classList.add("mm-on","mm-old"); if(!el.querySelector(":scope > .mm-bg")) el.insertAdjacentHTML("afterbegin",`<div class="mm-bg" aria-hidden="true"></div>`); } else el.classList.remove("mm-on","mm-old"); hostGate(el); };
 
 /* ---------- guard phase and boss turns run on the host's device only ---------- */
 /* (v11.01) anyone in the game can draw the Guard Order card and run the guards — the host only controls menus */
@@ -8396,7 +8664,12 @@ document.getElementById("load-file").addEventListener("change",()=>{ if(!S.after
 document.title="Boardgame Table";
 { const qs=new URLSearchParams(location.search), j=qs.get("join");
   if(j){ qs.delete("join"); try{ history.replaceState(null,"",location.pathname+(qs.toString()?"?"+qs:"")+location.hash); }catch(e){}
-    const code=normCode(j); if(code){ S.invites=[{code,name:"Your friend",t:Date.now()}]; setTimeout(()=>doJoin(code),50); } }
+    const code=normCode(j); if(code){ S.invites=[{code,name:"Your friend",t:Date.now()}]; setTimeout(()=>doJoin(code),50);
+      const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+      if(!standalone) setTimeout(()=>{ let c=document.getElementById("appnote"); if(!c){ c=document.createElement("div"); c.id="appnote"; document.body.appendChild(c); }
+        const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+        c.innerHTML=`<span>📲 Have the app installed? ${ios?`iPhones always open links in Safari — open the app, tap <b>Join a friend</b> and paste <b>${E(code)}</b> (copied).`:`Open it and tap <b>Join a friend</b> → <b>${E(code)}</b> (copied), or keep playing here.`}</span><button class="mm-iconbtn" id="an-x" aria-label="Close">✕</button>`;
+        c.classList.add("show"); try{ navigator.clipboard.writeText(code); }catch(e){} c.querySelector("#an-x").onclick=()=>c.classList.remove("show"); setTimeout(()=>c.classList.remove("show"),20000); },1200); } }
   else S.menu="home"; }
 setTimeout(()=>{ try{ renderScreen(); }catch(e){ console.error(e); } },0);
 setTimeout(()=>{ try{ inbox.start(); }catch(e){} },1500);
