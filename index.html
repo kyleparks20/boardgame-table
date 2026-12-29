@@ -1013,12 +1013,138 @@ button.sq-hit{cursor:pointer}button.sq-hit:hover{background:rgba(255,255,255,.04
 .sync-code{font:800 20px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;padding:12px 14px;border-radius:12px;background:rgba(52,211,153,.08);border:1px dashed rgba(52,211,153,.45);color:#d7fbe9;text-align:center;user-select:all}
 .sync-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0b23c;margin:0 4px 0 2px}.sync-dot.ok{background:#34d399}.sync-dot.bad{background:#ef6b6b}
 @media (max-width:899px){ .lbb .lbx-footin{flex-wrap:wrap;gap:8px} .lbb .lbx-go{flex-basis:100%;justify-content:flex-end;margin-left:0} .lbb .lbx-wrap,.lbb .mm-wrap{padding-bottom:150px!important} .lbb .lb-col{max-height:56vh} }
+
+/* v11.16 privacy: segmented control */
+.lbx-seg{display:inline-flex;padding:4px;gap:2px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+.lbx-segb{appearance:none;border:0;background:transparent;color:#9aa6b2;font:700 13px/1 inherit;letter-spacing:.04em;text-transform:uppercase;padding:10px 14px;border-radius:10px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s;white-space:nowrap;min-height:40px}
+.lbx-segb .ic{font-size:14px;filter:grayscale(1) brightness(1.4);opacity:.75;transition:filter .15s,opacity .15s}
+.lbx-segb:hover:not(:disabled){color:#e6edf3;background:rgba(255,255,255,.05)}
+.lbx-segb.on{color:#0b1712;background:linear-gradient(180deg,#43e0a8,#26b884);box-shadow:0 4px 14px rgba(52,211,153,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+.lbx-segb.on .ic{filter:none;opacity:1}
+.lbx-segb.on.pv-invite{background:linear-gradient(180deg,#f2c75a,#d9a531);box-shadow:0 4px 14px rgba(230,180,60,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+.lbx-segb.on.pv-closed{color:#fff;background:linear-gradient(180deg,#ef6b6b,#c94a4a);box-shadow:0 4px 14px rgba(220,80,80,.28),inset 0 1px 0 rgba(255,255,255,.25)}
+.lbx-seg.ro .lbx-segb:disabled{cursor:default}.lbx-seg.ro .lbx-segb:not(.on){display:none}
+.lbx-segb:focus-visible{outline:2px solid #34d399;outline-offset:2px}
+@media (max-width:899px){ .lbx-segb{padding:9px 10px;font-size:12px} }
+/* ===== v11.16 buttons fit their text across the menus ===== */
+.mm-wrap .mm-btn{width:auto;flex:0 0 auto;white-space:nowrap}
+.mm-nav{align-items:flex-start}
+.mm-hero .mm-nav .mm-btn.prim{min-width:240px;padding:0 26px;justify-content:space-between}
+.mm-hero .mm-nav .mm-btn:not(.prim){min-height:52px;padding:0 20px}
+.mm-wrap .mm-grid2{display:flex;flex-wrap:wrap;gap:12px;grid-template-columns:none}
+.mm-wrap .mm-grid2>.mm-btn{flex:0 0 auto}
+.mm-col-side .mm-btn.prim{padding:0 24px;min-width:0;justify-content:flex-start;gap:18px}
+.mm-col-side .mm-btn.small,.sync-card .mm-btn{min-height:44px;padding:0 18px}
+.mm-joinrow{flex-wrap:nowrap}
+.mm-joinrow .mm-input{flex:1 1 auto;min-width:0}
+.lbx .mm-btn,.lbx-foot .mm-btn{width:auto}
+@media (max-width:899px){ .mm-hero .mm-nav .mm-btn.prim{min-width:200px} .mm-wrap .mm-btn{min-height:48px} }
+
+.lbx-mbtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lb-mbest{display:block;font-size:12px;color:#7fd8b2;margin-top:3px}
+.lb-mthumb.seal{display:flex;align-items:center;justify-content:center;font-size:30px;background:repeating-linear-gradient(45deg,#1a1f24 0 10px,#151a1e 10px 20px)!important}
+.lb-mcard.sealed{cursor:pointer;opacity:1}
+.lb-sealed{padding:4px 2px}
+
+/* yes/no dialog */
+.bgt-ask{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(4,6,8,.62);backdrop-filter:blur(6px);animation:bgtFade .15s ease-out}
+.bgt-askbox{width:min(440px,92vw);padding:24px 24px 20px;border-radius:18px;background:linear-gradient(180deg,#151a20,#0f1317);border:1px solid rgba(255,255,255,.09);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(52,211,153,.08);animation:bgtPop .18s cubic-bezier(.2,.9,.3,1.2)}
+.bgt-askt{font:800 22px/1.2 Inter,system-ui,sans-serif;color:#f2f6f9;margin-bottom:8px}
+.bgt-askbox p{margin:0 0 20px;color:#9aa6b2;line-height:1.5}
+.bgt-askrow{display:flex;justify-content:flex-end;gap:10px}
+.bgt-askrow .mm-btn{width:auto;min-height:46px;padding:0 20px}
+@keyframes bgtFade{from{opacity:0}to{opacity:1}} @keyframes bgtPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+
+/* stage pictures: the starting zone, fitted whole */
+.lbx-mapcard .lb-map{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;background-color:#0b0e11!important;height:260px;box-shadow:none}
+.lb-mthumb{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;background-color:#0b0e11!important}
+/* phone: centered menu buttons */
+@media (max-width:899px){ .mm-hero .mm-nav{align-items:center;margin:0 auto} .mm-hero .mm-grid2{justify-content:center} .mm-hero .mm-heroL{text-align:center} .mm-hero .mm-sub{margin-left:auto;margin-right:auto} }
+.mm-heroR .mm-art{max-width:820px;width:112%}
+@media (max-width:899px){ .mm-heroR .mm-art{width:100%;max-width:460px} }
+/* ===== v11.16 older screens (report, memory, settings…) match the new look ===== */
+.mm-old .swrap .row{justify-content:center;flex-wrap:wrap;gap:10px}
+.mm-old .swrap .row>button{flex:0 0 auto!important;width:auto!important;padding:0 22px;min-height:46px;border-radius:12px;white-space:nowrap}
+.mm-old .swrap button.big{min-height:56px;padding:0 30px;font-size:16px;border-radius:14px;box-shadow:0 8px 26px rgba(52,211,153,.22)}
+.mm-old .swrap button.on{background:linear-gradient(180deg,#43e0a8,#26b884);color:#0b1712;border-color:transparent}
+.mm-old .swrap button.on:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.mm-old .swrap button.sm{border-radius:10px}
+.mm-old .scard,.mm-old .mcard{border-radius:16px!important;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.015))!important;border-color:rgba(255,255,255,.08)!important}
+.mm-old .swrap h1,.mm-old .swrap h2{font-family:Inter,system-ui,sans-serif;letter-spacing:-.01em}
+/* in-game: header, tabs and turn panel get the same polish */
+header,#topbar{background:linear-gradient(180deg,#0f1418,#0b0f12)!important;border-bottom:1px solid rgba(52,211,153,.18)!important;box-shadow:0 1px 0 rgba(52,211,153,.08),0 8px 24px rgba(0,0,0,.35)}
+#turnpanel{background:linear-gradient(180deg,#0f1418,#0c1013)!important;border-left:1px solid rgba(52,211,153,.14)!important}
+#turnpanel .tp-top b{letter-spacing:.14em;color:#34d399}
+#tp-body .card,#tp-body .tp-card,#tp-body section{border-radius:14px}
+#tp-body button.on,#tp-body .btn-go{background:linear-gradient(180deg,#43e0a8,#26b884)!important;color:#0b1712!important;border-color:transparent!important;box-shadow:0 6px 18px rgba(52,211,153,.22);border-radius:12px!important}
+#tp-body button.on:hover:not(:disabled){filter:brightness(1.07)}
+nav#tabs,#tabbar,.tabbar{background:rgba(11,15,18,.86)!important;backdrop-filter:blur(12px);border-top:1px solid rgba(255,255,255,.07)!important}
+.lb-picker{background:rgba(8,11,14,.97)!important;backdrop-filter:blur(10px)}
+/* ===== v11.17 equal-size buttons in each group ===== */
+.mm-hero .mm-nav{display:inline-grid;grid-template-columns:1fr;width:auto;min-width:340px;align-items:stretch}
+.mm-hero .mm-nav>.mm-btn,.mm-hero .mm-nav .mm-grid2>.mm-btn{width:100%!important;justify-content:flex-start}
+.mm-hero .mm-nav .mm-btn.prim{min-width:0;justify-content:space-between}
+.mm-wrap .mm-grid2{display:inline-grid!important;grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:none;gap:12px}
+.mm-wrap .mm-grid2>.mm-btn{width:100%!important;justify-content:center}
+.mm-hero .mm-nav .mm-grid2{display:grid!important}
+.mm-hero .mm-nav .mm-grid2>.mm-btn{justify-content:flex-start}
+.lbx-mbtns{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.lbx-mbtns>.mm-btn{width:100%!important;justify-content:center}
+.lbx-tools{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.lbx-tools>.mm-btn{width:100%!important;justify-content:center}
+.mm-old .swrap .row>button{min-width:340px;justify-content:center}
+@media (max-width:899px){ .mm-hero .mm-nav{min-width:min(320px,86vw);margin:0 auto} .mm-old .swrap .row>button{min-width:min(320px,86vw)} .lbx-mbtns{grid-auto-flow:row} }
+/* stage pictures: the real board picture, framed on the starting zone */
+.lbx-mapcard .lb-map,.lb-mthumb{background-size:cover!important;background-repeat:no-repeat!important}
+/* privacy dropdown */
+.pvdd{position:relative}
+.pvdd-btn{appearance:none;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,#1a2027,#12171c);color:#e9eff4;font:700 13px/1 inherit;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 4px 14px rgba(0,0,0,.25);transition:border-color .15s,box-shadow .15s}
+.pvdd-btn:hover:not(:disabled){border-color:rgba(52,211,153,.45)}
+.pvdd.open .pvdd-btn{border-color:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+.pvdd-btn:disabled{cursor:default}
+.pvdd-ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;font-size:14px;background:rgba(52,211,153,.14)}
+.pv-invite>.pvdd-btn .pvdd-ic,.pvdd-opt.pv-invite .pvdd-ic{background:rgba(242,199,90,.16)}
+.pv-closed>.pvdd-btn .pvdd-ic,.pvdd-opt.pv-closed .pvdd-ic{background:rgba(239,107,107,.16)}
+.pvdd-chev{opacity:.7;transition:transform .15s}.pvdd.open .pvdd-chev{transform:rotate(180deg)}
+.pvdd-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:60;min-width:270px;padding:6px;border-radius:14px;background:#12171c;border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 50px rgba(0,0,0,.55);animation:bgtPop .14s ease-out}
+.pvdd-opt{appearance:none;display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:0;border-radius:10px;background:transparent;color:#e9eff4;text-align:left;cursor:pointer;font:inherit}
+.pvdd-opt:hover{background:rgba(255,255,255,.05)}.pvdd-opt.on{background:rgba(52,211,153,.08)}
+.pvdd-opt b{display:block;font-size:14px}.pvdd-opt small{display:block;color:#8b96a3;font-size:12px;margin-top:2px}
+.pvdd-tick{margin-left:auto;color:#34d399;font-weight:900}
+
+/* cover: isometric Stage 1 */
+.cv-wrap{position:relative;width:min(100%,640px);aspect-ratio:1.25;display:flex;align-items:center;justify-content:center;perspective:1600px}
+.cv-glow{position:absolute;inset:8% 4%;border-radius:50%;background:radial-gradient(closest-side,rgba(52,211,153,.18),transparent);filter:blur(10px)}
+.cv-board{position:relative;height:118%;background-size:100% 100%;border-radius:6px;transform:rotateX(56deg) rotateZ(-38deg);transform-style:preserve-3d;box-shadow:0 0 0 2px rgba(52,211,153,.35),-30px 40px 60px rgba(0,0,0,.6),0 0 80px rgba(52,211,153,.12);animation:cvFloat 7s ease-in-out infinite}
+.cv-board::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:linear-gradient(#1c262e,#0d1216);transform-origin:top;transform:rotateX(-90deg)}
+.cv-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px);background-size:calc(100%/var(--cols)) calc(100%/var(--rows))}
+.cv-tok{position:absolute;width:calc(100%/var(--cols)*.78);aspect-ratio:1;transform:translate(-50%,-50%);transform-style:preserve-3d}
+.cv-tok i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:50%;font:900 clamp(10px,1.2vw,16px)/1 Inter,system-ui,sans-serif;font-style:normal;color:#fff;transform:rotateZ(38deg) rotateX(-56deg) translateY(-45%);box-shadow:0 6px 10px rgba(0,0,0,.5)}
+.cv-tok.player i{background:radial-gradient(circle at 35% 30%,#fff6 0,transparent 35%),var(--c);border:2px solid #0b0d10;animation:cvBob 2.6s ease-in-out infinite}
+.cv-tok.guard i{background:radial-gradient(circle at 35% 30%,#fff5 0,transparent 35%),#d8453b;border:2px solid #0b0d10}
+.cv-tok.event i{border-radius:6px;background:#f2c94c;color:#2a2006;border:2px solid #5a4510;animation:cvBob 2.2s ease-in-out infinite}
+.cv-cone{position:absolute;width:calc(100%/var(--cols)*2.8);height:calc(100%/var(--rows)*2.2);transform-origin:0 50%;background:radial-gradient(ellipse at 0 50%,rgba(255,80,70,.55),rgba(255,80,70,0) 70%);clip-path:polygon(0 50%,100% 0,100% 100%);animation:cvPulse 2.6s ease-in-out infinite;pointer-events:none}
+@keyframes cvFloat{0%,100%{transform:rotateX(56deg) rotateZ(-38deg) translateZ(0)}50%{transform:rotateX(56deg) rotateZ(-38deg) translateZ(10px)}}
+@keyframes cvBob{0%,100%{margin-top:0}50%{margin-top:-4px}}
+@keyframes cvPulse{0%,100%{opacity:.55}50%{opacity:1}}
+@media (max-width:899px){ .cv-wrap{width:min(92vw,440px)} }
+
+/* AI buttons: same violet accent everywhere */
+button.ai-btn{border-color:rgba(167,139,250,.55)!important;background:linear-gradient(180deg,rgba(167,139,250,.16),rgba(167,139,250,.06))!important;color:#e7defe!important;box-shadow:0 0 0 1px rgba(167,139,250,.12),0 4px 16px rgba(124,92,250,.16)}
+button.ai-btn:hover:not(:disabled){border-color:#a78bfa!important;box-shadow:0 0 0 3px rgba(167,139,250,.2),0 6px 20px rgba(124,92,250,.25)}
+/* main menu buttons: one width, not stretched */
+.mm-hero .mm-nav{width:400px!important;min-width:0!important;max-width:100%}
+@media (max-width:899px){ .mm-hero .mm-nav{width:min(360px,88vw)!important} }
+.pvdd-opt.sel{background:rgba(52,211,153,.1)}
+.lbx-top{position:relative;z-index:50}.lbx-party{position:relative;z-index:51}
+.pvdd-menu{background:#12171c!important;opacity:1}
+/* close the dropdown when clicking elsewhere is handled in JS */
 </style>
 </head>
 <body>
 <header>
   <button id="menu-btn" aria-label="Menu">☰</button>
-  <h1>Sneaking Table</h1>
+  <h1>Boardgame Table</h1>
   <span class="info" id="round-hdr"></span>
   <button id="undo" aria-label="Undo">↶</button>
   <button id="redo" aria-label="Redo">↷</button>
@@ -1097,7 +1223,7 @@ button.sq-hit{cursor:pointer}button.sq-hit:hover{background:rgba(255,255,255,.04
 </div>
 
 <div id="menu" aria-hidden="true"><div class="wrap">
-  <div class="row" style="justify-content:space-between"><h2>Sneaking Table</h2><button class="sm" id="menu-x">Back to board</button></div>
+  <div class="row" style="justify-content:space-between"><h2>Boardgame Table</h2><button class="sm" id="menu-x">Back to board</button></div>
   <h3>New game</h3>
   <div id="stage-list"></div>
   <h3>Continue</h3>
@@ -2312,7 +2438,7 @@ function endStateText(){ const st=S.st, L=[], si=statusInfo(), fo=p=>{ const T=T
   else L.push(`Deck: ${st.blue} blue · ${st.red} red left · status ${si.level==="alert"?"ALERT":si.level==="caution"?"INVESTIGATING":"CLEAR"}`);
   return "WHERE THINGS STAND NOW:\n"+L.join("\n"); }
 function roundAiText(r){ const cur=r.k===S.st.round;
-  return `Here's what happened in round ${r.k||"?"} of ${S.st.stage||"the stage"} (Metal Gear Solid board game on Sneaking Table)${cur?" — this is the round in progress":""}. Every player's turn is listed first, then the ${S.st.bossStage?"boss's":"guards'"} turn.\n\n${roundText(r)}\n\n${cur||r.k===S.st.round-1?endStateText()+"\n\n":""}(For the full board with sight lines, I'll send a board update.)`; }
+  return `Here's what happened in round ${r.k||"?"} of ${S.st.stage||"the stage"} (Metal Gear Solid board game on Boardgame Table)${cur?" — this is the round in progress":""}. Every player's turn is listed first, then the ${S.st.bossStage?"boss's":"guards'"} turn.\n\n${roundText(r)}\n\n${cur||r.k===S.st.round-1?endStateText()+"\n\n":""}(For the full board with sight lines, I'll send a board update.)`; }
 function copyBox(t){ modalOn(); const box=document.getElementById("rollbox"); box.innerHTML=`<div class="rb-title">📋 Copy this</div><textarea id="cb-t" style="width:100%;height:40vh;font-size:12px">${esc(t)}</textarea><div class="row"><button class="on" id="cb-sel" style="flex:1">Select all</button><button class="sm" id="cb-close">Close</button></div>`; box.style.display="block";
   const ta=box.querySelector("#cb-t"); box.querySelector("#cb-sel").onclick=()=>{ ta.focus(); ta.select(); try{ document.execCommand("copy"); toast("Copied"); }catch(e){} }; box.querySelector("#cb-close").onclick=()=>{ box.style.display="none"; modalOff(); }; }
 function copyText(t,msg){ const ok=()=>toast(msg||"Copied"); try{ navigator.clipboard.writeText(t).then(ok,()=>{ copyBox(t); }); }catch(e){ copyBox(t); } }
@@ -2490,7 +2616,7 @@ async function encode(obj){ const bytes=new TextEncoder().encode(JSON.stringify(
   catch(e){ return "J"+b64(bytes); } }
 async function decode(code){ code=(code||"").trim().replace(/[\s"'“”‘’<>]+/g,"");
   if(!code) throw new Error("The box is empty — paste the code first.");
-  const kind=code[0]; if(kind!=="Z"&&kind!=="J") throw new Error("That doesn't look like a Sneaking Table code. Copy the whole code with the Copy button and paste it again.");
+  const kind=code[0]; if(kind!=="Z"&&kind!=="J") throw new Error("That doesn't look like a Boardgame Table code. Copy the whole code with the Copy button and paste it again.");
   try{ return await decode2(kind, unb64(code.slice(1))); }catch(e){ throw new Error("That code is cut off or changed. Use the Copy button and paste the whole thing again (some apps split long messages)."); } }
 async function decode2(kind, bytes){
   if(kind==="Z"){ const ds=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw")); return JSON.parse(await new Response(ds).text()); }
@@ -2637,7 +2763,7 @@ function outerWalls(r0,r1,c0,c1){ const st=S.st, open=(r,c)=>r>=0&&c>=0&&r<st.ro
   return out; }
 function boardText(who, quick){
   const st=S.st, F=["up","right","down","left"], L=[];
-  L.push("METAL GEAR SOLID: THE BOARD GAME · board state from Sneaking Table");
+  L.push("METAL GEAR SOLID: THE BOARD GAME · board state from Boardgame Table");
   if(st.failed){ L.push(`STAGE FAILED — ${st.failed}. Do NOT plan a turn; wait for the stage to be restarted.`); return L.join("\n"); }
   if(who && who!=="Just reading") L.push(who.startsWith("Guards")?"You are the referee running the guards this enemy phase.":`You are playing ${who}. Plan ${who}'s turn only (4 actions${st.noFocus?"":", plus any Focus tokens"}).`);
   L.push(`${st.stage||"Board"} · Round ${st.round} · ${st.phase} phase · cameras ${st.cam} · LOS: sees every open square ahead unless a wall/obstacle is in the box · deck: ${st.blue} blue, ${st.red} red left · priority corner ${st.priority}`);
@@ -4042,7 +4168,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.15";
+const APP_VERSION="11.17";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
@@ -4334,7 +4460,7 @@ function renderScreen(){
   const camp=st.camp, back=(to,l)=>`<button class="sm" data-go="${to}">${l}</button>`;
   let h="";
   if(k==="lobby"){ const ps=people(), saved=Object.entries(camps()).sort((a,b)=>b[1].t-a[1].t);
-    h=`<div class="brand">SNEAKING TABLE</div><div class="sub">Metal Gear Solid · campaign table</div>
+    h=`<div class="brand">BOARDGAME TABLE</div><div class="sub">Metal Gear Solid · campaign table</div>
       ${(()=>{ const mode=inRoom()?"room":loadLS("st-mode")||"", host=inRoom()&&loadLS("st-host")===room.code, live=inRoom()&&room.connected().length;
         let h1=`<div class="scard"><div class="sh">1 · Your name</div>
           <div class="row"><input type="text" id="l-name" value="${esc(S.me)}" style="flex:1" placeholder="What your friends call you"></div>
@@ -4393,7 +4519,7 @@ function renderScreen(){
     if(!br.queues){ Object.assign(br,newBrief(key_)); }
     const n=activeCount(key_,br), chars=charsOf(key_), spect=br.spect||[], nm=id=>(ps.find(p=>p.id===id)||{name:"(left the room)"}).name, me=id=>id===myId()?" (me)":"";
     h=`<div class="topbar">${back("missions","← Missions")}<div class="ttl">Briefing</div><span></span></div>
-      <div class="brief"><div class="bt">${esc(L.name)}</div>${VR_BRIEFS[key_]?`<div class="scard" style="margin:6px 0;border-left:3px solid #5fd38a"><div class="muted" style="margin-bottom:4px">📡 Campbell</div><div style="font-style:italic">${esc(VR_BRIEFS[key_].text)}</div>${VR_BRIEFS[key_].note?`<div class="muted" style="margin-top:4px">${esc(VR_BRIEFS[key_].note)}</div>`:""}<div class="row" style="margin-top:6px"><button class="sm" data-vrbrief="${key_}">🤖 Copy briefing for AI</button></div></div>`:""}${MISSION_FILES.some(f=>f.key===key_)?`<div class="row"><button class="sm" data-mfbrief="${key_}">📁 Mission File · 🤖 Copy story for AI</button><button class="sm" data-intelgo="files">Read it</button></div>`:""}${objectivesHtml(key_,st,false)}</div>
+      <div class="brief"><div class="bt">${esc(L.name)}</div>${VR_BRIEFS[key_]?`<div class="scard" style="margin:6px 0;border-left:3px solid #5fd38a"><div class="muted" style="margin-bottom:4px">📡 Campbell</div><div style="font-style:italic">${esc(VR_BRIEFS[key_].text)}</div>${VR_BRIEFS[key_].note?`<div class="muted" style="margin-top:4px">${esc(VR_BRIEFS[key_].note)}</div>`:""}<div class="row" style="margin-top:6px"><button class="sm" data-vrbrief="${key_}">🤖 Copy briefing for AI</button></div></div>`:""}${MISSION_FILES.some(f=>f.key===key_)?`<div class="row"><button class="sm" data-mfbrief="${key_}">🤖 Copy story for AI</button><button class="sm" data-intelgo="files">Read it</button></div>`:""}${objectivesHtml(key_,st,false)}</div>
       ${L.vr?`<div class="sh">VR Boss variant</div><div class="scard"><p class="muted" style="margin-top:0">Optional: swap the ✱ guard for a VR boss (+3 blue Guard Order cards). Clear the stage and defeat the boss to unlock that boss's equipment.</p>
         <div class="row">${[["","No boss"],...Object.entries(VR_BOSSES).map(([k_,B])=>[k_,B.name])].map(([k_,lab])=>`<button class="sm ${(br.vrBoss||"")===k_?"on":""}" data-vrboss="${k_}">${esc(lab)}</button>`).join("")}</div>
         ${br.vrBoss&&VR_BOSSES[br.vrBoss]?`<div class="muted" style="margin-top:6px"><b style="color:var(--text)">${VR_BOSSES[br.vrBoss].name}</b> · Defense ${VR_BOSSES[br.vrBoss].def} · 2 black · health ${VR_BOSSES[br.vrBoss].hp.map((v,i)=>`${i+1}P ${v}`).join(" / ")}${VR_BOSSES[br.vrBoss].abil.map(([a,t])=>`<div>▸ <b>${esc(a)}</b> — ${esc(t)}</div>`).join("")}</div>`:""}</div>`:""}
@@ -5249,7 +5375,7 @@ function reportForAI(){ const st=S.st, r=st.report; if(!r) return ""; const L=LA
   const who=Object.entries(br.queues||{}).filter(([,q])=>q&&q.length).map(([lab,q])=>`${lab}: ${q[0].name}${q[0].proxy?" (playing for "+q[0].proxy+")":""}`);
   const O=OBJ[r.key]; let objs=[]; try{ objs=O?O.objs.map(o=>`  [${o.done(st)?"x":" "}] ${o.t}${o.k&&o.k!=="required"?" ("+o.k+")":""}`):[]; }catch(e){}
   const rw=(REWARDS[r.key]||[]).map(w=>`  ${r.earned.includes(w.id)?(r.had&&r.had.includes(w.id)?"already in the Memory Box":"UNLOCKED"):"missed"}: ${w.label}${w.k&&EQUIP[w.k]&&r.earned.includes(w.id)?" "+EQUIP[w.k].name:""}${w.when?" ("+w.when+")":""}`);
-  const L_=[`SNEAKING TABLE — STAGE REPORT`,`Campaign: ${camp.name||"?"}`,`Mission: ${L.name} · run ${r.attempt}`,
+  const L_=[`BOARDGAME TABLE — STAGE REPORT`,`Campaign: ${camp.name||"?"}`,`Mission: ${L.name} · run ${r.attempt}`,
     `Result: ${r.result==="cleared"?"MISSION COMPLETE":r.result==="kia"?"KILLED IN ACTION":"MISSION FAILED"} — ${r.why||""}${r.perfect?" · PERFECT RUN":""}${r.best?" · best run so far":""}`,
     who.length?`Runners: ${who.join(" · ")}`:"",
     `Rounds: ${r.rounds} · spotted ${S_.spotted||0} · guards KO'd ${S_.ko||0} · guards killed ${S_.kills||0} · damage taken ${S_.dmg||0} · noise ${S_.noise||0} · guard cards ${S_.cards||0}`,
@@ -5851,14 +5977,14 @@ const CUTSCENES={stage3:{
    note:"Otacon reached Sniper Wolf first. Story only. Next: Chapter 12 (campaign book page 115)."}}};
 function cutsceneText(stage,label){ const c=(CUTSCENES[stage]||{})[label]; if(!c) return "";
   const st=({stage3:"Stage 3 · Holding Cells / Armory",stage11:"Stage 11 · Sniper Wolf"})[stage]||stage;
-  return `SNEAKING TABLE — ${c.title}\nStage: ${st} · ${stage==="stage11"?(label==="A"?"plays when Sniper Wolf is defeated":"plays when Otacon reaches Sniper Wolf first"):"triggered by collecting Event "+label}\nIn the scene: ${c.cast}\n\n`+c.lines.map(([w,t])=>w?`${w.toUpperCase()}: ${t}`:t).join("\n\n")+`\n\n(${c.note})`; }
+  return `BOARDGAME TABLE — ${c.title}\nStage: ${st} · ${stage==="stage11"?(label==="A"?"plays when Sniper Wolf is defeated":"plays when Otacon reaches Sniper Wolf first"):"triggered by collecting Event "+label}\nIn the scene: ${c.cast}\n\n`+c.lines.map(([w,t])=>w?`${w.toUpperCase()}: ${t}`:t).join("\n\n")+`\n\n(${c.note})`; }
 function showCutscene(label,stageKey){ const stage=stageKey||S.st.stageKey, c=(CUTSCENES[stage]||{})[label]; if(!c) return Promise.resolve();
   addLog(`🎬 ${c.title}`); modalOn(); return new Promise(res=>{ const box=document.getElementById("rollbox");
     box.innerHTML=`<div class="rb-title">🎬 ${esc(c.title)}</div><div class="muted" style="margin-bottom:6px">${esc(c.cast)}</div>
       <div style="background:#0d1a12;border:1px solid #2e7d4f;border-radius:10px;padding:10px 12px;line-height:1.5;max-height:55vh;overflow:auto">
       ${c.lines.map(([w,t])=>w?`<p style="margin:6px 0"><b style="color:#9ff0b8">${esc(w)}:</b> ${esc(t)}</p>`:`<p style="margin:6px 0;font-style:italic;color:#d8e8dc">${esc(t)}</p>`).join("")}</div>
       <div class="muted" style="margin-top:6px">${esc(c.note)}</div>
-      <div class="row" style="margin-top:8px"><button class="sm" id="cs-ai" style="flex:1">📋 Copy for AI</button><button class="on" id="cs-x" style="flex:1">Return to the mission</button></div>`;
+      <div class="row" style="margin-top:8px"><button class="sm" id="cs-ai" style="flex:1">🤖 Copy for AI</button><button class="on" id="cs-x" style="flex:1">Return to the mission</button></div>`;
     box.style.display="block";
     box.querySelector("#cs-ai").onclick=()=>copyText(cutsceneText(stage,label),"Cutscene copied — paste it to your AI");
     box.querySelector("#cs-x").onclick=()=>{ box.style.display="none"; modalOff(); res(); }; }); }
@@ -6409,7 +6535,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 document.getElementById("codec-btn").onclick=()=>openCodec();
 
 // v10.6 — MISSION FILES: story briefings for each stage, two numbered pages per stage.
-// Written for Sneaking Table (not taken from any book). Each page has exactly one word in bold, marked *like this*.
+// Written for Boardgame Table (not taken from any book). Each page has exactly one word in bold, marked *like this*.
 const MISSION_FILES=[
  {key:"stage1",title:"Stage 1 · Cargo Dock",pages:[
   "Shadow Moses Island, Alaska. A FOXHOUND unit and a squad of genomic soldiers have seized a nuclear weapons disposal facility. They hold two hostages and they've threatened a nuclear strike unless Washington meets their demands within 24 hours.\n\nThe Colonel pulled you out of retirement for one reason: you know FOXHOUND better than anyone. You came in underwater and surfaced in the cargo dock with no weapons and no backup. It's *cold*, and the clock is already running.",
@@ -6754,7 +6880,7 @@ function backCard(k,L){ const B=BACKS[k], rot=L.rot[k], part=k==="snake"?"top":"
   return `<div class="bk ${rot?"rot":""}"><div class="bk-in">
     <div class="bk-spine"><div class="bk-strip">${segSvg(STRIP,part,22)}</div><div class="bk-name">${B.name}<small>${B.sub}</small></div><div class="bk-code">${B.spine}</div></div>
     <div class="bk-main"><div class="bk-quote">“${esc(B.quote[0])}<span class="red">${esc(B.quote[1])}</span>${esc(B.quote[2])}”<div class="bk-bar"></div></div>
-      <div class="bk-big">${B.big}</div><p class="bk-story">${esc(B.story[0])}<span class="red">${esc(B.story[1])}</span>${esc(B.story[2])}</p><div class="bk-logo">SNEAKING TABLE · FIELD DOSSIER</div></div></div></div>`; }
+      <div class="bk-big">${B.big}</div><p class="bk-story">${esc(B.story[0])}<span class="red">${esc(B.story[1])}</span>${esc(B.story[2])}</p><div class="bk-logo">BOARDGAME TABLE · FIELD DOSSIER</div></div></div></div>`; }
 // the two layouts the puzzle wants
 function backsState(L){ const [a,b]=L.order, up=k=>L.rot[k]===0, dn=k=>L.rot[k]===180;
   return { strip:L.together&&a==="snake"&&b==="meryl"&&dn("snake")&&up("meryl"),
@@ -6830,7 +6956,7 @@ const VR_BRIEFS={
   vr06:{text:"This mission will test your team's coordination to stop a nuclear strike. Each of you will have a designated infiltration point. There are stations in this base where you must enter the deactivation code to stop the launch. The trick is that all the codes must be entered at the same time. The world depends on you. Good luck."},
   vr60:{text:"You were able to acquire top secret information in your prior infiltration mission. Unfortunately, you were captured. Each of you has been strapped with an explosive device that will detonate if you try to escape. You'll need to take the elevator and remove your explosives at one of the disarmament stations, then one of you must escape with the needed intel."}};
 function vrBriefText(k){ const B=VR_BRIEFS[k], L=LAYOUTS[k]||{}, W=WIN[k]||{}, O=OBJ[k]||{};
-  return `SNEAKING TABLE — VR MISSION BRIEFING\n${L.name||k}\nThis is a VR training simulation, separate from the Shadow Moses story.\n\nCAMPBELL (codec): ${B.text}`+(B.note?`\n(${B.note})`:"")
+  return `BOARDGAME TABLE — VR MISSION BRIEFING\n${L.name||k}\nThis is a VR training simulation, separate from the Shadow Moses story.\n\nCAMPBELL (codec): ${B.text}`+(B.note?`\n(${B.note})`:"")
     +(W.how?`\n\nTO WIN: ${W.how}`:"")+((O.special||[]).length?`\n\nSPECIAL RULES:\n`+O.special.map(x=>"- "+x).join("\n"):""); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-vrbrief]"); if(!b) return; e.preventDefault(); e.stopPropagation(); copyText(vrBriefText(b.dataset.vrbrief),"VR briefing copied for the AI"); },true);
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-mfbrief],[data-intelgo]"); if(!b) return; e.preventDefault(); e.stopPropagation();
@@ -8626,6 +8752,12 @@ const E=s=>esc(String(s==null?"":s));
 /* ---------- who is in charge ---------- */
 window.isHost=function(){ if(!inRoom()) return true; return !!S.st.hostId&&S.st.hostId===room.me; };
 window.hostName=function(){ const h=S.st.hostId; if(!h||!inRoom()) return "the host"; if(h===room.me) return S.me; return ((room.people||{})[h]||{}).name||"the host"; };
+/* a styled yes/no question */
+function askYesNo(title,text,yes,no){ return new Promise(res=>{ modalOn(); const ov=document.createElement("div"); ov.className="bgt-ask";
+  ov.innerHTML=`<div class="bgt-askbox" role="alertdialog" aria-modal="true" aria-labelledby="bgt-askt"><div class="bgt-askt" id="bgt-askt">${E(title)}</div><p>${E(text)}</p><div class="bgt-askrow"><button class="mm-btn small ghost" data-a="0"><span class="lbl">${E(no||"No")}</span></button><button class="mm-btn small prim" data-a="1"><span class="lbl">${E(yes||"Yes")}</span></button></div></div>`;
+  const done=a=>{ ov.remove(); modalOff(); document.removeEventListener("keydown",key); res(a); }, key=e=>{ if(e.key==="Escape") done(false); if(e.key==="Enter") done(true); };
+  ov.onclick=e=>{ if(e.target===ov) done(false); const b=e.target.closest("[data-a]"); if(b) done(b.dataset.a==="1"); }; document.addEventListener("keydown",key);
+  document.body.appendChild(ov); setTimeout(()=>{ const b=ov.querySelector('[data-a="0"]'); b&&b.focus(); },30); }); }
 function guestBlock(what){ toast(`Only ${hostName()} (the host) can ${what}`); }
 
 /* ---------- invites ---------- */
@@ -8643,7 +8775,7 @@ function hostOnline(){ if(inRoom()) room.leave(true); const c=room.newCode(); sa
 function playNow(){ const lc=lastCamp(); if(!lc){ S.menu="saves"; S.newOpen=true; S.afterSaveLobby=true; renderScreen(); return; }
   if(!S.st.camp||S.st.camp.id!==lc.id) loadCampaign(lc.id); S.menu=null; hostOnline(); renderScreen(); }
 /* leaving: the host hands over to the next player, or the lobby closes if nobody is left */
-function leaveLobby(){ if(!inRoom()){ S.menu="home"; renderScreen(); return; }
+function leaveLobby(){ try{ if(S.st.camp) saveCamp(); }catch(e){} if(inRoom()){ S.exiting=true; setTimeout(()=>{ S.exiting=false; },1500); } if(!inRoom()){ S.menu="home"; renderScreen(); return; }
   if(isHost()){ const others=roster().filter(r=>!r.me); if(others.length){ const nx=others[0]; commit(s=>{ s.hostId=nx.id; }, `${S.me} left — ${nx.name} is the host now`); setTimeout(()=>{ room.leave(); S.menu="home"; renderScreen(); toast(`You left — ${nx.name} is the host now`); },600); return; } }
   room.leave(); S.menu="home"; renderScreen(); toast("You left the lobby"); }
 function closeLobby(){ if(!isHost()) return; commit(s=>{ s.closedAt=Date.now(); }, `${S.me} closed the lobby`); setTimeout(()=>{ room.leave(); S.menu="home"; renderScreen(); toast("Lobby closed"); },600); }
@@ -8729,24 +8861,55 @@ function howToPlay(){ modalOn(); const box=document.getElementById("rollbox");
 function shell(inner){ return `<div class="mm"><div class="mm-bg" aria-hidden="true"></div><div class="mm-wrap">${inner}</div></div>`; }
 function topbar(back,kicker,title,right){ return `<div class="mm-top"><button class="mm-back" id="${back}" aria-label="Back">${IC.back}</button><div style="flex:1;min-width:0"><div class="mm-h" style="margin:0">${kicker}</div><h1 class="mm-pageh">${title}</h1></div>${right||""}</div>`; }
 
-const BOARD_ART=(()=>{ const tiles=[], N=6, W=74, H=43; const iso=(i,j)=>[ (j-i)*W/2, (i+j)*H/2 ];
-  const path=new Set(["5,1","4,1","3,1","3,2","3,3","2,3"]), wall=new Set(["1,1","1,2","4,4","4,5"]), cone=new Set(["1,4","2,4","2,5","0,4","0,5"]);
-  for(let i=0;i<N;i++) for(let j=0;j<N;j++){ const [x,y]=iso(i,j), k=i+","+j; const top=`M${x} ${y} l${W/2} ${H/2} l${-W/2} ${H/2} l${-W/2} ${-H/2}Z`;
-    const fill=wall.has(k)?"#1c232c":path.has(k)?"rgba(52,211,153,.30)":cone.has(k)?"rgba(245,180,74,.22)":((i+j)%2?"#141a21":"#171e26");
-    tiles.push(`<path d="${top}" fill="${fill}" stroke="#26303b" stroke-width="1.2"/>`);
-    if(wall.has(k)) tiles.push(`<path d="M${x-W/2} ${y+H/2} l${W/2} ${H/2} l0 -26 l${-W/2} ${-H/2}Z" fill="#11161c"/><path d="M${x} ${y+H} l${W/2} ${-H/2} l0 -26 l${-W/2} ${H/2}Z" fill="#0d1217"/><path d="M${x} ${y-26} l${W/2} ${H/2} l${-W/2} ${H/2} l${-W/2} ${-H/2}Z" fill="#252e39" stroke="#33404d" stroke-width="1"/>`); }
-  const tok=(i,j,letter,col)=>{ const [x,y]=iso(i,j); const cy=y+H/2; return `<g><ellipse cx="${x}" cy="${cy+6}" rx="22" ry="9" fill="rgba(0,0,0,.45)"/><rect x="${x-17}" y="${cy-30}" width="34" height="34" rx="17" fill="${col}"/><circle cx="${x}" cy="${cy-30}" r="17" fill="${col}" stroke="rgba(255,255,255,.35)" stroke-width="2"/><text x="${x}" y="${cy-24}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="17" fill="#fff">${letter}</text></g>`; };
-  const guard=(i,j)=>{ const [x,y]=iso(i,j); const cy=y+H/2; return `<g><ellipse cx="${x}" cy="${cy+6}" rx="20" ry="8" fill="rgba(0,0,0,.45)"/><path d="M${x-14} ${cy+2} L${x-9} ${cy-26} L${x+9} ${cy-26} L${x+14} ${cy+2}Z" fill="#c9524a"/><circle cx="${x}" cy="${cy-34}" r="11" fill="#e0645b" stroke="rgba(255,255,255,.3)" stroke-width="2"/></g>`; };
-  const [dx,dy]=iso(5,4), die=`<g transform="translate(${dx+6} ${dy-6}) rotate(-14)"><rect x="-22" y="-22" width="44" height="44" rx="10" fill="#f4f6f8" stroke="rgba(0,0,0,.25)"/>${[[-10,-10],[10,-10],[0,0],[-10,10],[10,10]].map(([a,b_])=>`<circle cx="${a}" cy="${b_}" r="4.2" fill="#0f141a"/>`).join("")}</g>`;
-  return `<svg class="mm-art" viewBox="-250 -70 500 360" role="img" aria-label="A game board with two player pieces, a guard and a die"><defs><radialGradient id="mmglow" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="rgba(52,211,153,.18)"/><stop offset="1" stop-color="rgba(52,211,153,0)"/></radialGradient></defs>
-    <ellipse cx="0" cy="140" rx="260" ry="150" fill="url(#mmglow)"/>${tiles.join("")}${guard(1,5)}${tok(3,3,"M","#c2408a")}${tok(4,1,"S","#2f6fd1")}${die}</svg>`; })();
+const BOARD_ART=(()=>{ const R=9, C=11, W=60, H=30, ox=R*W/2+20, oy=60;
+  const iso=(r,c,z=0)=>[ox+(c-r)*W/2, oy+(c+r)*H/2-z];
+  // my own map: '.' floor, '#' crate stack, 'W' wall block, 'x' gap, 'E' lift pad, 'P' patrol path
+  const M=["xxx..PPPP..","xx...P##P..","x....P..P.#","..##.PPPP..","..##.......","WWW...W.WWW","...........","..E..##....","........#.."];
+  const H_=(ch)=>ch==="#"?30:ch==="W"?44:0, out=[], tops=[];
+  const face=(pts,fill,stroke)=>`<path d="M${pts.map(p=>p.join(" ")).join(" L")}Z" fill="${fill}" stroke="${stroke||"#0a0d10"}" stroke-width="1"/>`;
+  for(let s=0;s<R+C;s++) for(let r=0;r<R;r++){ const c=s-r; if(c<0||c>=C) continue; const ch=M[r][c]; if(ch==="x") continue; const h=H_(ch);
+    const A=iso(r,c,h),B=iso(r,c+1,h),Cc=iso(r+1,c+1,h),D=iso(r+1,c,h), b1=iso(r,c+1),b2=iso(r+1,c+1),b3=iso(r+1,c);
+    const base=ch==="E"?"#123b2e":ch==="P"?"#17231f":((r+c)%2?"#151b21":"#181f26");
+    if(h){ const top=ch==="#"?"#6b5434":"#2a333d", left=ch==="#"?"#4e3c24":"#1b2229", right=ch==="#"?"#5c4729":"#222a33";
+      out.push(face([D,Cc,b2,b3],left)); out.push(face([Cc,B,b1,b2],right)); out.push(face([A,B,Cc,D],top));
+      if(ch==="#"){ out.push(`<path d="M${(A[0]+D[0])/2} ${(A[1]+D[1])/2} L${(B[0]+Cc[0])/2} ${(B[1]+Cc[1])/2}" stroke="#3b2d1a" stroke-width="1.5"/>`); out.push(`<path d="M${D[0]} ${D[1]+8} L${Cc[0]} ${Cc[1]+8} M${D[0]} ${D[1]+18} L${Cc[0]} ${Cc[1]+18}" stroke="#3a2c19" stroke-width="1.2" opacity=".8"/>`); }
+      else out.push(`<path d="M${A[0]} ${A[1]} L${B[0]} ${B[1]}" stroke="#3f4b57" stroke-width="1.4"/>`); }
+    else { out.push(face([A,B,Cc,D],base,"#222b34")); if(ch==="E") out.push(`<path d="M${A[0]} ${A[1]+4} L${B[0]-6} ${B[1]+1} L${Cc[0]} ${Cc[1]-4} L${D[0]+6} ${D[1]-1}Z" fill="none" stroke="#34d399" stroke-width="2" opacity=".9"><animate attributeName="opacity" values=".35;1;.35" dur="2.4s" repeatCount="indefinite"/></path>`); } }
+  // patrol route
+  const pth=[[0,5],[0,8],[3,8],[3,5],[0,5]].map(([r,c])=>iso(r+.5,c+.5)); const route=`<path d="M${pth.map(p=>p.join(" ")).join(" L")}" fill="none" stroke="#f2c94c" stroke-width="2" stroke-dasharray="6 7" opacity=".55"><animate attributeName="stroke-dashoffset" from="0" to="-26" dur="1.4s" repeatCount="indefinite"/></path>`;
+  // vision cones
+  const cone=(r,c,dr,dc,len,dur,id)=>{ const p0=iso(r+.5,c+.5,2), pr=-dc, pc=dr, a=iso(r+.5+dr*len+pr*1.3,c+.5+dc*len+pc*1.3,2), b=iso(r+.5+dr*len-pr*1.3,c+.5+dc*len-pc*1.3,2);
+    return `<defs><radialGradient id="${id}" cx="${p0[0]}" cy="${p0[1]}" r="${len*W*.7}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff5a4e" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a4e" stop-opacity="0"/></radialGradient></defs><path d="M${p0.join(" ")} L${a.join(" ")} L${b.join(" ")}Z" fill="url(#${id})"><animate attributeName="opacity" values=".55;1;.55" dur="${dur}s" repeatCount="indefinite"/></path>`; };
+  // pawns
+  const pawn=(r,c,col,dark,label,bob)=>{ const [x,y]=iso(r+.5,c+.5); return `<g><ellipse cx="${x}" cy="${y+2}" rx="15" ry="7" fill="#000" opacity=".45"/><g>${bob?`<animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="${bob}s" repeatCount="indefinite"/>`:""}
+    <path d="M${x-11} ${y} Q${x-12} ${y-20} ${x-6} ${y-26} L${x+6} ${y-26} Q${x+12} ${y-20} ${x+11} ${y} Z" fill="${dark}"/><path d="M${x-11} ${y} Q${x-12} ${y-20} ${x-6} ${y-26} L${x} ${y-26} L${x} ${y+1}Z" fill="${col}"/>
+    <circle cx="${x}" cy="${y-34}" r="11" fill="${col}" stroke="${dark}" stroke-width="2"/><circle cx="${x-4}" cy="${y-38}" r="3" fill="#fff" opacity=".45"/>${label?`<text x="${x}" y="${y-30}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="900" font-size="12" fill="#fff">${label}</text>`:""}</g></g>`; };
+  const chip=(r,c,t)=>{ const [x,y]=iso(r+.5,c+.5); return `<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="2.2s" repeatCount="indefinite"/><path d="M${x} ${y-24} l13 7 l-13 7 l-13 -7Z" fill="#f2c94c" stroke="#5a4510"/><text x="${x}" y="${y-13.5}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="900" font-size="10" fill="#2a2006">${t}</text></g>`; };
+  const scan=`<g opacity=".18"><rect x="0" y="-40" width="${ox*2+40}" height="40" fill="url(#bgt-scan)"><animate attributeName="y" values="-40;${oy+(R+C)*H/2+40}" dur="5s" repeatCount="indefinite"/></rect></g>`;
+  const w=ox*2+40, h=oy+(R+C)*H/2+30;
+  return `<svg class="mm-art" viewBox="0 0 ${w} ${h}" role="img" aria-label="An isometric mission board with guards on patrol"><defs><linearGradient id="bgt-scan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399" stop-opacity="0"/><stop offset="1" stop-color="#34d399" stop-opacity=".9"/></linearGradient>
+    <radialGradient id="bgt-glow" cx="50%" cy="55%" r="55%"><stop offset="0" stop-color="#34d399" stop-opacity=".14"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="${w/2}" cy="${h*.56}" rx="${w*.52}" ry="${h*.42}" fill="url(#bgt-glow)"/>
+    ${out.join("")}${route}${cone(0,6,1,0,3,2.6,"bgc1")}${cone(6,9,0,-1,3.2,3.1,"bgc2")}
+    ${chip(4,8,"A")}${pawn(0,6,"#e0574c","#7a221c","",0)}${pawn(6,9,"#e0574c","#7a221c","",0)}${pawn(7,1,"#3d8ee6","#173e6e","S",2.6)}</svg>`; })();
+
+/* title art: Stage 1 as it's set up for the mission, tilted into an isometric view (the app's own Stage 1 board picture + its starting pieces) */
+function coverArt(){ const k="stage1", L=LAYOUTS[k]; if(!L||!(typeof BUILT_BG!=="undefined"&&BUILT_BG[k])) return BOARD_ART;
+  const rows=L.map.length, cols=L.map[0].length, D=[[0,-1],[1,0],[0,1],[-1,0]];
+  const toks=(L.pieces||[]).map(p=>{ const T=TYPES[p.type]||{}, left=(p.c+.5)/cols*100, top=(p.r+.5)/rows*100;
+    if(T.kind==="guard"||p.type==="guard"){ const d=D[(p.facing??2)%4], ang=Math.atan2(d[1],d[0])*180/Math.PI;
+      return `<span class="cv-cone" style="left:${left}%;top:${top}%;transform:translate(0,-50%) rotate(${ang}deg)"></span><span class="cv-tok guard" style="left:${left}%;top:${top}%"><i></i></span>`; }
+    if(T.kind==="player") return `<span class="cv-tok player" style="left:${left}%;top:${top}%;--c:${T.color}"><i>${E(T.short)}</i></span>`;
+    if(p.type==="event") return `<span class="cv-tok event" style="left:${left}%;top:${top}%"><i>${E(p.label||"!")}</i></span>`;
+    return ""; }).join("");
+  return `<div class="cv-wrap" role="img" aria-label="Stage 1 set up for the mission"><div class="cv-glow"></div><div class="cv-board" style="--cols:${cols};--rows:${rows};aspect-ratio:${cols}/${rows};background-image:url(${BUILT_BG[k]})"><div class="cv-grid"></div>${toks}</div></div>`; }
 function renderHome(){ const inv=S.invites[0], live=inRoom(); let saved=null; try{ saved=JSON.parse(loadLS("st-room")||"null"); }catch(e){}
   const named=loadLS("st-named")||(S.me&&S.me!=="Player"&&loadLS("st-name"));
   const side=!named?`<div class="mm-card mm-floatcard"><div class="mm-h">WELCOME</div><div style="margin-bottom:10px;line-height:1.45">Pick the name friends will see. It's saved on this device, so you only do this once.</div>
         <div class="mm-joinrow"><label class="sr" for="mm-firstname">Your name</label><input class="mm-input wide" id="mm-firstname" maxlength="20" placeholder="Your name" value="${S.me&&S.me!=="Player"?E(S.me):""}"><button class="mm-btn prim small" id="mm-namego"><span class="lbl">SAVE</span></button></div></div>`
       :!live&&saved&&saved.code?`<div class="mm-card mm-floatcard"><div class="mm-h">LAST LOBBY</div><div style="margin-bottom:12px;line-height:1.45">You were in lobby <b class="code">${E(saved.code)}</b>. Rejoin it as a player, or forget it.</div>
         <div class="mm-grid2"><button class="mm-btn prim small" id="mm-rejoin"><span class="lbl">REJOIN</span></button><button class="mm-btn ghost small" id="mm-forget"><span class="lbl">FORGET</span></button></div></div>`
-      :live?`<div class="mm-card mm-floatcard"><div class="mm-h">${isHost()?"YOUR LOBBY IS STILL OPEN":"YOU'RE STILL IN A LOBBY"}</div><div style="margin-bottom:12px;line-height:1.45">${isHost()?`Lobby <b class="code">${E(room.code)}</b> is open — friends are still connected.`:`You're connected to <b>${E(hostName())}</b>'s lobby <b class="code">${E(room.code)}</b>.`}</div>
+      :false?`<div class="mm-card mm-floatcard"><div class="mm-h">${isHost()?"YOUR LOBBY IS STILL OPEN":"YOU'RE STILL IN A LOBBY"}</div><div style="margin-bottom:12px;line-height:1.45">${isHost()?`Lobby <b class="code">${E(room.code)}</b> is open — friends are still connected.`:`You're connected to <b>${E(hostName())}</b>'s lobby <b class="code">${E(room.code)}</b>.`}</div>
         <div class="mm-grid2"><button class="mm-btn prim small" id="mm-return"><span class="lbl">RETURN</span></button><button class="mm-btn ghost small" id="mm-leaveroom"><span class="lbl">${isHost()?"CLOSE LOBBY":"LEAVE"}</span></button></div></div>`
       :inv?`<div class="mm-card mm-invite mm-floatcard"><div class="mm-h">INVITE WAITING</div><div style="margin-bottom:12px;line-height:1.45"><b>${E(inv.name||"A friend")}</b> invited you to their lobby <b class="code">${E(inv.code)}</b>.</div>
         <div class="mm-grid2"><button class="mm-btn amber" data-invjoin="${E(inv.code)}">JOIN</button><button class="mm-btn ghost" data-invx="${E(inv.code)}">LATER</button></div></div>`:"";
@@ -8760,7 +8923,7 @@ function renderHome(){ const inv=S.invites[0], live=inRoom(); let saved=null; tr
       <div class="mm-grid2"><button class="mm-btn ghost" id="mm-how">${IC.help}<span class="lbl">HOW TO PLAY</span></button><button class="mm-btn ghost" id="mm-set">${IC.gear}<span class="lbl">SETTINGS</span></button></div>
       ${S.canInstall?`<button class="mm-btn ghost" id="mm-install">${IC.up}<span class="lbl">INSTALL APP</span></button>`:""}
     </div></div>
-    <div class="mm-heroR">${BOARD_ART}${side}</div></div>
+    <div class="mm-heroR">${coverArt()}${side}</div></div>
     <div class="mm-foot"><label class="mm-name">👤 Playing as <input id="mm-name" value="${E(S.me)}" maxlength="20" aria-label="Your name"> <span class="mm-muted" style="display:inline">✎ tap to change</span></label><span>v${APP_VERSION} · fan-made companion app</span></div>`); }
 function syncCard(){ const code=devSync.load(), st=devSync.status;
   if(code) return `<div class="mm-card sync-card on"><div class="mm-h">☁️ SYNCED ACROSS DEVICES</div>
@@ -8869,10 +9032,14 @@ function playerMenu(id){ const R=roster(), i=R.findIndex(r=>r.id===id), r=R[i]; 
 
 function missionPicker(camp){ const tab=S.lbTab||"story", list=tab==="vr"?VR_MISSIONS:CAMPAIGN, k=lbKey();
   return `<div class="lb-picker" role="dialog" aria-label="Choose a mission"><div class="lb-pickhead"><div class="mm-h" style="margin:0">CHOOSE A MISSION</div>
-      <div class="lb-tabs" role="tablist"><button class="lb-tab ${tab==="story"?"on":""}" role="tab" aria-selected="${tab==="story"}" data-lbtab="story">${camp.kind==="tanker"?"🚢 TANKER":"🎖 CAMPAIGN"}</button><button class="lb-tab ${tab==="vr"?"on":""}" role="tab" aria-selected="${tab==="vr"}" data-lbtab="vr">🕶 VR MISSIONS</button></div>
+      <div class="lb-tabs" role="tablist"><button class="lb-tab ${tab==="story"?"on":""}" role="tab" aria-selected="${tab==="story"}" data-lbtab="story">${camp.kind==="tanker"?"🚢 TANKER":"🎖 CAMPAIGN"}</button><button class="lb-tab ${tab==="vr"?"on":""}" role="tab" aria-selected="${tab==="vr"}" data-lbtab="vr">🕶 VR MISSIONS</button><button class="lb-tab ${tab==="sealed"?"on":""}" role="tab" aria-selected="${tab==="sealed"}" data-lbtab="sealed">🔐 SEALED${SEALED.waiting().length?` · ${SEALED.waiting().length}`:""}</button></div>
       <button class="mm-iconbtn" id="lb-pickx" aria-label="Close">✕</button></div>
-    <div class="lb-mgrid">${list.map((key_,i)=>{ const LL=LAYOUTS[key_]; if(!LL) return ""; const open=tab==="vr"||(camp.unlocked||[]).includes(key_), bb=(camp.best||{})[key_], done=bb&&bb.result==="cleared";
-        return `<button class="lb-mcard ${key_===k?"on":""} ${open?"":"locked"}" ${open?`data-mpick="${E(key_)}"`:"disabled"} data-thumb="${open?E(key_):""}"><span class="lb-mthumb"></span><span class="lb-mtxt"><span class="lb-mnum">${tab==="vr"?"VR":String(i+1).padStart(2,"0")}</span><b>${E(LL.name)}</b><span class="mm-muted">${open?(done?"✓ Cleared":"Not cleared yet"):"🔒 Clear the previous mission"}</span></span></button>`; }).join("")}</div></div>`; }
+    ${tab==="sealed"?sealedTab():`<div class="lb-mgrid">${list.map((key_,i)=>{ const LL=LAYOUTS[key_]; if(!LL) return ""; const open=tab==="vr"||(camp.unlocked||[]).includes(key_), bb=(camp.best||{})[key_], done=bb&&bb.result==="cleared";
+        return `<button class="lb-mcard ${key_===k?"on":""} ${open?"":"locked"}" ${open?`data-mpick="${E(key_)}"`:"disabled"} data-thumb="${open?E(key_):""}"><span class="lb-mthumb"></span><span class="lb-mtxt"><span class="lb-mnum">${tab==="vr"?"VR":String(i+1).padStart(2,"0")}</span><b>${E(LL.name)}</b><span class="mm-muted">${open?(done?"✓ Cleared":bb?"✖ Not cleared yet":"New mission"):"🔒 Clear the previous mission"}</span>${open&&bb?`<span class="lb-mbest">Best: ${bb.rounds} rounds · spotted ${(bb.stats||{}).spotted||0}×</span>`:""}${tab==="vr"?(()=>{ const bs=Object.keys(VR_BOSSES).filter(x=>(camp.earned||[]).includes("vrb_"+x)); return bs.length?`<span class="lb-mbest">Bosses beaten: ${E(bs.map(x=>VR_BOSSES[x].name).join(", "))}</span>`:""; })():""}</span></button>`; }).join("")}</div>`}</div>`; }
+function sealedTab(){ return `<div class="lb-sealed">${SEALED.waiting().length?`<div class="lb-mgrid">${SEALED.waiting().map(id=>{ const o=SEALED.blobs[id]; return `<button class="lb-mcard locked sealed" data-unseal="${E(id)}"><span class="lb-mthumb seal">🔐</span><span class="lb-mtxt"><span class="lb-mnum">SEALED</span><b>${E(o.title||"Sealed mission")}</b><span class="mm-muted">Tap and enter the password</span></span></button>`; }).join("")}</div>`:`<p class="mm-muted" style="margin:4px 0 12px">No sealed missions yet. Unsealed ones join the campaign list in order.</p>`}
+  <div class="mm-h" style="margin:14px 0 8px">ADD A SEALED MISSION</div><p class="mm-muted" style="margin:0 0 10px">Paste the block you got when the mission was built. It stays locked until someone enters its password.</p>
+  <textarea id="sl-in2" class="mm-input" rows="3" style="width:100%;box-sizing:border-box;font-family:ui-monospace,monospace;font-size:12px" placeholder='{"id":"…","ct":"…"}'></textarea>
+  <div style="margin-top:10px"><button class="mm-btn small prim" id="sl-add2"><span class="lbl">🔐 ADD SEALED MISSION</span></button></div></div>`; }
 
 /* ===== v11.8 original pixel-art operative portraits (Claude's own designs) ===== */
 const PIX_OPS={
@@ -8977,6 +9144,48 @@ const devSync={ code:null, key:null, base:null, clients:[], seen:{}, timer:null,
 setTimeout(()=>{ try{ const q=new URLSearchParams(location.search).get("sync"); if(q){ devSync.link(q); const u=new URL(location.href); u.searchParams.delete("sync"); history.replaceState(null,"",u); } else devSync.start(); }catch(e){} },1500);
 window.bgtSync=devSync;
 
+/* ===== v11.16 stage pictures: the mission's starting zone, set up, with grid lines =====
+   Built from this app's own board picture for the stage, cropped to the starting zone, with the pieces drawn on top. */
+const THUMB={cache:{},wait:{}};
+function startZoneOf(L){ const rows=L.map.length, pl=(L.pieces||[]).find(p=>TYPES[p.type]&&TYPES[p.type].kind==="player");
+  if(L.zones&&L.zones.length&&pl){ const z=L.zones.find(z=>pl.r>=z.r0&&pl.r<=z.r1); if(z) return [z.r0,z.r1]; }
+  return [0,rows-1]; }
+function stageThumb(k){ if(THUMB.cache[k]) return Promise.resolve(THUMB.cache[k]); if(THUMB.wait[k]) return THUMB.wait[k];
+  const L=LAYOUTS[k]; if(!L||!L.map) return Promise.resolve(null);
+  return THUMB.wait[k]=new Promise(res=>{ const rows=L.map.length, cols=L.map[0].length, [r0,r1]=startZoneOf(L), zr=r1-r0+1, CS=40;
+    const cv=document.createElement("canvas"); cv.width=cols*CS; cv.height=zr*CS; const c=cv.getContext("2d");
+    const draw=img=>{ c.fillStyle="#0d1114"; c.fillRect(0,0,cv.width,cv.height);
+      if(img){ const sh=img.height/rows; c.drawImage(img,0,r0*sh,img.width,zr*sh,0,0,cv.width,cv.height); }
+      for(let r=r0;r<=r1;r++) for(let x=0;x<cols;x++){ const ch=L.map[r][x], t=CHAR[ch]; const y=(r-r0)*CS, xx=x*CS;
+        if(t==="void"){ c.fillStyle=img?"rgba(5,7,9,.62)":"#07090b"; c.fillRect(xx,y,CS,CS); }
+        else if(!img){ c.fillStyle=t==="obstacle"?"#2b333b":t==="elevator"?"#1d4b3b":"#161c21"; c.fillRect(xx,y,CS,CS); } }
+      // grid
+      c.strokeStyle="rgba(255,255,255,.22)"; c.lineWidth=1; c.beginPath();
+      for(let x=0;x<=cols;x++){ c.moveTo(x*CS+.5,0); c.lineTo(x*CS+.5,cv.height); } for(let y=0;y<=zr;y++){ c.moveTo(0,y*CS+.5); c.lineTo(cv.width,y*CS+.5); } c.stroke();
+      // walls
+      c.strokeStyle="#e8edf2"; c.lineWidth=4; c.lineCap="round";
+      (L.walls||[]).forEach(w=>{ const m=/^([hv]):(\d+),(\d+)/.exec(w); if(!m) return; const r=+m[2], x=+m[3]; c.beginPath();
+        if(m[1]==="h"){ if(r<r0||r>r1+1) return; const y=(r-r0)*CS; c.moveTo(x*CS,y); c.lineTo(x*CS+CS,y); } else { if(r<r0||r>r1) return; const y=(r-r0)*CS; c.moveTo(x*CS,y); c.lineTo(x*CS,y+CS); } c.stroke(); });
+      // pieces
+      const D=[[0,-1],[1,0],[0,1],[-1,0]];
+      (L.pieces||[]).filter(p=>p.r>=r0&&p.r<=r1).forEach(p=>{ const T=TYPES[p.type]||{}, cx=p.c*CS+CS/2, cy=(p.r-r0)*CS+CS/2;
+        if(T.kind==="guard"||p.type==="guard"){ const d=D[(p.facing??2)%4]; const g=c.createLinearGradient(cx,cy,cx+d[0]*CS*2.6,cy+d[1]*CS*2.6); g.addColorStop(0,"rgba(255,80,70,.45)"); g.addColorStop(1,"rgba(255,80,70,0)");
+          c.fillStyle=g; c.beginPath(); c.moveTo(cx,cy); const px=-d[1], py=d[0]; c.lineTo(cx+d[0]*CS*2.6+px*CS*1.1,cy+d[1]*CS*2.6+py*CS*1.1); c.lineTo(cx+d[0]*CS*2.6-px*CS*1.1,cy+d[1]*CS*2.6-py*CS*1.1); c.closePath(); c.fill();
+          c.fillStyle="#d8453b"; c.strokeStyle="#0b0d10"; c.lineWidth=3; c.beginPath(); c.arc(cx,cy,CS*.34,0,7); c.fill(); c.stroke();
+          c.fillStyle="#fff"; c.beginPath(); c.arc(cx+d[0]*CS*.2,cy+d[1]*CS*.2,CS*.09,0,7); c.fill(); return; }
+        if(T.kind==="player"){ c.fillStyle=T.color||"#3d8ee6"; c.strokeStyle="#0b0d10"; c.lineWidth=3; c.beginPath(); c.arc(cx,cy,CS*.38,0,7); c.fill(); c.stroke();
+          c.fillStyle="#fff"; c.font=`800 ${CS*.42}px Inter,system-ui,sans-serif`; c.textAlign="center"; c.textBaseline="middle"; c.fillText(T.short||"?",cx,cy+1); return; }
+        if(p.type==="event"){ c.fillStyle="#f2c94c"; c.strokeStyle="#0b0d10"; c.lineWidth=3; const s=CS*.62; c.beginPath(); c.roundRect?c.roundRect(cx-s/2,cy-s/2,s,s,6):c.rect(cx-s/2,cy-s/2,s,s); c.fill(); c.stroke();
+          c.fillStyle="#1a1405"; c.font=`900 ${CS*.38}px Inter,system-ui,sans-serif`; c.textAlign="center"; c.textBaseline="middle"; c.fillText(p.label||"!",cx,cy+1); return; }
+        c.fillStyle="rgba(255,255,255,.55)"; c.beginPath(); c.arc(cx,cy,CS*.16,0,7); c.fill(); });
+      let u=null; try{ u=cv.toDataURL("image/jpeg",.82); }catch(e){} THUMB.cache[k]=u; res(u); };
+    const src=typeof BUILT_BG!=="undefined"&&BUILT_BG[k]; if(src){ const im=new Image(); im.onload=()=>draw(im); im.onerror=()=>draw(null); im.src=src; } else draw(null); }); }
+function applyThumbs(root){ const put=(el,k)=>{ const L=LAYOUTS[k]; if(!el) return; if(!(typeof BUILT_BG!=="undefined"&&BUILT_BG[k])){ el.classList.add("nomap"); return; }
+    el.style.backgroundImage=`url(${BUILT_BG[k]})`; el.classList.remove("nomap"); if(L&&L.map){ const [r0,r1]=startZoneOf(L), rows=L.map.length, mid=(r0+r1+1)/2/rows; el.style.backgroundPosition=`center ${Math.round(Math.min(100,Math.max(0,(mid-.5)*2*50+50)))}%`; } };
+  (root||document).querySelectorAll("[data-thumb]").forEach(t=>{ const k=t.dataset.thumb; put(t.querySelector(".lb-mthumb"),k); });
+  put((root||document).querySelector(".lb-map"),lbKey()); }
+
+
 function renderLobby(){ const camp=S.st.camp, guest=inRoom()&&!isHost();
   if(guest&&!S.gotRemote) return shell(topbar("lb-leave","JOINING",`Connecting to ${E(room.code||"")}…`)+`<div class="mm-card" style="max-width:640px"><div class="mm-big">📡 Hang tight</div><p class="mm-muted">Finding your friend's lobby. If this takes more than a few seconds, check the code with them or ask for the invite link again.</p><div class="lb-pulse" aria-hidden="true"></div></div>`);
   if(!camp) return shell(topbar("lb-leave","LOBBY",guest?`${E(hostName())}'s lobby`:"Lobby")+`<div class="mm-card" style="max-width:640px"><div class="mm-big">${guest?"Waiting for the host":"No save picked"}</div><p class="mm-muted">${guest?`${E(hostName())} is picking a save. The lobby fills in by itself.`:"Pick a save first."}</p>${guest?"":`<button class="mm-btn prim" id="lb-pick"><span class="lbl">CHOOSE A SAVE</span>${IC.go}</button>`}</div>`);
@@ -9008,17 +9217,19 @@ function renderLobby(){ const camp=S.st.camp, guest=inRoom()&&!isHost();
       <div class="lbx-title"><span class="mm-h" style="margin:0">${guest?`${E(hostName()).toUpperCase()}'S LOBBY`:"YOUR LOBBY"}</span>
         ${host?`<button class="lbx-save" id="lb-save" title="Change save">📂 ${E(camp.name)} <span>▾</span></button>`:`<span class="lbx-save ro">📂 ${E(camp.name)}</span>`}</div>
       ${inRoom()?`<div class="lbx-party"><span class="lbx-code"><span class="mm-muted">CODE</span><b>${E(room.code)}</b><button class="mm-iconbtn small" id="lb-copy" aria-label="Copy lobby code">${IC.copy}</button></span>
-        ${host?`<select id="lb-pvsel" class="mm-select lbx-pv" aria-label="Lobby visibility">${["open","invite","closed"].map(x=>`<option value="${x}" ${pv===x?"selected":""}>${pvLab[x]}</option>`).join("")}</select>`:`<span class="lb-pvtag">${pvLab[pv]}</span>`}
+        ${(()=>{ const PV={open:["🌐","Open","Anyone with the code can join"],invite:["✉️","Invite only","Only people you invite can join"],closed:["🔒","Closed","Nobody new can join"]}, cur=PV[pv]||PV.open;
+  return `<div class="pvdd ${host?"":"ro"} ${S.pvOpen?"open":""} pv-${pv}"><button class="pvdd-btn" id="pv-btn" ${host?"":"disabled"} aria-haspopup="listbox" aria-expanded="${!!S.pvOpen}" aria-label="Who can join: ${cur[1]}"><span class="pvdd-ic">${cur[0]}</span><span class="pvdd-lab">${cur[1]}</span>${host?`<svg class="pvdd-chev" viewBox="0 0 12 12" width="12" height="12"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`:""}</button>
+    ${host&&S.pvOpen?`<div class="pvdd-menu" role="listbox">${Object.entries(PV).map(([x,[ic,lab,tip]])=>`<button class="pvdd-opt ${pv===x?"sel":""} pv-${x}" role="option" aria-selected="${pv===x}" data-pv2="${x}"><span class="pvdd-ic">${ic}</span><span><b>${lab}</b><small>${tip}</small></span>${pv===x?`<span class="pvdd-tick">✓</span>`:""}</button>`).join("")}</div>`:""}</div>`; })()}
         <button class="mm-btn small prim" id="lb-invite" ${pv==="closed"?"disabled":""}><span class="lbl">👥 INVITE</span></button></div>`:`<button class="mm-btn small prim" id="lb-host"><span class="lbl">🌐 OPEN LOBBY ONLINE</span></button>`}
     </div>${ver}
     <div class="lbx-main">
       <div class="lbx-mission"><div class="lbx-mapcard"><div class="lb-map" role="img" aria-label="${E(L.name)} map"></div></div><span class="mm-h" style="margin:0">${kind}${b?` · ${b.result==="cleared"?"✓ CLEARED":"NOT CLEARED YET"}`:" · NEW"}</span>
         <div class="lbx-stage">${E(L.name)}</div>
         <p class="lbx-goal">🎯 ${E((WIN[k]||{}).how||L.note||"")}</p>
-        ${host?`<button class="mm-btn small" id="lb-change"><span class="lbl">🗺 CHANGE STAGE</span></button>`:`<span class="mm-muted">${E(hostName())} picks the stage</span>`}</div>
+        <div class="lbx-mbtns">${host?`<button class="mm-btn small" id="lb-change"><span class="lbl">🗺 CHANGE STAGE</span></button>`:`<span class="mm-muted">${E(hostName())} picks the stage</span>`}<button class="mm-btn small ghost" id="lb-mem"><span class="lbl">🎒 MEMORY BOX</span></button></div></div>
       <div class="lbx-squad"><div class="lbx-sqhead"><span class="mm-h" style="margin:0">👥 SQUAD</span><span class="mm-muted">${inRoom()?`${readyCount}/${players.length} ready`:`${players.length} playing`}</span></div>${squad}${picker}</div>
     </div>
-    <div class="lbx-foot"><div class="lbx-footin"><div class="lbx-footl"><button class="mm-btn small ghost" id="lb-leave"><span class="lbl">🚪 LEAVE</span></button></div>
+    <div class="lbx-foot"><div class="lbx-footin"><div class="lbx-footl"><button class="mm-btn small ghost" id="lb-leave"><span class="lbl">← BACK TO MENU</span></button></div>
       <div class="lbx-go"><span class="lbx-status">${status}</span>${go}</div></div></div>
   </div>${S.lbPicker&&host?missionPicker(camp):""}</div>`; }
 
@@ -9058,7 +9269,7 @@ function renderBriefing2_(){ const camp=S.st.camp, k=(S.st.brief&&S.st.brief.key
         <div class="lo-list" id="bf-lo">${loadoutInner(k)}</div></section>
     </div>
     <div class="lbx-foot"><div class="lbx-footin"><div class="lbx-footl"><button class="mm-btn small ghost" id="bf-back" ${host?"":"disabled"}><span class="lbl">←<span class="hide-ph"> BACK TO LOBBY</span></span></button></div>
-      <div class="lbx-tools">${mf?`<button class="mm-btn small ghost bf-tool" data-mfbrief="${E(k)}" title="Mission briefing · copy for AI"><span class="lbl">📋 <span class="hide-ph">MISSION </span>BRIEFING<span class="hide-ph"> · 🤖 COPY FOR AI</span></span></button>`:""}${VR_BRIEFS[k]?`<button class="mm-btn small ghost bf-tool" data-vrbrief="${E(k)}" title="Mission briefing · copy for AI"><span class="lbl">📋 <span class="hide-ph">MISSION </span>BRIEFING<span class="hide-ph"> · 🤖 COPY FOR AI</span></span></button>`:""}<button class="mm-btn small ghost bf-tool" id="bf-mem"><span class="lbl">🎒 MEMORY<span class="hide-ph"> BOX</span></span></button></div>
+      <div class="lbx-tools">${mf?`<button class="mm-btn small ghost bf-tool" data-mfbrief="${E(k)}" title="Copies the mission briefing for your AI helper"><span class="lbl">🤖 <span class="hide-ph">COPY </span>BRIEFING FOR AI</span></button>`:""}${VR_BRIEFS[k]?`<button class="mm-btn small ghost bf-tool" data-vrbrief="${E(k)}" title="Copies the mission briefing for your AI helper"><span class="lbl">🤖 <span class="hide-ph">COPY </span>BRIEFING FOR AI</span></button>`:""}<button class="mm-btn small ghost bf-tool" id="bf-mem"><span class="lbl">🎒 MEMORY<span class="hide-ph"> BOX</span></span></button></div>
       <div class="lbx-go">${host?`<span class="lbx-status">${need.length?`${nDone}/${need.length} loadouts confirmed`:"Ready when you are"}</span><button class="mm-btn prim lb-cta" id="bf-start"><span class="lbl">▶ START STAGE</span></button>`:`<span class="lbx-status">${E(hostName())} starts the stage when everyone's set.</span>`}</div></div></div>`); }
 
 /* ---------- loadout panel (opened from the lobby) ---------- */
@@ -9126,14 +9337,19 @@ function bind(el){ const q=s=>el.querySelector(s), on=(s,f)=>{ const b=q(s); if(
   on("#sy-unlink",()=>{ if(S.unlinkArmed){ S.unlinkArmed=false; devSync.unlink(); S.syncShow=false; renderScreen(); return; } S.unlinkArmed=true; q("#sy-unlink").textContent="Tap again to unlink"; setTimeout(()=>{ S.unlinkArmed=false; },4000); });
   on("#sv-del",()=>{ if(S.delArmed!==S.saveSel){ S.delArmed=S.saveSel; renderScreen(); setTimeout(()=>{ if(S.delArmed){ S.delArmed=null; if(S.menu==="saves") renderScreen(); } },4000); return; } S.delArmed=null; deleteCampaign(S.saveSel); S.saveSel=null; S.menu="saves"; renderScreen(); });
   // lobby
-  on("#lb-leave",()=>{ const b=q("#lb-leave"); if(inRoom()&&roster().length>1&&!S.leaveArmed){ S.leaveArmed=1; const l=b.querySelector(".lbl"); if(l) l.textContent=isHost()?"TAP AGAIN — HOST PASSES ON":"TAP AGAIN TO LEAVE"; setTimeout(()=>{ S.leaveArmed=0; if(document.getElementById("lb-leave")) renderScreen(); },3500); return; } S.leaveArmed=0; leaveLobby(); });
+  on("#lb-leave",async()=>{ const others=inRoom()?roster().filter(r=>!r.me).length:0;
+    const ok=await askYesNo("Back to the menu?",`You'll leave this lobby${others?(isHost()?" and the host role passes to the next player":""):" and it closes"}. Your progress is saved.`,"Yes, leave","No, stay");
+    if(ok) leaveLobby(); });
   on("#lb-close",()=>{ const b=q("#lb-close"); if(!S.closeArmed){ S.closeArmed=1; const l=b.querySelector(".lbl"); if(l) l.textContent="TAP AGAIN — EVERYONE OUT"; setTimeout(()=>{ S.closeArmed=0; if(document.getElementById("lb-close")) renderScreen(); },3500); return; } S.closeArmed=0; closeLobby(); });
   all("[data-pv]",b=>setPrivacy(b.dataset.pv));
   on("#lb-lo",loadoutPanel); on("#lb-brief",goBriefing);
   on("#bf-start",()=>startFromLobby()); on("#bf-back",()=>{ if(!isHost()) return guestBlock("go back to the lobby"); commit(s=>{ s.screen="lobby"; }); });
   on("#bf-mem",()=>{ if(!isHost()) return guestBlock("open the Memory Box screen"); setScreen("memory"); });
   { const lo=q("#bf-lo"); if(lo) bindLoadout(lo,null); }
-  { const sl=q("#lb-pvsel"); if(sl) sl.onchange=()=>setPrivacy(sl.value); }
+  on("#lb-mem",()=>{ if(!isHost()) return guestBlock("open the Memory Box screen"); setScreen("memory"); });
+  on("#sl-add2",()=>{ const n=addSealedText(q("#sl-in2").value); toast(n?"Sealed mission added — tap it and enter the password":"That doesn't look like a sealed block."); renderScreen(); });
+  on("#pv-btn",e=>{ S.pvOpen=!S.pvOpen; renderScreen(); });
+  document.querySelectorAll("[data-pv2]").forEach(b=>b.onclick=()=>{ S.pvOpen=false; if(isHost()&&b.dataset.pv2!==((S.st.lobby||{}).privacy||"open")) setPrivacy(b.dataset.pv2); else renderScreen(); });
   all("[data-pmenu]",b=>playerMenu(b.dataset.pmenu));
   all("[data-mv]",b=>{ const [id,d]=b.dataset.mv.split("|"); moveMember(id,+d); });
   on("#lb-pick",()=>{ S.menu="saves"; renderScreen(); });
@@ -9150,9 +9366,9 @@ function bind(el){ const q=s=>el.querySelector(s), on=(s,f)=>{ const b=q(s); if(
   on("#lb-vrb",()=>{ const k=lbKey(), B=VR_BRIEFS[k]; modalOn(); const box=document.getElementById("rollbox"); box.innerHTML=`<div class="rb-title">📡 ${E(LAYOUTS[k].name)}</div><div style="font-style:italic;line-height:1.5">${E(B.text)}</div>${B.note?`<p class="muted">${E(B.note)}</p>`:""}<div class="row" style="margin-top:8px"><button class="sm" id="vb-ai" style="flex:1">🤖 Copy for AI</button><button class="on" id="vb-x" style="flex:1">Close</button></div>`;
     box.style.display="block"; box.querySelector("#vb-ai").onclick=()=>copyText(vrBriefText(k),"VR briefing copied for the AI"); box.querySelector("#vb-x").onclick=()=>{ box.style.display="none"; modalOff(); }; });
   on("#lb-start",startFromLobby); on("#lb-ready",toggleReady);
-  { const m=q(".lb-map"); if(m){ const k=lbKey(); if(BUILT_BG[k]) m.style.backgroundImage=`url(${BUILT_BG[k]})`; else m.classList.add("nomap"); } }
+  applyThumbs(el);
   { const bg=q(".lbx-bg"); if(bg){ const k=(S.st.screen==="briefing"&&S.st.brief&&S.st.brief.key)||lbKey(); if(BUILT_BG[k]) bg.style.backgroundImage=`url(${BUILT_BG[k]})`; } }
-  el.querySelectorAll("[data-thumb]").forEach(t=>{ const k=t.dataset.thumb, th=t.querySelector(".lb-mthumb"); if(k&&BUILT_BG[k]&&th) th.style.backgroundImage=`url(${BUILT_BG[k]})`; else if(th) th.classList.add("nomap"); });
+
 }
 
 
@@ -9274,12 +9490,13 @@ setInterval(checkUpdate,180000); document.addEventListener("visibilitychange",()
 /* ---------- host-only screens for guests ---------- */
 function hostGate(el){ if(!inRoom()||isHost()) return; const k=S.st.screen; if(!["briefing","loadout","report","memory"].includes(k)) return;
   el.querySelectorAll('#b-go,#b-start,#r-next,#r-retry,#r-nextm,#r-undo,[data-go],[data-brief],[data-vrboss],[data-qadd],[data-qx],[data-qup],[data-spect],[data-unspect],[data-unmem],#mem-add').forEach(b=>{ b.disabled=true; b.title=`Only ${hostName()} (the host) can do this`; });
-  const w=el.querySelector(".swrap"); if(w&&!w.querySelector(".lb-guestnote")) w.insertAdjacentHTML("afterbegin",`<div class="lb-guestnote">${E(hostName())} (the host) controls this screen. You can still pick your own gear, read everything and copy it for your AI.</div>`); }
+  const w=el.querySelector(".swrap"); if(w&&!w.querySelector(".lb-guestnote")) w.insertAdjacentHTML("afterbegin",`<div class="lb-guestnote">${hostName()==="the host"?"The host":E(hostName())+" (the host)"} controls this screen. You can still pick your own gear, read everything and copy it for your AI.</div>`); }
 
 /* ---------- renderScreen: menus first, then the lobby, then the old screens ---------- */
 const _rs=renderScreen;
 renderScreen=function(){ const el=document.getElementById("scr"); if(!el) return;
   el.classList.remove("mm-old");
+  if(S.menu==="home"&&inRoom()&&!S.exiting){ leaveLobby(); return; } // the main menu is offline: being here means you've left
   if(S.menu){ el.classList.add("open","mm-on"); el.innerHTML=S.menu==="saves"?renderSaves():renderHome(); bind(el); return; }
   const k=S.st.screen;
   if(k==="lobby"||k==="missions"){ el.classList.add("open","mm-on"); el.innerHTML=renderLobby(); bind(el); if(S.loOpen) drawLoadout(); return; }
@@ -9315,6 +9532,38 @@ if("serviceWorker" in navigator&&location.protocol==="https:") window.addEventLi
 window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); S.installPrompt=e; S.canInstall=true; if(S.menu==="home") renderScreen(); });
 window.addEventListener("appinstalled",()=>{ S.canInstall=false; toast("Boardgame Table installed — open it from your home screen or Start menu"); });
 })();
+/* sealed missions in the stage picker */
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".lb-picker [data-unseal]"); if(!b) return; e.preventDefault(); if(!isHost()) return guestBlock("open a sealed mission"); unsealPrompt(b.dataset.unseal); });
+
+/* autosave: every 45 s while a campaign is open, and whenever the app goes to the background */
+setInterval(()=>{ try{ if(S.st.camp&&!S.campsBroken) saveCamp(); }catch(e){} },45000);
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"){ try{ if(S.st.camp) saveCamp(); }catch(e){} } });
+window.addEventListener("pagehide",()=>{ try{ if(S.st.camp) saveCamp(); }catch(e){} });
+/* ===== v11.16 the turn menu comes back on its own =====
+   Whenever the game moves on (guard turn over, a new round, a review to confirm, the next player's turn) or a
+   square-pick / dialog / dice window finishes, the turn panel reopens — unless you closed it yourself in that same moment. */
+(function(){ let sig=null, hadPick=false, hadModal=false;
+  const tx=document.getElementById("tp-x"); if(tx) tx.addEventListener("click",()=>{ S.tpUserClosed=true; S.tpWant=false; });
+  const blocked=()=>{ if(S.modal>0||S.pickSq||S.drag) return true; if(innerWidth<900&&S.pane) return true;
+    if(document.querySelector(".bgt-ask,.modal-ov,.intel-ov")) return true;
+    const rv=document.getElementById("rollview"); if(rv&&rv.offsetParent&&getComputedStyle(rv).display!=="none"&&getComputedStyle(rv).visibility!=="hidden"&&rv.childElementCount) return true;
+    return false; };
+  setInterval(()=>{ try{
+    const st=S.st; if(S.menu||st.screen!=="play"||st.report||S.builder||S.handMode||!st.pieces) { sig=null; return; }
+    const tp=document.getElementById("turnpanel"); if(!tp) return; const open=tp.classList.contains("open"), f=st.flow||{};
+    const s=[st.phase,st.round,f.g,f.active,(st.failed?1:0),(f.card&&f.card.id)||""].join("|");
+    if(sig!==null&&s!==sig){ S.tpUserClosed=false; S.tpWant=true; } sig=s;
+    if(hadPick&&!S.pickSq) S.tpWant=true; hadPick=!!S.pickSq;
+    const m=S.modal>0; if(hadModal&&!m) S.tpWant=true; hadModal=m;
+    if(S.tpWant&&!open&&!S.tpUserClosed&&!blocked()){ S.tpWant=false; openTurnPanel(true); }
+    else if(open) S.tpWant=false;
+  }catch(e){} },400); })();
+
+/* every button that copies something for the AI carries the 🤖 and the same look, so it's recognisable everywhere */
+(function(){ const tag=root=>{ (root.querySelectorAll?root:document).querySelectorAll("button").forEach(b=>{ if(!b.classList.contains("ai-btn")&&/🤖/.test(b.textContent)) b.classList.add("ai-btn"); }); };
+  new MutationObserver(ms=>{ for(const m of ms) m.addedNodes.forEach(n=>{ if(n.nodeType===1){ if(n.tagName==="BUTTON"&&/🤖/.test(n.textContent)) n.classList.add("ai-btn"); else if(n.querySelectorAll) tag(n); } }); }).observe(document.body,{childList:true,subtree:true}); tag(document); })();
+
+document.addEventListener("click",e=>{ if(S.pvOpen&&!(e.target.closest&&e.target.closest(".pvdd"))){ S.pvOpen=false; try{ renderScreen(); }catch(_){} } });
 
 </script>
 </body>
