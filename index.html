@@ -1001,6 +1001,18 @@ button.sq-hit{cursor:pointer}button.sq-hit:hover{background:rgba(255,255,255,.04
 .sq-multi .sq-tok:first-child{margin-left:0}
 .sq-multi.n3 .sq-tok,.sq-multi.n4 .sq-tok{width:50px!important;height:50px!important;font-size:20px!important;margin-left:-14px}
 .sq-chip.on .sq-dot{font-weight:900}
+
+/* v11.15 briefing tools live in the bottom bar */
+.lbx-tools{display:flex;gap:10px;align-items:center;flex-wrap:nowrap}
+.lbx-footin .mm-btn.small{min-height:46px;padding:0 16px;white-space:nowrap;width:auto!important;flex:0 0 auto}
+.lbx-footin .mm-btn .lbl{white-space:nowrap;overflow:visible}
+@media (max-width:1100px){ .lbb .lbx-status{display:none} }
+@media (max-width:899px){ .hide-ph{display:none} .lbx-tools{gap:6px} .lbx-footin .mm-btn.small{padding:0 10px;font-size:12px} .lbb .lbx-footin{flex-wrap:wrap;justify-content:space-between} .lbb .lbx-go{margin-left:auto} }
+
+.sync-card.on{border-color:rgba(52,211,153,.35)!important}
+.sync-code{font:800 20px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;padding:12px 14px;border-radius:12px;background:rgba(52,211,153,.08);border:1px dashed rgba(52,211,153,.45);color:#d7fbe9;text-align:center;user-select:all}
+.sync-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0b23c;margin:0 4px 0 2px}.sync-dot.ok{background:#34d399}.sync-dot.bad{background:#ef6b6b}
+@media (max-width:899px){ .lbb .lbx-footin{flex-wrap:wrap;gap:8px} .lbb .lbx-go{flex-basis:100%;justify-content:flex-end;margin-left:0} .lbb .lbx-wrap,.lbb .mm-wrap{padding-bottom:150px!important} .lbb .lb-col{max-height:56vh} }
 </style>
 </head>
 <body>
@@ -4030,7 +4042,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.14";
+const APP_VERSION="11.15";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
@@ -6712,7 +6724,7 @@ function mfFileText(f){ const pages=MF_PAGES.filter(p=>p.key===f.key); return `M
 function openIntel(tab){ const ov=document.createElement("div"); ov.id="intel"; ov.className="intel-ov";
   const draw=t=>{ tab=t; ov.innerHTML=`<div class="intel"><div class="intel-top"><b>🗂 Intel</b><div class="row">${[["files","📁 Mission Files"],["backs","🪪 Dashboard backs"],...(mbOpen()?[["insert","🎒 Memory Box"]]:[])].map(([k,l])=>`<button class="sm ${tab===k?"on":""}" data-it="${k}">${l}</button>`).join("")}</div><button class="sm" id="it-x">✕</button></div><div class="intel-body">${tab==="files"?filesHtml():tab==="backs"?backsHtml():insertHtml()}</div></div>`;
     ov.querySelectorAll("[data-it]").forEach(b=>b.onclick=()=>draw(b.dataset.it)); ov.querySelector("#it-x").onclick=()=>{ ov.remove(); };
-    ov.querySelectorAll("[data-mfc]").forEach(b=>b.onclick=()=>{ const f=MISSION_FILES.find(x=>x.key===b.dataset.mfc); copyText(mfFileText(f),"Mission File copied for the AI"); });
+    ov.querySelectorAll("[data-mfc]").forEach(b=>b.onclick=()=>{ const f=MISSION_FILES.find(x=>x.key===b.dataset.mfc); copyText(mfFileText(f),"Mission briefing copied for the AI"); });
     ov.querySelectorAll("[data-bk]").forEach(b=>b.onclick=()=>{ const a=b.dataset.bk, L=S.backs=S.backs||backsDefault(); if(a==="swap") L.order.reverse(); else if(a==="push") L.together=!L.together; else L.rot[a]=(L.rot[a]+180)%360; shareBacks(); draw("backs"); });
     const bc=ov.querySelector("#bk-copy"); if(bc) bc.onclick=()=>copyText(backsText(),"Dashboard backs copied for the AI");
     const ins=ov.querySelector("#ins-lift"); if(ins) ins.onclick=()=>{ S.insertUp=!S.insertUp; draw("insert"); };
@@ -6822,7 +6834,7 @@ function vrBriefText(k){ const B=VR_BRIEFS[k], L=LAYOUTS[k]||{}, W=WIN[k]||{}, O
     +(W.how?`\n\nTO WIN: ${W.how}`:"")+((O.special||[]).length?`\n\nSPECIAL RULES:\n`+O.special.map(x=>"- "+x).join("\n"):""); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-vrbrief]"); if(!b) return; e.preventDefault(); e.stopPropagation(); copyText(vrBriefText(b.dataset.vrbrief),"VR briefing copied for the AI"); },true);
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-mfbrief],[data-intelgo]"); if(!b) return; e.preventDefault(); e.stopPropagation();
-  if(b.dataset.mfbrief){ const f=MISSION_FILES.find(x=>x.key===b.dataset.mfbrief); if(f) copyText(mfFileText(f),"Mission File copied for the AI"); } else openIntel(b.dataset.intelgo); },true);
+  if(b.dataset.mfbrief){ const f=MISSION_FILES.find(x=>x.key===b.dataset.mfbrief); if(f) copyText(mfFileText(f),"Mission briefing copied for the AI"); } else openIntel(b.dataset.intelgo); },true);
 
 
 // ---- Ocelot's spectacle: ricochets, straight shots, the reload (original drawings; synced through the game state) ----
@@ -8750,6 +8762,15 @@ function renderHome(){ const inv=S.invites[0], live=inRoom(); let saved=null; tr
     </div></div>
     <div class="mm-heroR">${BOARD_ART}${side}</div></div>
     <div class="mm-foot"><label class="mm-name">👤 Playing as <input id="mm-name" value="${E(S.me)}" maxlength="20" aria-label="Your name"> <span class="mm-muted" style="display:inline">✎ tap to change</span></label><span>v${APP_VERSION} · fan-made companion app</span></div>`); }
+function syncCard(){ const code=devSync.load(), st=devSync.status;
+  if(code) return `<div class="mm-card sync-card on"><div class="mm-h">☁️ SYNCED ACROSS DEVICES</div>
+    <p class="mm-muted" style="margin:0 0 10px">Saves on every device linked with this code stay the same. ${st==="online"?`<span class="sync-dot ok"></span> Connected`:st==="connecting"?`<span class="sync-dot"></span> Connecting…`:`<span class="sync-dot bad"></span> Offline — will catch up when back online`}</p>
+    ${S.syncShow?`<div class="sync-code">${E(code)}</div><div class="mm-grid2" style="margin-top:10px"><button class="mm-btn small" id="sy-copy"><span class="lbl">📋 COPY CODE</span></button><button class="mm-btn small" id="sy-share"><span class="lbl">🔗 SEND LINK</span></button></div><p class="mm-muted" style="margin:10px 0 0">On your other device, open the link, or go to Saves → Link a device and type the code.</p>`:`<button class="mm-btn small" id="sy-show"><span class="lbl">➕ LINK ANOTHER DEVICE</span></button>`}
+    <div class="mm-links"><button class="bad" id="sy-unlink">Unlink this device</button></div></div>`;
+  return `<div class="mm-card sync-card"><div class="mm-h">☁️ SAVES ON ALL YOUR DEVICES</div>
+    <p class="mm-muted" style="margin:0 0 12px">Link your PC and phone so they share the same saves. Saves on both get merged.</p>
+    <button class="mm-btn prim small" id="sy-new"><span class="lbl">LINK MY DEVICES</span></button>
+    <div class="mm-joinrow" style="margin-top:12px"><input class="mm-input" id="sy-code" placeholder="SYNC-XXXX-XXXX-XXXX" aria-label="Sync code" autocapitalize="characters"><button class="mm-btn small" id="sy-go"><span class="lbl">LINK</span></button></div></div>`; }
 function renderSaves(){ const all=Object.entries(camps()).sort((a,b)=>b[1].t-a[1].t);
   if(S.st.camp&&!all.some(([id])=>id===S.st.camp.id)) all.unshift([S.st.camp.id,{name:S.st.camp.name,t:Date.now(),state:{camp:S.st.camp}}]);
   if(!S.saveSel||!all.some(([id])=>id===S.saveSel)) S.saveSel=all.length?all[0][0]:null;
@@ -8763,7 +8784,7 @@ function renderSaves(){ const all=Object.entries(camps()).sort((a,b)=>b[1].t-a[1
       <div class="mm-grid2"><button class="mm-btn dashed" id="sv-new">${IC.plus}<span class="lbl">NEW CAMPAIGN</span></button><button class="mm-btn dashed" id="sv-load">${IC.up}<span class="lbl">LOAD SAVE FILE</span></button></div>
       <details class="mm-details"><summary>Have a campaign code?</summary><div class="mm-joinrow"><input class="mm-input" id="sv-code" placeholder="CAMP-XXXX-XXXX" aria-label="Campaign code"><button class="mm-btn small" id="sv-codego">LOAD</button></div></details>
     </div>
-    <div class="mm-col-side">${sel?`<div class="mm-card"><div class="mm-h">SELECTED</div>
+    <div class="mm-col-side">${syncCard()}${sel?`<div class="mm-card"><div class="mm-h">SELECTED</div>
       ${S.renameOpen?`<div class="mm-joinrow"><input class="mm-input wide" id="sv-rename" value="${E(sel[1].name)}" aria-label="New name"><button class="mm-btn small" id="sv-renamego">SAVE</button></div>`:`<div class="mm-big">${E(sel[1].name)}</div>`}
       <div class="mm-kv"><span class="mm-muted">Campaign</span><span>${sc&&sc.kind==="tanker"?"Tanker":"Shadow Moses"}</span></div>
       <div class="mm-kv"><span class="mm-muted">Next mission</span><span>${E(stageOfCamp(sc)||"Stage 1")}</span></div>
@@ -8903,6 +8924,59 @@ const PIX_ON=false;
 const PIX_IMG={};
 function pixTok(t,fallback){ const u=PIX_ON&&PIX_IMG[t]?PIX_IMG[t]:null; return u?`<img class="pix-face" src="${u}" alt="" draggable="false">`:fallback; }
 
+/* ===== v11.15 Linked devices: your saves on every device you link (PC, phone, tablet) =====
+   Each save is sealed with the device-link code and kept on the relay; linked devices merge them (newest wins, deletions carry over). */
+const devSync={ code:null, key:null, base:null, clients:[], seen:{}, timer:null, status:"off",
+  load(){ return loadLS("st-sync")||null; },
+  newCode(){ const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r=crypto.getRandomValues(new Uint8Array(12)); const s=[...r].map(b=>A[b%A.length]).join(""); return `SYNC-${s.slice(0,4)}-${s.slice(4,8)}-${s.slice(8,12)}`; },
+  norm(c){ c=String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,""); if(c.startsWith("SYNC")) c=c.slice(4); return c.length===12?`SYNC-${c.slice(0,4)}-${c.slice(4,8)}-${c.slice(8,12)}`:null; },
+  async keys(code){ const enc=new TextEncoder(), h=await crypto.subtle.digest("SHA-256",enc.encode("bgt-devsync:"+code));
+    this.base="sneakingtable/v2/sync/"+[...new Uint8Array(h)].slice(0,16).map(b=>b.toString(16).padStart(2,"0")).join("");
+    const raw=await crypto.subtle.importKey("raw",enc.encode(code),"PBKDF2",false,["deriveKey"]);
+    this.key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:enc.encode("bgt-devsync-salt"),iterations:120000,hash:"SHA-256"},raw,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]); },
+  async pack(obj){ let b=new TextEncoder().encode(JSON.stringify(obj)), z=0;
+    if(window.CompressionStream){ try{ b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()); z=1; }catch(e){} }
+    const iv=crypto.getRandomValues(new Uint8Array(12)), ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},this.key,b)); const o=new Uint8Array(13+ct.length); o[0]=z; o.set(iv,1); o.set(ct,13); return o; },
+  async unpack(u8){ let b=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:u8.slice(1,13)},this.key,u8.slice(13)));
+    if(u8[0]===1) b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()); return JSON.parse(new TextDecoder().decode(b)); },
+  async start(code){ code=code||this.load(); if(!code) return; if(this.code===code&&this.clients.length) return; this.stop(); this.code=code; this.status="connecting"; this.ui();
+    try{ await room.loadLib(); await this.keys(code); }catch(e){ this.status="offline"; this.ui(); return; }
+    BROKERS.forEach(url=>{ const c=mqtt.connect(url,{clientId:"sts_"+room.me+"_"+Math.random().toString(36).slice(2,6),clean:true,keepalive:60,reconnectPeriod:6000,connectTimeout:10000});
+      this.clients.push(c);
+      c.on("connect",()=>{ c.subscribe(this.base+"/s/+",{qos:1}); this.status="online"; this.ui(); clearTimeout(this.first); this.first=setTimeout(()=>this.pushAll(),2500); });
+      c.on("close",()=>{ if(!this.clients.some(x=>x.connected)){ this.status="offline"; this.ui(); } });
+      c.on("message",async(t,p)=>{ try{ const m=await this.unpack(new Uint8Array(p)); this.recv(m); }catch(e){} }); c.on("error",()=>{}); }); },
+  stop(){ this.clients.forEach(c=>{ try{ c.end(true); }catch(e){} }); this.clients=[]; this.code=null; this.status="off"; },
+  /* a save arrived from a linked device */
+  recv(m){ if(!m||!m.id) return; const t=m.t||0; if((this.seen[m.id]||0)<t) this.seen[m.id]=t; if(S.campsBroken) return;
+    const all=camps(), cur=all[m.id];
+    if(m.deleted){ if(cur&&(cur.t||0)<t){ delete all[m.id]; putCamps(all); campIDB.gone(m.id); this.refreshMenus(); } return; }
+    if(!m.save||!m.save.state) return;
+    if(cur&&(cur.t||0)>=t){ if((cur.t||0)>t+500) this.pushOne(m.id,cur); return; }          // ours is newer: send it back
+    const live=S.st.camp&&S.st.camp.id===m.id;
+    if(live&&(S.st.screen==="play"||inRoom())){ // in the middle of it here: keep this device's board, take the campaign progress
+      const mg=mergeCamp(S.st.camp,m.save.state.camp||{}); commit(s=>{ s.camp=Object.assign(s.camp,mg); }); return; }
+    all[m.id]=Object.assign({},m.save,{t}); putCamps(all);
+    if(live){ commit(s=>{ Object.keys(s).forEach(k=>delete s[k]); Object.assign(s,defaultState(),m.save.state,{screen:S.st.screen==="briefing"?"lobby":(S.st.screen||"lobby")}); }); try{ applyCustom(); }catch(e){} }
+    this.refreshMenus(); if(!cur) toast(`☁️ “${m.save.name||"Campaign"}” synced from your other device`); },
+  refreshMenus(){ try{ if(S.menu||["lobby","missions"].includes(S.st.screen)) renderScreen(); }catch(e){} },
+  async pushOne(id,v,deleted){ if(!this.key||!this.clients.length) return; const t=deleted?Date.now():(v&&v.t)||Date.now(); this.seen[id]=Math.max(this.seen[id]||0,t);
+    const pl=await this.pack(deleted?{id,t,deleted:true,by:S.me}:{id,t,by:S.me,save:{name:v.name,t:v.t,state:v.state}});
+    this.clients.filter(c=>c.connected).forEach(c=>{ try{ c.publish(this.base+"/s/"+id,pl,{qos:1,retain:true}); }catch(e){} }); },
+  pushAll(){ const all=camps(); Object.entries(all).forEach(([id,v])=>{ if(v&&v.state&&(v.t||0)>(this.seen[id]||0)) this.pushOne(id,v); }); },
+  changed(){ if(!this.code) return; clearTimeout(this.timer); this.timer=setTimeout(()=>this.pushAll(),1500); },
+  link(code){ const c=this.norm(code); if(!c){ toast("That sync code doesn't look right — it's SYNC- and 12 letters/numbers"); return false; }
+    saveLS("st-sync",c); this.start(c); toast("☁️ This device is linked — your saves will sync"); return true; },
+  unlink(){ this.stop(); try{ localStorage.removeItem("st-sync"); }catch(e){} toast("This device is no longer linked. Its saves stay here."); },
+  shareLink(){ const u=new URL(location.href); u.search=""; u.hash=""; u.searchParams.set("sync",this.code||this.load()); return u.toString(); },
+  ui(){ try{ if(S.menu==="saves") renderScreen(); }catch(e){} } };
+/* hook into the protected save writer and the delete */
+(function(){ const _put=putCamps; window.putCamps=putCamps=function(all,why){ const r=_put(all,why); devSync.changed(); return r; };
+  const _del=deleteCampaign; window.deleteCampaign=deleteCampaign=function(id){ const had=!!camps()[id]; _del(id); if(had&&!camps()[id]) devSync.pushOne(id,null,true); }; })();
+/* start on load; a ?sync= link links this device */
+setTimeout(()=>{ try{ const q=new URLSearchParams(location.search).get("sync"); if(q){ devSync.link(q); const u=new URL(location.href); u.searchParams.delete("sync"); history.replaceState(null,"",u); } else devSync.start(); }catch(e){} },1500);
+window.bgtSync=devSync;
+
 function renderLobby(){ const camp=S.st.camp, guest=inRoom()&&!isHost();
   if(guest&&!S.gotRemote) return shell(topbar("lb-leave","JOINING",`Connecting to ${E(room.code||"")}…`)+`<div class="mm-card" style="max-width:640px"><div class="mm-big">📡 Hang tight</div><p class="mm-muted">Finding your friend's lobby. If this takes more than a few seconds, check the code with them or ask for the invite link again.</p><div class="lb-pulse" aria-hidden="true"></div></div>`);
   if(!camp) return shell(topbar("lb-leave","LOBBY",guest?`${E(hostName())}'s lobby`:"Lobby")+`<div class="mm-card" style="max-width:640px"><div class="mm-big">${guest?"Waiting for the host":"No save picked"}</div><p class="mm-muted">${guest?`${E(hostName())} is picking a save. The lobby fills in by itself.`:"Pick a save first."}</p>${guest?"":`<button class="mm-btn prim" id="lb-pick"><span class="lbl">CHOOSE A SAVE</span>${IC.go}</button>`}</div>`);
@@ -8978,13 +9052,13 @@ function renderBriefing2_(){ const camp=S.st.camp, k=(S.st.brief&&S.st.brief.key
         ${O?`<div class="lb-objs">${objectivesHtml(k,S.st,false)}</div>`:(L.rules||[]).length?`<div class="lb-objs"><div class="sh2">Mission rules</div>${L.rules.map(r=>`<div class="spec">★ ${E(r)}</div>`).join("")}</div>`:""}
         ${use.length===1&&L.aloneHp?`<p class="mm-muted">Working Alone: guards in the ${E(L.aloneHp.zone)} have ${L.aloneHp.hp} health.</p>`:""}
         ${L.vr?`<div class="mm-h" style="margin:8px 0 8px">VR BOSS · OPTIONAL</div><div class="lb-chips">${[["","No boss"],...Object.entries(VR_BOSSES).map(([x,B])=>[x,B.name])].map(([x,lab])=>`<button class="lb-chipbtn ${(br.vrBoss||"")===x?"on":""}" data-vrboss2="${x}" ${host?"":"disabled"}>${E(lab)}</button>`).join("")}</div>`:""}
-        <div class="lb-actions">${mf?`<button class="mm-btn small ghost" data-mfbrief="${E(k)}"><span class="lbl">📁 MISSION FILE · 🤖 COPY FOR AI</span></button>`:""}${VR_BRIEFS[k]?`<button class="mm-btn small ghost" data-vrbrief="${E(k)}"><span class="lbl">🤖 COPY BRIEFING FOR AI</span></button>`:""}<button class="mm-btn small ghost" id="bf-mem"><span class="lbl">🎒 MEMORY BOX</span></button></div>
       </div></section>
       <section class="lb-col" aria-label="Loadout"><div class="lb-colhead"><span class="mm-h" style="margin:0">🎒 LOADOUT</span><span class="mm-muted">${need.length?`${nDone}/${need.length} confirmed`:"No gear to pick"}</span></div>
         <p class="mm-muted" style="margin:0">Each character has ${CHARS.snake.slots} slots. Their own gear only they can carry; Memory Box cards go to one character each. Everyone picks for their own character.</p>
         <div class="lo-list" id="bf-lo">${loadoutInner(k)}</div></section>
     </div>
-    <div class="lbx-foot"><div class="lbx-footin"><div class="lbx-footl"><button class="mm-btn small ghost" id="bf-back" ${host?"":"disabled"}><span class="lbl">← BACK TO LOBBY</span></button></div>
+    <div class="lbx-foot"><div class="lbx-footin"><div class="lbx-footl"><button class="mm-btn small ghost" id="bf-back" ${host?"":"disabled"}><span class="lbl">←<span class="hide-ph"> BACK TO LOBBY</span></span></button></div>
+      <div class="lbx-tools">${mf?`<button class="mm-btn small ghost bf-tool" data-mfbrief="${E(k)}" title="Mission briefing · copy for AI"><span class="lbl">📋 <span class="hide-ph">MISSION </span>BRIEFING<span class="hide-ph"> · 🤖 COPY FOR AI</span></span></button>`:""}${VR_BRIEFS[k]?`<button class="mm-btn small ghost bf-tool" data-vrbrief="${E(k)}" title="Mission briefing · copy for AI"><span class="lbl">📋 <span class="hide-ph">MISSION </span>BRIEFING<span class="hide-ph"> · 🤖 COPY FOR AI</span></span></button>`:""}<button class="mm-btn small ghost bf-tool" id="bf-mem"><span class="lbl">🎒 MEMORY<span class="hide-ph"> BOX</span></span></button></div>
       <div class="lbx-go">${host?`<span class="lbx-status">${need.length?`${nDone}/${need.length} loadouts confirmed`:"Ready when you are"}</span><button class="mm-btn prim lb-cta" id="bf-start"><span class="lbl">▶ START STAGE</span></button>`:`<span class="lbx-status">${E(hostName())} starts the stage when everyone's set.</span>`}</div></div></div>`); }
 
 /* ---------- loadout panel (opened from the lobby) ---------- */
@@ -9044,6 +9118,12 @@ function bind(el){ const q=s=>el.querySelector(s), on=(s,f)=>{ const b=q(s); if(
     if(S.st.camp&&S.st.camp.id===S.saveSel) commit(s=>{ s.camp.name=nm; }, `Campaign renamed: ${nm}`); S.renameOpen=false; renderScreen(); });
   on("#sv-dl",()=>{ const v=camps()[S.saveSel]; const data=S.st.camp&&S.st.camp.id===S.saveSel?snapshot():JSON.stringify((v||{}).state||{}); const a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([data],{type:"application/json"})); a.download=`${((v&&v.name)||"campaign").replace(/[^\w-]+/g,"_")}-backup.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); });
+  on("#sy-new",()=>{ devSync.link(devSync.newCode()); S.syncShow=true; renderScreen(); });
+  on("#sy-go",()=>{ if(devSync.link(q("#sy-code").value)) renderScreen(); });
+  on("#sy-show",()=>{ S.syncShow=true; renderScreen(); });
+  on("#sy-copy",()=>{ copyText(devSync.load(),"Sync code copied"); });
+  on("#sy-share",()=>{ const u=devSync.shareLink(); if(navigator.share) navigator.share({title:"Link my Boardgame Table saves",url:u}).catch(()=>{}); else copyText(u,"Link copied — open it on your other device"); });
+  on("#sy-unlink",()=>{ if(S.unlinkArmed){ S.unlinkArmed=false; devSync.unlink(); S.syncShow=false; renderScreen(); return; } S.unlinkArmed=true; q("#sy-unlink").textContent="Tap again to unlink"; setTimeout(()=>{ S.unlinkArmed=false; },4000); });
   on("#sv-del",()=>{ if(S.delArmed!==S.saveSel){ S.delArmed=S.saveSel; renderScreen(); setTimeout(()=>{ if(S.delArmed){ S.delArmed=null; if(S.menu==="saves") renderScreen(); } },4000); return; } S.delArmed=null; deleteCampaign(S.saveSel); S.saveSel=null; S.menu="saves"; renderScreen(); });
   // lobby
   on("#lb-leave",()=>{ const b=q("#lb-leave"); if(inRoom()&&roster().length>1&&!S.leaveArmed){ S.leaveArmed=1; const l=b.querySelector(".lbl"); if(l) l.textContent=isHost()?"TAP AGAIN — HOST PASSES ON":"TAP AGAIN TO LEAVE"; setTimeout(()=>{ S.leaveArmed=0; if(document.getElementById("lb-leave")) renderScreen(); },3500); return; } S.leaveArmed=0; leaveLobby(); });
