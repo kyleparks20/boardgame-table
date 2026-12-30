@@ -4221,7 +4221,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.31";
+const APP_VERSION="11.32";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 /* BOARD GUARD — every board that arrives is checked before it can replace this device's board.
@@ -4313,7 +4313,9 @@ const room = {
     if(m.from===this.me) return;                                   // our own echo
     const sig=m.from+":"+m.rev; if(this.seen[sig]) return; this.seen[sig]=1;   // same update via the second server
     const finishing=m.st&&m.st.report&&!S.st.report&&m.st.stageKey===S.st.stageKey&&(m.st.report.attempt||0)===((S.st.run||{}).attempt||0);   // a mission result is never "stale"
-    if(this.lastRev>=0 && m.rev<this.lastRev && !finishing) return;             // a stale copy
+    const lateResume=S.resumeGrace>Date.now()&&m.st&&m.st.stageKey===S.st.stageKey&&(m.st.ver||0)>(S.resumeVer||0)&&(m.st.ver||0)>=(S.st.ver||0)-1&&m.st.screen===S.st.screen;   // a friend's moves made while we were away, arriving after we came back
+    if(this.lastRev>=0 && m.rev<this.lastRev && !finishing && !lateResume) return;             // a stale copy
+    if(lateResume&&S.st.hostId===this.me) setTimeout(()=>{ try{ this.push(true); }catch(e){} },400);
     if(S.resumeUntil&&Date.now()<S.resumeUntil) S.gotResume=true;
     else if(m.from!==this.me&&S.st.hostId===this.me&&m.st){                  // I'm the host and still here: nobody else can hand the game to themselves or swap the campaign
       if(m.st.hostId&&m.st.hostId!==this.me) return;
@@ -9687,7 +9689,7 @@ document.addEventListener("click",e=>{ if(S.pvOpen&&!(e.target.closest&&e.target
 function resumeGame(sv){ if(!sv||!sv.code) return; if(sv.host==null) sv.host=S.st.hostId===room.me; if(!sv.host){ doJoin(sv.code); return; }
   if(inRoom()) room.leave(true); S.menu=null; S.gotRemote=true; S.awaitHost=false; S.gotResume=false; S.resumeUntil=Date.now()+4000; S.joinedAt=Date.now();
   room.join(sv.code,false); renderScreen(); try{ refresh(); }catch(e){}
-  setTimeout(()=>{ S.resumeUntil=0; if(!S.gotResume||S.st.hostId===room.me){ commit(s=>{ s.hostId=room.me; s.closedAt=null; if(!s.lobby) s.lobby={order:[room.me],m:{},privacy:"open",tok:Math.random().toString(36).slice(2,8),invited:[]}; }, `${S.me} is back`); room.push(true); }
+  setTimeout(()=>{ S.resumeUntil=0; S.resumeVer=S.st.ver||0; S.resumeGrace=Date.now()+20000; if(!S.gotResume||S.st.hostId===room.me){ commit(s=>{ s.hostId=room.me; s.closedAt=null; if(!s.lobby) s.lobby={order:[room.me],m:{},privacy:"open",tok:Math.random().toString(36).slice(2,8),invited:[]}; }, `${S.me} is back`); room.push(true); }
     renderScreen(); toast(S.st.hostId===room.me?"You're back in your game":"Back in — "+hostName()+" is hosting now"); },4200); }
 window.resumeGame=resumeGame;
 /* keep the saved role up to date (host can change during a game) */
