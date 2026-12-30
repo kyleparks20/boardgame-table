@@ -4214,7 +4214,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.20";
+const APP_VERSION="11.21";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
@@ -4243,7 +4243,7 @@ const room = {
     code = mm ? "TBL-"+mm[1] : code.replace(/[^A-Z0-9-]/g,"").replace(/^ROOMCODE/,"");
     if(/^[A-Z0-9]{4}$/.test(code)) code="TBL-"+code;
     if(this.clients.length) this.leave(true);
-    this.code=code; this.creating=creating; this.lastRev=creating?0:-1; saveLS("st-room",JSON.stringify({code,creating:false})); this.set("Connecting to room…");
+    this.code=code; this.creating=creating; this.lastRev=creating?0:-1; saveLS("st-room",JSON.stringify({code,host:!!creating,t:Date.now()})); this.set("Connecting to room…");
     try{ await this.loadLib(); await this.keys(code); }catch(e){ this.set(e.message); return; }
     BROKERS.forEach(url=>this.connectOne(url));      // join every server at once so both phones always share one
   },
@@ -4283,7 +4283,8 @@ const room = {
     if(m.from===this.me) return;                                   // our own echo
     const sig=m.from+":"+m.rev; if(this.seen[sig]) return; this.seen[sig]=1;   // same update via the second server
     if(this.lastRev>=0 && m.rev<this.lastRev) return;             // a stale copy
-    if(m.from!==this.me&&S.st.hostId===this.me&&m.st){                  // I'm the host and still here: nobody else can hand the game to themselves or swap the campaign
+    if(S.resumeUntil&&Date.now()<S.resumeUntil) S.gotResume=true;
+    else if(m.from!==this.me&&S.st.hostId===this.me&&m.st){                  // I'm the host and still here: nobody else can hand the game to themselves or swap the campaign
       if(m.st.hostId&&m.st.hostId!==this.me) return;
       if(S.st.camp&&m.st.camp&&m.st.camp.id!==S.st.camp.id) return; }
     this.lastRev=Math.max(this.lastRev,m.rev); if(m.name) this.people[m.from]={name:m.name,t:Date.now()};
@@ -8971,8 +8972,8 @@ function renderHome(){ const inv=S.invites[0], live=inRoom(); let saved=null; tr
   const named=loadLS("st-named")||(S.me&&S.me!=="Player"&&loadLS("st-name"));
   const side=!named?`<div class="mm-card mm-floatcard"><div class="mm-h">WELCOME</div><div style="margin-bottom:10px;line-height:1.45">Pick the name friends will see. It's saved on this device, so you only do this once.</div>
         <div class="mm-joinrow"><label class="sr" for="mm-firstname">Your name</label><input class="mm-input wide" id="mm-firstname" maxlength="20" placeholder="Your name" value="${S.me&&S.me!=="Player"?E(S.me):""}"><button class="mm-btn prim small" id="mm-namego"><span class="lbl">SAVE</span></button></div></div>`
-      :!live&&saved&&saved.code?`<div class="mm-card mm-floatcard"><div class="mm-h">LAST LOBBY</div><div style="margin-bottom:12px;line-height:1.45">You were in lobby <b class="code">${E(saved.code)}</b>. Rejoin it as a player, or forget it.</div>
-        <div class="mm-grid2"><button class="mm-btn prim small" id="mm-rejoin"><span class="lbl">REJOIN</span></button><button class="mm-btn ghost small" id="mm-forget"><span class="lbl">FORGET</span></button></div></div>`
+      :!live&&saved&&saved.code?`<div class="mm-card mm-floatcard"><div class="mm-h">${saved.host?"YOUR GAME IS STILL GOING":"YOUR FRIEND'S GAME"}</div><div style="margin-bottom:12px;line-height:1.45">${saved.host?`You were hosting <b class="code">${E(saved.code)}</b>${S.st.screen==="play"&&S.st.stage?` · ${E(S.st.stage)}, round ${S.st.round||1}`:""}. Pick it up right where you left off.`:`You were in lobby <b class="code">${E(saved.code)}</b>. Jump back in where the game is now.`}</div>
+        <div class="mm-grid2"><button class="mm-btn prim small" id="mm-rejoin"><span class="lbl">${saved.host?"RESUME":"REJOIN"}</span></button><button class="mm-btn ghost small" id="mm-forget"><span class="lbl">FORGET</span></button></div></div>`
       :false?`<div class="mm-card mm-floatcard"><div class="mm-h">${isHost()?"YOUR LOBBY IS STILL OPEN":"YOU'RE STILL IN A LOBBY"}</div><div style="margin-bottom:12px;line-height:1.45">${isHost()?`Lobby <b class="code">${E(room.code)}</b> is open — friends are still connected.`:`You're connected to <b>${E(hostName())}</b>'s lobby <b class="code">${E(room.code)}</b>.`}</div>
         <div class="mm-grid2"><button class="mm-btn prim small" id="mm-return"><span class="lbl">RETURN</span></button><button class="mm-btn ghost small" id="mm-leaveroom"><span class="lbl">${isHost()?"CLOSE LOBBY":"LEAVE"}</span></button></div></div>`
       :inv?`<div class="mm-card mm-invite mm-floatcard"><div class="mm-h">INVITE WAITING</div><div style="margin-bottom:12px;line-height:1.45"><b>${E(inv.name||"A friend")}</b> invited you to their lobby <b class="code">${E(inv.code)}</b>.</div>
@@ -9374,7 +9375,7 @@ function bind(el){ const q=s=>el.querySelector(s), on=(s,f)=>{ const b=q(s); if(
   on("#mm-return",()=>{ S.menu=null; if(isHost()&&(!S.st.screen||S.st.screen==="missions")) setScreen("lobby"); else renderScreen(); refresh(); });
   on("#mm-leaveroom",()=>{ room.leave(); toast(isHost()?"Lobby closed":"You left the lobby"); renderScreen(); });
   on("#mm-play",playNow);
-  on("#mm-rejoin",()=>{ const sv=JSON.parse(loadLS("st-room")||"null"); if(sv&&sv.code) doJoin(sv.code); });
+  on("#mm-rejoin",()=>{ const sv=JSON.parse(loadLS("st-room")||"null"); if(sv&&sv.code) resumeGame(sv); });
   on("#mm-forget",()=>{ try{ localStorage.removeItem("st-room"); }catch(e){} renderScreen(); });
   on("#mm-namego",()=>{ const n=(q("#mm-firstname").value||"").trim(); if(!n){ toast("Type a name first"); return; } S.me=n.slice(0,20); saveLS("st-name",S.me); saveLS("st-named","1"); renderScreen(); toast(`Welcome, ${S.me}!`); });
   { const i=q("#mm-firstname"); if(i) i.onkeydown=e=>{ if(e.key==="Enter") q("#mm-namego").click(); }; }
@@ -9641,6 +9642,21 @@ document.addEventListener("click",e=>{ if(S.pvOpen&&!(e.target.closest&&e.target
     try{ const st=S.st, d=st&&st.defeat; if(!busy&&d&&d.goal&&(d.count||0)>=d.goal&&!st.report&&st.run&&st.camp&&!S.sim&&!room.applying){
         busy=true; setTimeout(()=>{ try{ const s2=S.st, d2=s2.defeat; if(d2&&(d2.count||0)>=d2.goal&&!s2.report&&s2.run) finishMission("cleared",`${d2.goal} guards defeated in the ${d2.zone}`); }finally{ busy=false; } },450); } }catch(e){ busy=false; }
     return r; }; })();
+
+/* ===== v11.21 a refresh keeps you in your game =====
+   The host's board is saved on their device; resuming re-opens the same lobby code with it, so friends reconnect to it.
+   For a few seconds it listens first: if a friend took over as host while you were gone, you take their newer board instead. */
+function resumeGame(sv){ if(!sv||!sv.code) return; if(!sv.host){ doJoin(sv.code); return; }
+  if(inRoom()) room.leave(true); S.menu=null; S.gotRemote=true; S.awaitHost=false; S.gotResume=false; S.resumeUntil=Date.now()+4000; S.joinedAt=Date.now();
+  room.join(sv.code,false); renderScreen(); try{ refresh(); }catch(e){}
+  setTimeout(()=>{ S.resumeUntil=0; if(!S.gotResume||S.st.hostId===room.me){ commit(s=>{ s.hostId=room.me; s.closedAt=null; if(!s.lobby) s.lobby={order:[room.me],m:{},privacy:"open",tok:Math.random().toString(36).slice(2,8),invited:[]}; }, `${S.me} is back`); room.push(true); }
+    renderScreen(); toast(S.st.hostId===room.me?"You're back in your game":"Back in — "+hostName()+" is hosting now"); },4200); }
+window.resumeGame=resumeGame;
+/* keep the saved role up to date (host can change during a game) */
+setInterval(()=>{ try{ if(inRoom()&&room.code) saveLS("st-room",JSON.stringify({code:room.code,host:isHost(),t:Date.now()})); }catch(e){} },4000);
+/* refreshing the page mid-game goes straight back in; opening the app fresh shows the menu with a Resume card */
+setTimeout(()=>{ try{ const nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0]; const sv=JSON.parse(loadLS("st-room")||"null");
+  if(nav&&nav.type==="reload"&&sv&&sv.code&&!inRoom()&&Date.now()-(sv.t||0)<6*3600e3) resumeGame(sv); }catch(e){} },900);
 
 </script>
 </body>
