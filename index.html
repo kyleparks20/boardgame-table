@@ -1187,6 +1187,10 @@ button.ai-btn:hover:not(:disabled){border-color:#a78bfa!important;box-shadow:0 0
 @media (max-width:899px){ .mm-hero .mm-nav .mm-grid2{grid-auto-flow:row!important;grid-template-columns:1fr!important} }
 .tp-win{margin:0 0 12px;padding:12px;border-radius:14px;background:linear-gradient(180deg,rgba(52,211,153,.18),rgba(52,211,153,.06));border:1px solid rgba(52,211,153,.5);display:flex;flex-direction:column;gap:10px}
 .tp-win b{color:#d7fbe9}.tp-win button{min-height:48px;border-radius:12px;font-weight:800;letter-spacing:.06em}
+
+.lbx-tools{grid-auto-columns:minmax(max-content,1fr)!important}
+.lbx-tools>.mm-btn{min-width:max-content}
+@media (max-width:1500px){ .lbb .lbx-status{display:none} }
 </style>
 </head>
 <body>
@@ -4216,7 +4220,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.26";
+const APP_VERSION="11.27";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 /* BOARD GUARD — every board that arrives is checked before it can replace this device's board.
@@ -9090,11 +9094,8 @@ function makeHost(id){ if(!isHost()) return; const r=roster().find(x=>x.id===id)
 function startFromLobby(force){ if(!isHost()) return guestBlock("start the stage"); const k=lbKey(); const prob=lobbyProblem(k); if(prob){ toast(prob); return; }
   const nr=notReady(); if(nr.length){ toast(`Waiting for ${nr.map(r=>r.name).join(", ")} to ready up`); return; }
   const done=(S.st.brief&&S.st.brief.key===k&&S.st.brief.loDone)||{}, missing=loNeeded(k).filter(t=>!done[TYPES[t].name]);
-  if(missing.length&&!force){ modalOn(); const box=document.getElementById("rollbox");
-    box.innerHTML=`<div class="rb-title">🎒 Loadouts not confirmed</div><p style="line-height:1.5">${missing.map(t=>{ const o=loOwner(k,TYPES[t].name); return `<b>${TYPES[t].name}</b>${o?` (${E(o.name)})`:""}`; }).join(", ")} ${missing.length>1?"haven't":"hasn't"} confirmed a loadout yet. Anyone who hasn't picked goes in with their own starting gear.</p>
-      <div class="row" style="margin-top:10px"><button class="sm" id="sc-lo" style="flex:1">🎒 Back to loadouts</button><button class="on" id="sc-go" style="flex:1">▶ Start anyway</button></div>`;
-    box.style.display="block"; const close=()=>{ box.style.display="none"; modalOff(); };
-    box.querySelector("#sc-lo").onclick=()=>{ close(); const el=document.getElementById("bf-lo"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); else loadoutPanel(); }; box.querySelector("#sc-go").onclick=()=>{ close(); startFromLobby(true); }; return; }
+  if(missing.length&&!force){ const who=missing.map(t=>{ const o=loOwner(k,TYPES[t].name); return TYPES[t].name+(o?` (${o.name})`:""); }).join(", ");
+    askYesNo("Loadouts not confirmed",`${who} ${missing.length>1?"haven't":"hasn't"} confirmed a loadout yet. Anyone who hasn't picked goes in with their own starting gear.`,"▶ Start anyway","🎒 Back to loadouts").then(go=>{ if(go) startFromLobby(true); else { const el=document.getElementById("bf-lo"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); else loadoutPanel(); } }); return; }
   const {q,spect}=queuesFromLobby(k);
   commit(s=>{ s.brief=briefFor(k,s); s.brief.key=k; s.brief.queues=q; s.brief.spect=spect; s.brief.seats={}; const lo=s.brief.loadout=s.brief.loadout||{}; charsOf(k).forEach(t=>{ const lab=TYPES[t].name; if(!lo[lab]) lo[lab]=CHARS[t].start.map(x=>`start:${t}:${x}`); });
     const L=s.lobby||{m:{}}; Object.values(L.m||{}).forEach(m=>{ m.ready=false; m.v=(m.v||0)+1; }); });
