@@ -4221,7 +4221,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.41";
+const APP_VERSION="11.42";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 /* BOARD GUARD — every board that arrives is checked before it can replace this device's board.
@@ -9804,6 +9804,29 @@ document.addEventListener("visibilitychange",()=>{ try{ if(inRoom()) room.hello(
     }catch(e){} }, 2000);
   /* a guest's open defense-roll box is closed when the host's board shows the guard turn is no longer running */
   const _ar=afterReplace; afterReplace=function(...a){ const r=_ar(...a); try{ if(room.applying&&S.rrMine){ const f=S.st.flow||{}; if(!(S.st.phase==="Enemy"&&f.g==="running")){ S.rrDropped=Object.assign({},S.rrDropped,{[S.rrMine]:1}); S.rrMine=null; const box=document.getElementById("rollbox"); box.style.display="none"; S.modal=0; } } }catch(e){} return r; };
+})();
+/* v11.42 — the Memory Box is a personal window: anyone (host or guest) can open it at any time — mid-match too — on their own screen only.
+   Moving everyone between pages (mission list, lobby, briefing, report) stays the host's job. */
+(()=>{ S.pageView=null; let realAt=null; const BROWSE=new Set(["memory"]);
+  const openView=k=>{ S.pageView=k; realAt=S.st.screen; S.menu=null; try{ closeAll(); }catch(e){} renderScreen(); refresh(); };
+  const closeView=()=>{ S.pageView=null; renderScreen(); refresh(); if(S.st.screen==="play"){ const el=document.getElementById("scr"); if(el) el.classList.remove("open","mm-on","mm-old"); } };
+  window.openView=openView; window.closeView=closeView;
+  const _ss=setScreen; setScreen=function(k,extra){
+    if(BROWSE.has(k)&&!extra){ openView(k); return; }                       // opening a browse page: only here
+    if(S.pageView&&!extra&&(k===S.st.screen||k==="lobby"&&S.st.screen!=="lobby"&&inRoom()&&!isHost())){ closeView(); return; }   // "back" from a browse page
+    S.pageView=null; return _ss(k,extra); };
+  /* the Memory Box buttons used to be host-only because opening it moved everyone; now everyone can open their own */
+  document.addEventListener("click",e=>{ try{ const b=e.target.closest&&e.target.closest("#lb-mem,#bf-mem,#gm-mem,[data-mgo='memory'],[data-mgo='missions'],[data-mgo='lobby']"); if(!b) return; e.stopPropagation(); e.preventDefault();
+      if(b.dataset.mgo&&b.dataset.mgo!=="memory"){ if(inRoom()&&!isHost()){ guestBlock("move everyone to another page"); return; } try{ closeAll(); }catch(x){} S.pageView=null; _ss(b.dataset.mgo); return; }
+      openView("memory"); }catch(err){} }, true);
+  const _r=renderScreen; renderScreen=function(...a){
+    if(S.pageView&&realAt!==null&&S.st.screen!==realAt){ S.pageView=null; }      // the host moved everyone on (mission started, report, lobby): follow them
+    if(!S.pageView||S.menu) return _r.apply(this,a);
+    const real=S.st.screen; S.st.screen=S.pageView;
+    try{ _r.apply(this,a); } finally{ S.st.screen=real; }
+    const el=document.getElementById("scr"); if(el){ el.classList.add("open");
+      el.querySelectorAll("[data-go]").forEach(b=>{ b.onclick=ev=>{ ev.stopPropagation(); closeView(); }; b.textContent=real==="play"?"← Back to the board":"← Back"; b.disabled=false; b.removeAttribute("title"); });
+      if(!el.querySelector(".lb-viewnote")){ const w=el.querySelector(".swrap,.topbar")||el.firstElementChild; if(w) w.insertAdjacentHTML("beforebegin",`<div class="lb-guestnote lb-viewnote">Only you are looking at this page — nobody else's screen changes.</div>`); } } };
 })();
 
 </script>
