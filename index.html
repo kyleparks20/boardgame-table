@@ -4221,7 +4221,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.42";
+const APP_VERSION="11.43";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 /* BOARD GUARD — every board that arrives is checked before it can replace this device's board.
@@ -8985,7 +8985,20 @@ const BOARD_ART=(()=>{ const R=9, C=11, W=60, H=30, ox=R*W/2+20, oy=60;
     ${chip(4,8,"A")}${pawn(0,6,"#e0574c","#7a221c","",0)}${pawn(6,9,"#e0574c","#7a221c","",0)}${pawn(7,1,"#3d8ee6","#173e6e","S",2.6)}</svg>`; })();
 
 /* title art: Stage 1 as it's set up for the mission, tilted into an isometric view (the app's own Stage 1 board picture + its starting pieces) */
-function coverArt(){ const k="stage1", L=LAYOUTS[k]; if(!L||!(typeof BUILT_BG!=="undefined"&&BUILT_BG[k])) return BOARD_ART;
+/* v11.43 — main menu cover: the original isometric board (before it was redrawn as Stage 1) */
+const ORIG_ART=(()=>{ const tiles=[], N=6, W=74, H=43; const iso=(i,j)=>[ (j-i)*W/2, (i+j)*H/2 ];
+  const path=new Set(["5,1","4,1","3,1","3,2","3,3","2,3"]), wall=new Set(["1,1","1,2","4,4","4,5"]), cone=new Set(["1,4","2,4","2,5","0,4","0,5"]);
+  for(let i=0;i<N;i++) for(let j=0;j<N;j++){ const [x,y]=iso(i,j), k=i+","+j; const top=`M${x} ${y} l${W/2} ${H/2} l${-W/2} ${H/2} l${-W/2} ${-H/2}Z`;
+    const fill=wall.has(k)?"#1c232c":path.has(k)?"rgba(52,211,153,.30)":cone.has(k)?"rgba(245,180,74,.22)":((i+j)%2?"#141a21":"#171e26");
+    tiles.push(`<path d="${top}" fill="${fill}" stroke="#26303b" stroke-width="1.2"/>`);
+    if(wall.has(k)) tiles.push(`<path d="M${x-W/2} ${y+H/2} l${W/2} ${H/2} l0 -26 l${-W/2} ${-H/2}Z" fill="#11161c"/><path d="M${x} ${y+H} l${W/2} ${-H/2} l0 -26 l${-W/2} ${H/2}Z" fill="#0d1217"/><path d="M${x} ${y-26} l${W/2} ${H/2} l${-W/2} ${H/2} l${-W/2} ${-H/2}Z" fill="#252e39" stroke="#33404d" stroke-width="1"/>`); }
+  const tok=(i,j,letter,col)=>{ const [x,y]=iso(i,j); const cy=y+H/2; return `<g><ellipse cx="${x}" cy="${cy+6}" rx="22" ry="9" fill="rgba(0,0,0,.45)"/><rect x="${x-17}" y="${cy-30}" width="34" height="34" rx="17" fill="${col}"/><circle cx="${x}" cy="${cy-30}" r="17" fill="${col}" stroke="rgba(255,255,255,.35)" stroke-width="2"/><text x="${x}" y="${cy-24}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="17" fill="#fff">${letter}</text></g>`; };
+  const guard=(i,j)=>{ const [x,y]=iso(i,j); const cy=y+H/2; return `<g><ellipse cx="${x}" cy="${cy+6}" rx="20" ry="8" fill="rgba(0,0,0,.45)"/><path d="M${x-14} ${cy+2} L${x-9} ${cy-26} L${x+9} ${cy-26} L${x+14} ${cy+2}Z" fill="#c9524a"/><circle cx="${x}" cy="${cy-34}" r="11" fill="#e0645b" stroke="rgba(255,255,255,.3)" stroke-width="2"/></g>`; };
+  const [dx,dy]=iso(5,4), die=`<g transform="translate(${dx+6} ${dy-6}) rotate(-14)"><rect x="-22" y="-22" width="44" height="44" rx="10" fill="#f4f6f8" stroke="rgba(0,0,0,.25)"/>${[[-10,-10],[10,-10],[0,0],[-10,10],[10,10]].map(([a,b_])=>`<circle cx="${a}" cy="${b_}" r="4.2" fill="#0f141a"/>`).join("")}</g>`;
+  return `<svg class="mm-art" viewBox="-250 -70 500 360" role="img" aria-label="A game board with two player pieces, a guard and a die"><defs><radialGradient id="mmglow" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="rgba(52,211,153,.18)"/><stop offset="1" stop-color="rgba(52,211,153,0)"/></radialGradient></defs>
+    <ellipse cx="0" cy="140" rx="260" ry="150" fill="url(#mmglow)"/>${tiles.join("")}${guard(1,5)}${tok(3,3,"M","#c2408a")}${tok(4,1,"S","#2f6fd1")}${die}</svg>`; })();
+function coverArt(){ return ORIG_ART; }
+function coverArtStage1(){ const k="stage1", L=LAYOUTS[k]; if(!L||!(typeof BUILT_BG!=="undefined"&&BUILT_BG[k])) return BOARD_ART;
   const rows=L.map.length, cols=L.map[0].length, cs=52, W=cols*cs, Hh=rows*cs, img=BUILT_BG[k], D=[[0,-1],[1,0],[0,1],[-1,0]];
   const bgAt=(x,y)=>`background-image:url(${img});background-size:${W}px ${Hh}px;background-position:${-x}px ${-y}px`;
   // a 3D box from flat faces: top (with the board picture on it), and the four sides
