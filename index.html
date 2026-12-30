@@ -1185,6 +1185,8 @@ button.ai-btn:hover:not(:disabled){border-color:#a78bfa!important;box-shadow:0 0
 
 .lbx-mapcard .lb-map,.lb-mthumb{background-size:contain!important;background-position:center!important}
 @media (max-width:899px){ .mm-hero .mm-nav .mm-grid2{grid-auto-flow:row!important;grid-template-columns:1fr!important} }
+.tp-win{margin:0 0 12px;padding:12px;border-radius:14px;background:linear-gradient(180deg,rgba(52,211,153,.18),rgba(52,211,153,.06));border:1px solid rgba(52,211,153,.5);display:flex;flex-direction:column;gap:10px}
+.tp-win b{color:#d7fbe9}.tp-win button{min-height:48px;border-radius:12px;font-weight:800;letter-spacing:.06em}
 </style>
 </head>
 <body>
@@ -4214,9 +4216,29 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.24";
+const APP_VERSION="11.26";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
+/* BOARD GUARD — every board that arrives is checked before it can replace this device's board.
+   It keeps the campaign, mission record, host, lobby and everyone's gear if the incoming copy lost them, and it refuses a board
+   from a non-host that would pull a running mission back to the lobby or empty it. Returns false to drop the board. */
+function boardGuard(m){ const L=S.st, I=m.st; try{
+  if(!L||!L.pieces) return true;                                   // nothing here yet (just joined): take it
+  const same=I.stageKey&&I.stageKey===L.stageKey;
+  if(!I.camp&&L.camp) I.camp=L.camp;
+  if(!I.run&&L.run&&same&&!I.report) I.run=L.run;
+  if(!I.hostId&&L.hostId) I.hostId=L.hostId;
+  if(!I.lobby&&L.lobby) I.lobby=L.lobby;
+  if(!I.brief&&L.brief&&same) I.brief=L.brief;
+  if(same&&Array.isArray(I.pieces)&&Array.isArray(L.pieces)) I.pieces.forEach(p=>{ if(TYPES[p.type]&&TYPES[p.type].kind==="player"&&p.equip==null){ const q=L.pieces.find(x=>x.id===p.id&&x.type===p.type)||L.pieces.find(x=>x.type===p.type); if(q&&q.equip) p.equip=JSON.parse(JSON.stringify(q.equip)); } });
+  // a finished mission can't be un-finished by an older copy of the board that's still mid-play: keep the result and send it on
+  if(L.report&&same&&I.screen==="play"&&!I.report&&L.run&&I.run&&(L.run.attempt||0)===(I.run.attempt||0)&&(L.report.attempt||0)===(I.run.attempt||0)){ setTimeout(()=>{ try{ room.push(true); }catch(e){} },200); return false; }
+  const fromHost=m.from===L.hostId;
+  if(!fromHost&&L.hostId&&L.screen==="play"&&!L.report&&same){
+    if(I.screen==="lobby"||I.screen==="briefing"||I.screen==="missions") return false;
+    if(!Array.isArray(I.pieces)||!I.pieces.length) return false; }
+  if(!fromHost&&L.screen==="play"&&L.stageKey&&I.stageKey&&I.stageKey!==L.stageKey&&L.hostId&&L.hostId!==m.from) return false;   // only the host changes the stage
+  }catch(e){} return true; }
 const room = {
   code:null, status:"", client:null, key:null, topic:null, me:(loadLS("st-id")||(()=>{ const id=Math.random().toString(36).slice(2,10); saveLS("st-id",id); return id; })()), lastRev:0, people:{}, bi:0, pushTimer:null, applying:false,
   newCode(){ const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let c=""; for(let i=0;i<4;i++) c+=A[Math.floor(Math.random()*A.length)]; return "TBL-"+c; },
@@ -4285,11 +4307,13 @@ const room = {
     if(topic.endsWith("/hi")){ if(m.from!==this.me){ if(m.v&&m.v!==APP_VERSION) this.otherVersion=m.v; const isNew=!this.people[m.from]||Date.now()-this.people[m.from].t>45000; this.people[m.from]={name:m.name,t:m.t||Date.now()}; if(isNew){ this.hello(); } if(S.pane==="net") renderNetPane(); } return; }
     if(m.from===this.me) return;                                   // our own echo
     const sig=m.from+":"+m.rev; if(this.seen[sig]) return; this.seen[sig]=1;   // same update via the second server
-    if(this.lastRev>=0 && m.rev<this.lastRev) return;             // a stale copy
+    const finishing=m.st&&m.st.report&&!S.st.report&&m.st.stageKey===S.st.stageKey&&(m.st.report.attempt||0)===((S.st.run||{}).attempt||0);   // a mission result is never "stale"
+    if(this.lastRev>=0 && m.rev<this.lastRev && !finishing) return;             // a stale copy
     if(S.resumeUntil&&Date.now()<S.resumeUntil) S.gotResume=true;
     else if(m.from!==this.me&&S.st.hostId===this.me&&m.st){                  // I'm the host and still here: nobody else can hand the game to themselves or swap the campaign
       if(m.st.hostId&&m.st.hostId!==this.me) return;
       if(S.st.camp&&m.st.camp&&m.st.camp.id!==S.st.camp.id) return; }
+    if(m.st&&!boardGuard(m)) return;                                // a stripped-down or out-of-turn board never replaces a good one
     this.lastRev=Math.max(this.lastRev,m.rev); if(m.name) this.people[m.from]={name:m.name,t:Date.now()};
     this.lastFrom=m.name||"your friend"; this.lastGot=Date.now();
     this.applying=true; const first=!S.gotRemote; S.gotRemote=true;
@@ -4489,6 +4513,8 @@ function launchMission(k,runIdx){ if(inRoom()&&S.st.hostId&&S.st.hostId!==room.m
 // ---------- end of a mission ----------
 function runScore(r){ return (r.result==="cleared"?1e6:0)-r.rounds*1000-r.stats.spotted*50-r.stats.dmg*10+r.stats.ko; }
 function finishMissionBase(result,why){
+  if(!S.st.camp&&S.st.stageKey&&!S.st.report){ const all=Object.values(camps()).filter(v=>v.state&&v.state.camp&&(v.state.camp.unlocked||[]).includes(S.st.stageKey)).sort((a,b)=>(b.t||0)-(a.t||0)); const pick=all.find(v=>S.st.lobby&&v.state.camp.id===(S.campId||""))||all[0];
+    if(pick){ const c=JSON.parse(JSON.stringify(pick.state.camp)); c.runs=c.runs||{}; c.best=c.best||{}; commit(s=>{ s.camp=c; }, `Campaign record restored from “${pick.name}”`); } }
   if(!S.st.run&&S.st.camp&&S.st.stageKey&&LAYOUTS[S.st.stageKey]&&!S.st.report){ const k=S.st.stageKey; commit(s=>{ s.run={key:k,runners:[],idx:0,attempt:((s.camp.runs||{})[k]||[]).length+1}; s.camp.runs=s.camp.runs||{}; s.camp.best=s.camp.best||{}; }); }   // a board that lost its mission record (e.g. after a reload) can still finish
   const st=S.st; if(st.report||!st.camp||!st.run){ if(result!=="cleared"&&!st.failed) commit(s=>{ s.failed=why; }, `✖ STAGE FAILED — ${why}`); return; }
   const k=st.run.key, camp=st.camp, players=st.pieces.filter(isPlayer);
@@ -8822,7 +8848,7 @@ function shareLink(code){ const t=S.st.lobby&&S.st.lobby.tok; return location.or
 window.doJoin=function(code,tok){ code=normCode(code); S.joinTok=tok||null; if(!code){ toast("That code doesn't look right — it's like TBL-AB12"); return; }
   S.invites=S.invites.filter(i=>i.code!==code); hideInviteCard();
   if(inRoom()) room.leave(true); S.gotRemote=false; saveLS("st-mode","room"); try{ localStorage.removeItem("st-host"); }catch(e){}
-  S.menu=null; S.gotRemote=false; S.awaitHost=true; setTimeout(()=>{ S.awaitHost=false; },30000); { const keepCamp=null; Object.keys(S.st).forEach(k=>delete S.st[k]); Object.assign(S.st,defaultState(),{screen:"lobby"}); } S.joinedAt=Date.now(); room.join(code,false); renderScreen(); };
+  S.menu=null; S.gotRemote=false; S.awaitHost=true; { const keepCamp=null; Object.keys(S.st).forEach(k=>delete S.st[k]); Object.assign(S.st,defaultState(),{screen:"lobby"}); } S.joinedAt=Date.now(); room.join(code,false); renderScreen(); };
 function hostOnline(){ if(inRoom()) room.leave(true); const c=room.newCode(); saveLS("st-mode","room"); S.gotRemote=true; S.joinedAt=Date.now(); room.join(c,true);
   const tok=Math.random().toString(36).slice(2,8);
   commit(s=>{ const mid=s.screen==="play"&&s.run&&!s.report&&s.pieces&&s.pieces.length; s.hostId=room.me; s.closedAt=null; s.kicked={}; s.lobby={order:[room.me],m:{},privacy:"open",tok,invited:[]}; if(!mid) s.screen="lobby"; }, `${S.me} opened lobby ${c}`);
@@ -8901,7 +8927,7 @@ function selectMission(k){ if(!isHost()) return guestBlock("pick the mission"); 
     const L=s.lobby; if(L&&L.m){ const use=useCharsOf(k).map(t=>TYPES[t].name), ord=(L.order||[]).concat(Object.keys(L.m).filter(id=>!(L.order||[]).includes(id))), taken=new Set();
       ord.forEach(id=>{ const m=L.m[id]; if(!m||m.spect) return; let ch=(m.chars||[]).filter(l=>use.includes(l)&&!taken.has(l));
         if(!ch.length){ const free=use.find(l=>!taken.has(l)); ch=free?[free]:use.slice(0,1); }
-        ch.forEach(l=>taken.add(l)); m.chars=ch; m.ready=false; }); } }, `Mission picked: ${LAYOUTS[k].name}`); }
+        ch.forEach(l=>taken.add(l)); m.chars=ch; m.ready=false; m.v=(m.v||0)+1; }); } }, `Mission picked: ${LAYOUTS[k].name}`); }
 function howToPlay(){ modalOn(); const box=document.getElementById("rollbox");
   box.innerHTML=`<div class="rb-title">How to play</div><div style="line-height:1.55;max-height:60vh;overflow:auto">
     <p><b>1. Pick a save.</b> Play → choose a campaign (or start a new one). Continue jumps straight back into your last one.</p>
@@ -9033,12 +9059,17 @@ function memberOf(id,s){ return lob(s).m[id]||null; }
 /* everyone present, in the host's order (new arrivals go to the end) */
 function roster(){ const ps=people(), L=lob(), ord=(L.order||[]).filter(id=>ps.some(p=>p.id===id)); ps.forEach(p=>{ if(!ord.includes(p.id)) ord.push(p.id); });
   return ord.map(id=>{ const p=ps.find(x=>x.id===id), m=L.m[id]||{}; return {id,name:p.name,me:!!p.me,host:inRoom()?(S.st.hostId?id===S.st.hostId:p.me&&isHost()):true,chars:m.chars||[],spect:!!m.spect,ready:!!m.ready,t:m.t||0}; }); }
-function lobUpd(fn,msg){ commit(s=>{ s.lobby=s.lobby||{order:[],m:{}}; s.lobby.m=s.lobby.m||{}; s.lobby.order=s.lobby.order||[]; fn(s.lobby,s); }, msg); }
+/* every lobby entry carries a change counter (v): whoever edits it bumps it, and merges keep the higher one — so a phone whose clock runs fast can't undo the host's changes or its own */
+function lobUpd(fn,msg){ commit(s=>{ s.lobby=s.lobby||{order:[],m:{}}; s.lobby.m=s.lobby.m||{}; s.lobby.order=s.lobby.order||[];
+    const before={}; Object.entries(s.lobby.m).forEach(([id,e])=>before[id]=JSON.stringify(Object.assign({},e,{v:0,t:0})));
+    const bv={}; Object.entries(s.lobby.m).forEach(([id,e])=>bv[id]=e.v||0);
+    fn(s.lobby,s);
+    Object.entries(s.lobby.m).forEach(([id,e])=>{ if(before[id]!==JSON.stringify(Object.assign({},e,{v:0,t:0}))) e.v=(bv[id]||0)+1; }); }, msg); }
 function myEntry(L){ const id=myId(); return L.m[id]=L.m[id]||{chars:[],spect:false,ready:false}; }
 /* the host fills in anyone new: first character nobody has, otherwise they queue on the first character (they play the next run) */
 function autoSeat(){ if(!isHost()||!S.st.camp) return; const k=lbKey(), use=useCharsOf(k).map(t=>TYPES[t].name), L=lob(), ps=people(); const fresh=ps.filter(p=>!L.m[p.id]); if(!fresh.length) return;
   lobUpd(L2=>{ fresh.forEach(p=>{ const taken=new Set(Object.values(L2.m).flatMap(m=>m.spect?[]:(m.chars||[]))); const free=use.find(l=>!taken.has(l))||use[0];
-    L2.m[p.id]={chars:free?[free]:[],spect:false,ready:false,t:Date.now()}; if(!L2.order.includes(p.id)) L2.order.push(p.id); }); }); }
+    L2.m[p.id]={chars:free?[free]:[],spect:false,ready:false,t:Date.now(),v:1}; if(!L2.order.includes(p.id)) L2.order.push(p.id); }); }); }
 /* characters → the mission's runner lists, in roster order */
 function queuesFromLobby(k){ const use=useCharsOf(k).map(t=>TYPES[t].name), q={}; use.forEach(l=>q[l]=[]); const spect=[];
   roster().forEach(r=>{ if(r.spect){ spect.push(r.id); return; } r.chars.filter(l=>use.includes(l)).forEach(l=>q[l].push({id:r.id,name:r.name})); }); return {q,spect}; }
@@ -9066,7 +9097,7 @@ function startFromLobby(force){ if(!isHost()) return guestBlock("start the stage
     box.querySelector("#sc-lo").onclick=()=>{ close(); const el=document.getElementById("bf-lo"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); else loadoutPanel(); }; box.querySelector("#sc-go").onclick=()=>{ close(); startFromLobby(true); }; return; }
   const {q,spect}=queuesFromLobby(k);
   commit(s=>{ s.brief=briefFor(k,s); s.brief.key=k; s.brief.queues=q; s.brief.spect=spect; s.brief.seats={}; const lo=s.brief.loadout=s.brief.loadout||{}; charsOf(k).forEach(t=>{ const lab=TYPES[t].name; if(!lo[lab]) lo[lab]=CHARS[t].start.map(x=>`start:${t}:${x}`); });
-    const L=s.lobby||{m:{}}; Object.values(L.m||{}).forEach(m=>m.ready=false); });
+    const L=s.lobby||{m:{}}; Object.values(L.m||{}).forEach(m=>{ m.ready=false; m.v=(m.v||0)+1; }); });
   S.loOpen=false; const ov=document.getElementById("lopanel"); if(ov) ov.classList.remove("show");
   launchMission(k,0); }
 
@@ -9485,7 +9516,7 @@ window.addEventListener("pagehide",()=>{ try{ if(inRoom()) room.leave(true); }ca
     { const kk=S.st.kicked&&S.st.kicked[room.me], kt=kk&&(kk.t||kk);
       if(kt&&kt>(S.joinedAt||0)){ const why=kk.why; room.leave(); try{ localStorage.removeItem("st-room"); }catch(e){} S.menu="home"; renderScreen(); alertMsg(why==="closed"?"That lobby is closed to new players.":why==="invite"?"That lobby is invite only — ask the host to send you an invite.":"The host removed you from the lobby"); return; } }
     const inc=S.st.lobby&&S.st.lobby.m?S.st.lobby.m[myId()]:null;
-    if(mine&&(!inc||(mine.t||0)>(inc.t||0))&&!(S.st.kicked&&S.st.kicked[room.me])){ setTimeout(()=>commit(s=>{ s.lobby=s.lobby||{order:[],m:{}}; s.lobby.m=s.lobby.m||{}; s.lobby.m[myId()]=mine; }),120); } }; }
+    if(mine&&(!inc||((mine.v!=null||inc.v!=null)?(mine.v||0)>(inc.v||0):(mine.t||0)>(inc.t||0)))&&!(S.st.kicked&&S.st.kicked[room.me])){ setTimeout(()=>commit(s=>{ s.lobby=s.lobby||{order:[],m:{}}; s.lobby.m=s.lobby.m||{}; s.lobby.m[myId()]=mine; }),120); } }; }
 
 /* ---------- if someone started a turn but hasn't done anything yet, anyone can cancel it ---------- */
 { const _rtp=renderTurnPanel; renderTurnPanel=function(){ _rtp.apply(this,arguments); try{ const el=document.getElementById("tp-body"), f=flow(), a=f.active&&P(f.active); if(!el||!a||S.st.phase!=="Player") return;
@@ -9644,8 +9675,8 @@ document.addEventListener("click",e=>{ if(S.pvOpen&&!(e.target.closest&&e.target
    so a missed or undone ending can't leave the stage running. */
 (function(){ const _c=commit; let busy=false;
   commit=function(fn,msg,...a){ const r=_c.call(this,fn,msg,...a);
-    try{ const st=S.st, d=st&&st.defeat; if(!busy&&d&&d.goal&&(d.count||0)>=d.goal&&!st.report&&st.camp&&!S.sim&&!room.applying){
-        busy=true; setTimeout(()=>{ try{ const s2=S.st, d2=s2.defeat; if(d2&&(d2.count||0)>=d2.goal&&!s2.report) finishMission("cleared",`${d2.goal} guards defeated in the ${d2.zone}`); }finally{ busy=false; } },450); } }catch(e){ busy=false; }
+    try{ const st=S.st, d=st&&st.defeat; if(!busy&&d&&d.goal&&(d.count||0)>=d.goal&&(!st.report||st.screen==="play")&&st.camp&&!S.sim){
+        busy=true; setTimeout(()=>{ try{ const s2=S.st, d2=s2.defeat; if(d2&&(d2.count||0)>=d2.goal&&(!s2.report||s2.screen==="play")) forceClear(),void 0; else if(false) finishMission("cleared",`${d2.goal} guards defeated in the ${d2.zone}`); }finally{ busy=false; } },450); } }catch(e){ busy=false; }
     return r; }; })();
 
 /* ===== v11.21 a refresh keeps you in your game =====
@@ -9664,6 +9695,31 @@ setTimeout(()=>{ try{ const nav=performance.getEntriesByType&&performance.getEnt
   if(nav&&nav.type==="reload"&&sv&&sv.code&&!inRoom()&&Date.now()-(sv.t||0)<6*3600e3) resumeGame(sv); }catch(e){} },900);
 
 setInterval(()=>{ try{ if(S.awaitHost&&inRoom()) room.hello(); }catch(e){} },3000);
+
+/* ===== v11.25 a sure way out: when the objective is met, the Turn panel shows "End the stage — objective complete" =====
+   It also clears anything left over that could block the ending (an old report or failure stuck on a board that's still in play). */
+function forceClear(){ const st=S.st, d=st.defeat; if(!(d&&d.goal&&(d.count||0)>=d.goal)) return toast("The objective isn't complete yet");
+  room.applying=false; S.sim=false;
+  commit(s=>{ delete s.report; delete s.failed; s.screen="play"; if(!s.run&&s.camp&&s.stageKey){ s.camp.runs=s.camp.runs||{}; s.camp.best=s.camp.best||{}; s.run={key:s.stageKey,runners:[],idx:0,attempt:((s.camp.runs[s.stageKey]||[]).length)+1}; } });
+  finishMission("cleared",`${d.count} guards defeated in the ${d.zone}`); setTimeout(()=>{ if(S.st.report) setScreen("report"); },300); }
+window.forceClear=forceClear;
+{ const _rtp=renderTurnPanel; renderTurnPanel=function(){ _rtp.apply(this,arguments); try{ const st=S.st, d=st.defeat, el=document.getElementById("tp-body");
+    if(el&&d&&d.goal&&(d.count||0)>=d.goal&&!el.querySelector("#tp-winnow")){ el.insertAdjacentHTML("afterbegin",`<div class="tp-win"><b>🏁 Objective complete — ${d.count}/${d.goal}</b><button class="on" id="tp-winnow">END THE STAGE · CLEARED</button></div>`); el.querySelector("#tp-winnow").onclick=forceClear; } }catch(e){} }; }
+
+/* ===== v11.26 a running mission never loses its campaign, record or host on this device =====
+   If any change leaves a board in play without them, they're put straight back (only the menu's delete / new game clears them). */
+(function(){ const _c=commit; commit=function(fn,msg,...a){ const pc=S.st&&S.st.camp, pr=S.st&&S.st.run, ph=S.st&&S.st.hostId, pk=S.st&&S.st.stageKey;
+    const r=_c.call(this,fn,msg,...a);
+    try{ const st=S.st; if(st&&st.camp) S.campId=st.camp.id;
+      if(st&&st.screen==="play"&&st.stageKey&&st.stageKey===pk){ let fix=false;
+        if(!st.camp&&pc){ st.camp=pc; fix=true; } if(!st.run&&pr&&!st.report){ st.run=pr; fix=true; } if(inRoom()&&!st.hostId&&ph){ st.hostId=ph; fix=true; }
+        if(fix){ try{ persist(); }catch(e){} try{ room.push(); }catch(e){} } } }catch(e){}
+    return r; }; })();
+/* the host re-sends its board every 30 s, so a message lost on the way can't leave a friend's screen behind for long */
+setInterval(()=>{ try{ if(inRoom()&&isHost()&&S.gotRemote&&!S.awaitHost&&S.st&&S.st.pieces&&Date.now()-(room.lastSent||0)>25000) room.push(true); }catch(e){} },30000);
+
+/* after a board arrives, the host checks the "defeat N guards" goal too (a finish made on another device can get lost in transit) */
+setInterval(()=>{ try{ const st=S.st, d=st&&st.defeat; if(inRoom()&&isHost()&&d&&d.goal&&(d.count||0)>=d.goal&&!st.report&&st.screen==="play"&&!S.sim&&!room.applying) forceClear(); }catch(e){} },2500);
 
 </script>
 </body>
