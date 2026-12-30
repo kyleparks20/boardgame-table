@@ -4221,7 +4221,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.34";
+const APP_VERSION="11.35";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 /* BOARD GUARD — every board that arrives is checked before it can replace this device's board.
@@ -9761,6 +9761,17 @@ setInterval(()=>{ try{ if(!(S.modal>0)) return; const rb=document.getElementById
 
 /* v11.34 — tell the others right away when this tab is hidden or comes back, so a host who switches tabs isn't replaced */
 document.addEventListener("visibilitychange",()=>{ try{ if(inRoom()) room.hello(); }catch(e){} });
+/* v11.35 — in a room only the host can use the general Undo / Redo (a guest's undo could roll their screen back to an old board);
+   a guest's undo history is cleared whenever the host's board arrives, so it can never point at an older game */
+(()=>{ const blocked=()=>inRoom()&&!isHost();
+  const _u=undo, _r=redo;
+  undo=function(...a){ if(blocked()){ toast("Only the host can undo the game — to redo your own turn, use ↶ in the Turn panel"); return; } return _u(...a); };
+  redo=function(...a){ if(blocked()){ toast("Only the host can redo"); return; } return _r(...a); };
+  const _ar=afterReplace; afterReplace=function(...a){ if(room.applying&&!isHost()){ S.undo=[]; S.redo=[]; } return _ar(...a); };
+})();
+(()=>{ const _rg=revertGuards; revertGuards=function(...a){ if(inRoom()&&!isHost()){ toast(`Only ${hostName()} (the host) can undo the guards' turn`); return; } return _rg(...a); };
+  const _rt=revertTurn; revertTurn=function(...a){ const f=flow(), p=f&&f.active&&P(f.active); if(inRoom()&&p&&!isMine(p)&&!isHost()){ toast(`Only ${seatLabel(p)} or the host can undo ${nameOf(p)}'s turn`); return; } return _rt(...a); };
+})();
 
 </script>
 </body>
