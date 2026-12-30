@@ -4214,7 +4214,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.21";
+const APP_VERSION="11.24";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
@@ -4262,7 +4262,7 @@ const room = {
     c.on("reconnect",upd); c.on("offline",upd); c.on("close",upd); c.on("error",()=>{});
   },
   async publishAll(topic, obj, opts){ const live=this.connected(); if(!live.length) return; const payload=await this.seal(obj); live.forEach(c=>{ try{ c.publish(topic,payload,opts); }catch(e){} }); },
-  hello(){ if(this.code) this.publishAll(this.topic+"/hi",{from:this.me,name:S.me,t:Date.now(),v:APP_VERSION},{qos:0}); },
+  hello(){ if(this.code) this.publishAll(this.topic+"/hi",{from:this.me,name:S.me,t:Date.now(),v:APP_VERSION,w:S.awaitHost?1:0},{qos:0}); },
   push(now){
     if(!this.clients.length || this.applying) return;
     clearTimeout(this.pushTimer);
@@ -4279,6 +4279,9 @@ const room = {
   async recv(topic,payload){
     let m; try{ m=await this.open(new Uint8Array(payload)); }catch(e){ return; }
     if(topic.endsWith("/roll")){ if(m.from!==this.me) showRemoteRoll(m); return; }
+    if(topic.endsWith("/hi")&&m.from!==this.me&&m.w&&!S.awaitHost&&S.gotRemote&&S.st&&S.st.pieces){   // someone is waiting for the board: the host sends it (or anyone, if the host isn't here)
+      const hostHere=S.st.hostId&&S.st.hostId!==m.from&&(S.st.hostId===this.me||(this.people[S.st.hostId]&&Date.now()-this.people[S.st.hostId].t<25000));
+      if((isHost()||!hostHere)&&Date.now()-(this.lastAnswer||0)>2500){ this.lastAnswer=Date.now(); setTimeout(()=>this.push(true),300+(isHost()?0:Math.random()*800)); } }
     if(topic.endsWith("/hi")){ if(m.from!==this.me){ if(m.v&&m.v!==APP_VERSION) this.otherVersion=m.v; const isNew=!this.people[m.from]||Date.now()-this.people[m.from].t>45000; this.people[m.from]={name:m.name,t:m.t||Date.now()}; if(isNew){ this.hello(); } if(S.pane==="net") renderNetPane(); } return; }
     if(m.from===this.me) return;                                   // our own echo
     const sig=m.from+":"+m.rev; if(this.seen[sig]) return; this.seen[sig]=1;   // same update via the second server
@@ -4486,6 +4489,7 @@ function launchMission(k,runIdx){ if(inRoom()&&S.st.hostId&&S.st.hostId!==room.m
 // ---------- end of a mission ----------
 function runScore(r){ return (r.result==="cleared"?1e6:0)-r.rounds*1000-r.stats.spotted*50-r.stats.dmg*10+r.stats.ko; }
 function finishMissionBase(result,why){
+  if(!S.st.run&&S.st.camp&&S.st.stageKey&&LAYOUTS[S.st.stageKey]&&!S.st.report){ const k=S.st.stageKey; commit(s=>{ s.run={key:k,runners:[],idx:0,attempt:((s.camp.runs||{})[k]||[]).length+1}; s.camp.runs=s.camp.runs||{}; s.camp.best=s.camp.best||{}; }); }   // a board that lost its mission record (e.g. after a reload) can still finish
   const st=S.st; if(st.report||!st.camp||!st.run){ if(result!=="cleared"&&!st.failed) commit(s=>{ s.failed=why; }, `✖ STAGE FAILED — ${why}`); return; }
   const k=st.run.key, camp=st.camp, players=st.pieces.filter(isPlayer);
   const rep={key:k,stage:st.stage,result,why,rounds:st.round,stats:JSON.parse(JSON.stringify(st.stats||newStats())),t:Date.now(),attempt:st.run.attempt,
@@ -8821,7 +8825,8 @@ window.doJoin=function(code,tok){ code=normCode(code); S.joinTok=tok||null; if(!
   S.menu=null; S.gotRemote=false; S.awaitHost=true; setTimeout(()=>{ S.awaitHost=false; },30000); { const keepCamp=null; Object.keys(S.st).forEach(k=>delete S.st[k]); Object.assign(S.st,defaultState(),{screen:"lobby"}); } S.joinedAt=Date.now(); room.join(code,false); renderScreen(); };
 function hostOnline(){ if(inRoom()) room.leave(true); const c=room.newCode(); saveLS("st-mode","room"); S.gotRemote=true; S.joinedAt=Date.now(); room.join(c,true);
   const tok=Math.random().toString(36).slice(2,8);
-  commit(s=>{ s.hostId=room.me; s.closedAt=null; s.kicked={}; s.lobby={order:[room.me],m:{},privacy:"open",tok,invited:[]}; s.screen="lobby"; }, `${S.me} opened lobby ${c}`); }
+  commit(s=>{ const mid=s.screen==="play"&&s.run&&!s.report&&s.pieces&&s.pieces.length; s.hostId=room.me; s.closedAt=null; s.kicked={}; s.lobby={order:[room.me],m:{},privacy:"open",tok,invited:[]}; if(!mid) s.screen="lobby"; }, `${S.me} opened lobby ${c}`);
+  if(S.st.screen==="play") setTimeout(()=>toast("Picked up your mission where you left off — share the lobby code so your friend can rejoin"),400); }
 /* Play: open a lobby on your last save (or make one first) */
 function playNow(){ const lc=lastCamp(); if(!lc){ S.menu="saves"; S.newOpen=true; S.afterSaveLobby=true; renderScreen(); return; }
   if(!S.st.camp||S.st.camp.id!==lc.id) loadCampaign(lc.id); S.menu=null; hostOnline(); renderScreen(); }
@@ -8968,7 +8973,7 @@ function coverArt(){ const k="stage1", L=LAYOUTS[k]; if(!L||!(typeof BUILT_BG!==
     if(p.type==="event") return `<span class="cv-pawn event" style="left:${x}px;top:${y}px"><b class="sh"></b><b class="body"><em>${E(p.label||"!")}</em></b></span>`;
     return ""; }).join("");
   return `<div class="cv-wrap" role="img" aria-label="Stage 1 set up for the mission"><div class="cv-glow"></div><div class="cv-scene"><div class="cv-board" style="width:${W}px;height:${Hh}px;--cs:${cs}px;--cols:${cols};--rows:${rows};background-image:url(${img})"><div class="cv-grid"></div><div class="cv-sweep"></div>${solids}${toks}</div></div></div>`; }
-function renderHome(){ const inv=S.invites[0], live=inRoom(); let saved=null; try{ saved=JSON.parse(loadLS("st-room")||"null"); }catch(e){}
+function renderHome(){ const inv=S.invites[0], live=inRoom(); let saved=null; try{ saved=JSON.parse(loadLS("st-room")||"null"); if(saved&&saved.host==null) saved.host=S.st.hostId===room.me; }catch(e){}
   const named=loadLS("st-named")||(S.me&&S.me!=="Player"&&loadLS("st-name"));
   const side=!named?`<div class="mm-card mm-floatcard"><div class="mm-h">WELCOME</div><div style="margin-bottom:10px;line-height:1.45">Pick the name friends will see. It's saved on this device, so you only do this once.</div>
         <div class="mm-joinrow"><label class="sr" for="mm-firstname">Your name</label><input class="mm-input wide" id="mm-firstname" maxlength="20" placeholder="Your name" value="${S.me&&S.me!=="Player"?E(S.me):""}"><button class="mm-btn prim small" id="mm-namego"><span class="lbl">SAVE</span></button></div></div>`
@@ -9531,7 +9536,7 @@ window.bgtRemoteRoll=remoteRoll;
 
 
 /* ---------- lobby housekeeping (every few seconds): privacy, and a new host if the host vanished ---------- */
-{ const _hello=room.hello.bind(room); room.hello=function(){ if(S.joinTok&&this.code){ this.seal({from:this.me,name:S.me,tok:S.joinTok,v:APP_VERSION,t:Date.now()}).then(pl=>this.connected().forEach(c=>{ try{ c.publish(this.topic+"/hi",pl,{qos:0}); }catch(e){} })).catch(()=>{}); } return _hello(); }; }
+{ const _hello=room.hello.bind(room); room.hello=function(){ if(S.joinTok&&this.code){ this.seal({from:this.me,name:S.me,tok:S.joinTok,v:APP_VERSION,t:Date.now(),w:S.awaitHost?1:0}).then(pl=>this.connected().forEach(c=>{ try{ c.publish(this.topic+"/hi",pl,{qos:0}); }catch(e){} })).catch(()=>{}); } return _hello(); }; }
 function lobbyTick(){ if(!inRoom()||!S.gotRemote||!S.st.camp) return; const ps=people(), L=lob();
   /* host: turn away people the privacy setting doesn't allow (people already in the lobby stay) */
   if(isHost()){ const pv=L.privacy||"open"; ps.forEach(p=>{ if(p.me||L.m[p.id]) return; const tok=(S.peerTok||{})[p.id];
@@ -9639,14 +9644,14 @@ document.addEventListener("click",e=>{ if(S.pvOpen&&!(e.target.closest&&e.target
    so a missed or undone ending can't leave the stage running. */
 (function(){ const _c=commit; let busy=false;
   commit=function(fn,msg,...a){ const r=_c.call(this,fn,msg,...a);
-    try{ const st=S.st, d=st&&st.defeat; if(!busy&&d&&d.goal&&(d.count||0)>=d.goal&&!st.report&&st.run&&st.camp&&!S.sim&&!room.applying){
-        busy=true; setTimeout(()=>{ try{ const s2=S.st, d2=s2.defeat; if(d2&&(d2.count||0)>=d2.goal&&!s2.report&&s2.run) finishMission("cleared",`${d2.goal} guards defeated in the ${d2.zone}`); }finally{ busy=false; } },450); } }catch(e){ busy=false; }
+    try{ const st=S.st, d=st&&st.defeat; if(!busy&&d&&d.goal&&(d.count||0)>=d.goal&&!st.report&&st.camp&&!S.sim&&!room.applying){
+        busy=true; setTimeout(()=>{ try{ const s2=S.st, d2=s2.defeat; if(d2&&(d2.count||0)>=d2.goal&&!s2.report) finishMission("cleared",`${d2.goal} guards defeated in the ${d2.zone}`); }finally{ busy=false; } },450); } }catch(e){ busy=false; }
     return r; }; })();
 
 /* ===== v11.21 a refresh keeps you in your game =====
    The host's board is saved on their device; resuming re-opens the same lobby code with it, so friends reconnect to it.
    For a few seconds it listens first: if a friend took over as host while you were gone, you take their newer board instead. */
-function resumeGame(sv){ if(!sv||!sv.code) return; if(!sv.host){ doJoin(sv.code); return; }
+function resumeGame(sv){ if(!sv||!sv.code) return; if(sv.host==null) sv.host=S.st.hostId===room.me; if(!sv.host){ doJoin(sv.code); return; }
   if(inRoom()) room.leave(true); S.menu=null; S.gotRemote=true; S.awaitHost=false; S.gotResume=false; S.resumeUntil=Date.now()+4000; S.joinedAt=Date.now();
   room.join(sv.code,false); renderScreen(); try{ refresh(); }catch(e){}
   setTimeout(()=>{ S.resumeUntil=0; if(!S.gotResume||S.st.hostId===room.me){ commit(s=>{ s.hostId=room.me; s.closedAt=null; if(!s.lobby) s.lobby={order:[room.me],m:{},privacy:"open",tok:Math.random().toString(36).slice(2,8),invited:[]}; }, `${S.me} is back`); room.push(true); }
@@ -9657,6 +9662,8 @@ setInterval(()=>{ try{ if(inRoom()&&room.code) saveLS("st-room",JSON.stringify({
 /* refreshing the page mid-game goes straight back in; opening the app fresh shows the menu with a Resume card */
 setTimeout(()=>{ try{ const nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0]; const sv=JSON.parse(loadLS("st-room")||"null");
   if(nav&&nav.type==="reload"&&sv&&sv.code&&!inRoom()&&Date.now()-(sv.t||0)<6*3600e3) resumeGame(sv); }catch(e){} },900);
+
+setInterval(()=>{ try{ if(S.awaitHost&&inRoom()) room.hello(); }catch(e){} },3000);
 
 </script>
 </body>
