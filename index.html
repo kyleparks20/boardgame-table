@@ -4221,7 +4221,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.33";
+const APP_VERSION="11.34";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 /* BOARD GUARD — every board that arrives is checked before it can replace this device's board.
@@ -4289,7 +4289,7 @@ const room = {
     c.on("reconnect",upd); c.on("offline",upd); c.on("close",upd); c.on("error",()=>{});
   },
   async publishAll(topic, obj, opts){ const live=this.connected(); if(!live.length) return; const payload=await this.seal(obj); live.forEach(c=>{ try{ c.publish(topic,payload,opts); }catch(e){} }); },
-  hello(){ if(this.code) this.publishAll(this.topic+"/hi",{from:this.me,name:S.me,t:Date.now(),v:APP_VERSION,w:S.awaitHost?1:0},{qos:0}); },
+  hello(){ if(this.code) this.publishAll(this.topic+"/hi",{from:this.me,name:S.me,t:Date.now(),v:APP_VERSION,w:S.awaitHost?1:0,away:document.hidden?1:0},{qos:0}); },
   push(now){
     if(!this.clients.length || this.applying) return;
     clearTimeout(this.pushTimer);
@@ -4309,7 +4309,7 @@ const room = {
     if(topic.endsWith("/hi")&&m.from!==this.me&&m.w&&!S.awaitHost&&S.gotRemote&&S.st&&S.st.pieces){   // someone is waiting for the board: the host sends it (or anyone, if the host isn't here)
       const hostHere=S.st.hostId&&S.st.hostId!==m.from&&(S.st.hostId===this.me||(this.people[S.st.hostId]&&Date.now()-this.people[S.st.hostId].t<25000));
       if((isHost()||!hostHere)&&Date.now()-(this.lastAnswer||0)>2500){ this.lastAnswer=Date.now(); setTimeout(()=>this.push(true),300+(isHost()?0:Math.random()*800)); } }
-    if(topic.endsWith("/hi")){ if(m.from!==this.me){ if(m.v&&m.v!==APP_VERSION) this.otherVersion=m.v; const isNew=!this.people[m.from]||Date.now()-this.people[m.from].t>45000; this.people[m.from]={name:m.name,t:m.t||Date.now()}; if(isNew){ this.hello(); } if(S.pane==="net") renderNetPane(); } return; }
+    if(topic.endsWith("/hi")){ if(m.from!==this.me){ if(m.v&&m.v!==APP_VERSION) this.otherVersion=m.v; const isNew=!this.people[m.from]||Date.now()-this.people[m.from].t>45000; this.people[m.from]={name:m.name,t:Date.now(),away:!!m.away};   /* our own clock: a phone with its clock off must not look gone */ if(isNew){ this.hello(); } if(S.pane==="net") renderNetPane(); } return; }
     if(m.from===this.me) return;                                   // our own echo
     const sig=m.from+":"+m.rev; if(this.seen[sig]) return; this.seen[sig]=1;   // same update via the second server
     const finishing=m.st&&m.st.report&&!S.st.report&&m.st.stageKey===S.st.stageKey&&(m.st.report.attempt||0)===((S.st.run||{}).attempt||0);   // a mission result is never "stale"
@@ -9571,13 +9571,15 @@ window.bgtRemoteRoll=remoteRoll;
 
 
 /* ---------- lobby housekeeping (every few seconds): privacy, and a new host if the host vanished ---------- */
-{ const _hello=room.hello.bind(room); room.hello=function(){ if(S.joinTok&&this.code){ this.seal({from:this.me,name:S.me,tok:S.joinTok,v:APP_VERSION,t:Date.now(),w:S.awaitHost?1:0}).then(pl=>this.connected().forEach(c=>{ try{ c.publish(this.topic+"/hi",pl,{qos:0}); }catch(e){} })).catch(()=>{}); } return _hello(); }; }
+{ const _hello=room.hello.bind(room); room.hello=function(){ if(S.joinTok&&this.code){ this.seal({from:this.me,name:S.me,tok:S.joinTok,v:APP_VERSION,t:Date.now(),w:S.awaitHost?1:0,away:document.hidden?1:0}).then(pl=>this.connected().forEach(c=>{ try{ c.publish(this.topic+"/hi",pl,{qos:0}); }catch(e){} })).catch(()=>{}); } return _hello(); }; }
 function lobbyTick(){ if(!inRoom()||!S.gotRemote||!S.st.camp) return; const ps=people(), L=lob();
   /* host: turn away people the privacy setting doesn't allow (people already in the lobby stay) */
   if(isHost()){ const pv=L.privacy||"open"; ps.forEach(p=>{ if(p.me||L.m[p.id]) return; const tok=(S.peerTok||{})[p.id];
       if(pv==="closed") kickMember(p.id,"closed"); else if(pv==="invite"&&!(tok&&tok===L.tok)&&!(L.invited||[]).includes(p.id)) kickMember(p.id,"invite"); }); }
   /* nobody's host (left, crashed, or an old save): the first player in the squad order takes over */
-  const hid=S.st.hostId, hostHere=hid&&(hid===room.me||ps.some(p=>p.id===hid));
+  const hid=S.st.hostId, hp=hid&&room.people[hid], midGame=["play","report","loadout","briefing"].includes(S.st.screen);
+  /* a host who switched tabs or locked their phone is away, not gone: keep them host for 10 minutes (30 during a mission) */
+  const hostHere=hid&&(hid===room.me||ps.some(p=>p.id===hid)||(hp&&hp.away&&Date.now()-hp.t<(midGame?1800000:600000))||(hp&&midGame&&Date.now()-hp.t<300000));
   if(!hostHere){ S.hostGoneAt=S.hostGoneAt||Date.now(); if(Date.now()-S.hostGoneAt>15000){ const first=roster()[0]; if(first&&first.me){ S.hostGoneAt=0; commit(s=>{ s.hostId=room.me; }, `${S.me} is the host now (the old host left)`); toast("The host left — you're the host now"); } } }
   else S.hostGoneAt=0; }
 setInterval(()=>{ try{ lobbyTick(); }catch(e){} },4000);
@@ -9756,6 +9758,9 @@ setInterval(()=>{ try{ if(!(S.modal>0)) return; const rb=document.getElementById
   const _stH=startTurn; startTurn=function(p,...a){ if(busyEnd()) throw "the last turn's end-of-turn effects are still resolving — answer the pop-up first"; return _stH(p,...a); };
   const _sgH=startGuards; startGuards=async function(...a){ if(busyEnd()){ toast("Wait — the last turn's end-of-turn effects are still resolving"); return; } return _sgH(...a); };
 })();
+
+/* v11.34 — tell the others right away when this tab is hidden or comes back, so a host who switches tabs isn't replaced */
+document.addEventListener("visibilitychange",()=>{ try{ if(inRoom()) room.hello(); }catch(e){} });
 
 </script>
 </body>
