@@ -2894,7 +2894,7 @@ function boardText(who, quick){
   ["box","marker"].forEach(k=>by(k).forEach(t=>L.push(`${TYPES[k].name}${t.label?" "+t.label:""} at ${sq(t.r,t.c)}`)));
   const spots=(S.lastLOS||{spotted:[]}).spotted; if(spots.length) L.push("In line of sight right now: "+spots.map(x=>`${x.pl.label} ← ${x.v.label||"camera"} at ${sq(x.v.r,x.v.c)}`).join("; "));
   // everything since this character's last turn started (other players' shots, the guard phase), not just the last few lines
-  { let end=6; if(who){ const k=st.log.findIndex((l,i)=>i>0&&new RegExp("^▶ "+who+"'s turn").test(l.m)); end=k>0?Math.min(k+1,45):Math.min(st.log.length,25); }
+  { let end=6; if(who){ const k=st.log.findIndex((l,i)=>i>0&&new RegExp("^▶ "+String(who).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"'s turn").test(l.m)); end=k>0?Math.min(k+1,45):Math.min(st.log.length,25); }
     const recent=st.log.slice(0,end).reverse().filter(l=>!/^✓ Done fixing by hand$/.test(l.m)).map(l=>"- "+l.w+": "+l.m); if(recent.length){ L.push(who?`What happened since ${who}'s last turn:`:"Recent log:"); L.push(...recent); } }
   if(quick){ const me=who&&findPiece(who);
     if(me&&isPlayer(me)){ L.push("", `LOCAL MAP around ${nameOf(me)} (same symbols as the full map; * = a square a guard or camera sees right now):`); const r0=Math.max(0,me.r-4),r1=Math.min(st.rows-1,me.r+4),c0=Math.max(0,me.c-4),c1=Math.min(st.cols-1,me.c+4); L.push(...gridRows(r0,r1,c0,c1,seenSquares()));
@@ -3255,6 +3255,7 @@ async function doFocus(p,what,mode){ if(S.st.noFocus) throw "no Focus tokens in 
       return `${T.focus[i]} queued — it adds a die to ${nameOf(p)}'s next roll`; } }
   commit(st=>{ const q=st.pieces.find(x=>x.id===p.id); q.focus[i]=false; if(/\+1 action/i.test(T.focus[i])) st.tt[p.id].bonus=(st.tt[p.id].bonus||0)+1; if(/dash \+2/i.test(T.focus[i])) st.tt[p.id].dashBonus=2; }, `${nameOf(p)} spends focus: ${T.focus[i]}`);
   if(/move 1/i.test(T.focus[i])){ if(!S.scriptRunning&&!S.aiRunning){ closeAll(); const s=await pickSquare(`${nameOf(p)}: move 1 space (Focus)`,(rr,cc)=>!stepProblem(p,p.r,p.c,rr,cc)&&!figureAt(rr,cc,p.id)); if(s) return await focusMove(P(p.id),sq(s.r,s.c));
+      /* v11.49: cancelled the square pick — give the token back */ commit(st=>{ const q=st.pieces.find(x=>x.id===p.id); if(q&&q.focus) q.focus[i]=true; }, `${nameOf(p)} keeps ${T.focus[i]} (move cancelled)`); return `kept ${T.focus[i]} — move cancelled`;
       return `spent ${T.focus[i]} — move with "focusmove ${nameOf(p)} <square>"`; } return `spent ${T.focus[i]} — next move: "focusmove ${nameOf(p)} <square>"`; }
   return `spent ${T.focus[i]}`;
 }
@@ -4139,7 +4140,7 @@ function abilityStatus(p){ const used=t=>!onceRound(p,t), r=(name,state,cls,how)
 async function runScript(text, show){ S.scriptRunning=true; S.scriptDone=[]; try{ return await runScript_(text,show); } finally { S.scriptRunning=false; } }
 // why a planned line failed, in plain words (e.g. the target already went down earlier this turn)
 function planWhy(line,err){ const w=line.split(/\s+/), tgt=["shoot","hth","combo","takedown"].includes((w[0]||"").toLowerCase())?w[2]:null;
-  if(tgt&&!findPiece(tgt)){ const gone=S.st.log.slice(0,30).find(l=>new RegExp("^"+tgt+"\\b.*(killed|knocked out|defeated|DEFEATED)").test(l.m)||new RegExp("\\b"+tgt+" — counted as defeated").test(l.m));
+  if(tgt&&!findPiece(tgt)){ const gone=S.st.log.slice(0,30).find(l=>new RegExp("^"+String(tgt).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b.*(killed|knocked out|defeated|DEFEATED)").test(l.m)||new RegExp("\\b"+String(tgt).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+" — counted as defeated").test(l.m));
     return `${tgt} isn't on the board any more${gone?" — he went down earlier this turn":""}, so this line can't happen.`; }
   return err; }
 function planBroken(line,err,rest,show){ S.pbShown=true; return new Promise(res=>{ S.scriptRunning=false; modalOn(); const box=document.getElementById("rollbox"), w=line.split(/\s+/), who=findPiece(w[1]||""), left=who?actionsLeft(who):null;
@@ -4229,7 +4230,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.44";
+const APP_VERSION="11.51";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 /* BOARD GUARD — every board that arrives is checked before it can replace this device's board.
@@ -9102,7 +9103,9 @@ function autoSeat(){ if(!isHost()||!S.st.camp) return; const k=lbKey(), use=useC
     L2.m[p.id]={chars:free?[free]:[],spect:false,ready:false,t:Date.now(),v:1}; if(!L2.order.includes(p.id)) L2.order.push(p.id); }); }); }
 /* characters → the mission's runner lists, in roster order */
 function queuesFromLobby(k){ const use=useCharsOf(k).map(t=>TYPES[t].name), q={}; use.forEach(l=>q[l]=[]); const spect=[];
-  roster().forEach(r=>{ if(r.spect){ spect.push(r.id); return; } r.chars.filter(l=>use.includes(l)).forEach(l=>q[l].push({id:r.id,name:r.name})); }); return {q,spect}; }
+  roster().forEach(r=>{ if(r.spect){ spect.push(r.id); return; } r.chars.filter(l=>use.includes(l)).forEach(l=>q[l].push({id:r.id,name:r.name})); });
+  /* v11.49: whoever played a shared character last goes after the other person */ try{ const last=((S.st.lobby||{}).lastUp)||{}; Object.keys(q).forEach(l=>{ const a=q[l]; if(a.length>1&&last[l]&&a[0].id===last[l]){ const i=a.findIndex(x=>x.id!==last[l]); if(i>0){ const [x]=a.splice(i,1); a.unshift(x); } } }); }catch(e){}
+  return {q,spect}; }
 function lobbyProblem(k){ const use=useCharsOf(k).map(t=>TYPES[t].name), {q}=queuesFromLobby(k), R=roster(), vr=!!LAYOUTS[k].vr;
   if(!use.some(l=>q[l].length)) return `Nobody is playing yet — pick a character`;
   if(!vr){ const first=use.findIndex(l=>!q[l].length); if(first>=0&&use.slice(first+1).some(l=>q[l].length)) return `Someone has to play ${use[first]} — this mission's characters go in order`; if(!q[use[0]].length) return `Someone has to play ${use[0]}`; }
@@ -9616,10 +9619,10 @@ setInterval(()=>{ try{ lobbyTick(); }catch(e){} },4000);
 
 /* ---------- update check: a banner when a newer version is uploaded ---------- */
 async function checkUpdate(){ if(!/^https?:/.test(location.href)) return; try{ const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const t=await r.text(); const m=/const APP_VERSION="([^"]+)"/.exec(t);
-    if(m&&m[1]!==APP_VERSION) showUpdate(m[1]); }catch(e){} }
+    if(m&&m[1]!==APP_VERSION&&!window.__updLater) showUpdate(m[1]); }catch(e){} }
 function showUpdate(v){ let b=document.getElementById("updbar"); if(!b){ b=document.createElement("div"); b.id="updbar"; document.body.appendChild(b); }
   b.innerHTML=`<span>⬆️ <b>Update ready</b> — version ${E(v)} is out (you have ${APP_VERSION}).</span><button class="mm-btn prim small" id="upd-go"><span class="lbl">RELOAD</span></button><button class="mm-iconbtn" id="upd-x" aria-label="Later">✕</button>`;
-  b.classList.add("show"); b.querySelector("#upd-go").onclick=()=>{ try{ persist(); }catch(e){} location.reload(); }; b.querySelector("#upd-x").onclick=()=>b.classList.remove("show"); }
+  b.classList.add("show"); b.querySelector("#upd-go").onclick=()=>{ try{ persist(); }catch(e){} location.reload(); }; b.querySelector("#upd-x").onclick=()=>{ window.__updLater=true; b.classList.remove("show"); }; }   /* v11.51: "Later" holds until the page is reloaded or opened again */
 setInterval(checkUpdate,180000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); }); setTimeout(checkUpdate,8000);
 
 /* ---------- host-only screens for guests ---------- */
@@ -9753,7 +9756,7 @@ setInterval(()=>{ try{ const st=S.st, d=st&&st.defeat; if(inRoom()&&isHost()&&d&
    The game counts open pop-ups to block other buttons while one is up. If that count ever drifts above what's actually on screen
    (a pop-up replaced by another, a button pressed twice), the board would refuse taps with "Finish the pop-up on screen first".
    Once a second, the count is reset to what's really open. */
-setInterval(()=>{ try{ if(!(S.modal>0)) return; const rb=document.getElementById("rollbox"); const rbOpen=rb&&rb.style.display!=="none"&&rb.childElementCount>0&&rb.offsetParent!==null;
+setInterval(()=>{ try{ if(!(S.modal>0)) return; const rb=document.getElementById("rollbox"); const rbOpen=rb&&rb.style.display!=="none"&&rb.childElementCount>0&&getComputedStyle(rb).display!=="none";   /* the dice box is position:fixed, so offsetParent is always null — it was being counted as closed */
   const other=document.querySelector(".modal-ov,.intel-ov,.bgt-ask")||S.fixOpen;
   if(!rbOpen&&!other){ S.modal=0; document.body.classList.remove("modal"); } else if(rbOpen&&!other&&S.modal>1){ S.modal=1; } }catch(e){} },1000);
 /* starting or restarting a mission clears anything left from the last one: a guard phase still marked as running, open pop-ups */
@@ -9838,7 +9841,11 @@ document.addEventListener("visibilitychange",()=>{ try{ if(inRoom()) room.hello(
     S.pageView=null; return _ss(k,extra); };
   /* the Memory Box buttons used to be host-only because opening it moved everyone; now everyone can open their own */
   document.addEventListener("click",e=>{ try{ const b=e.target.closest&&e.target.closest("#lb-mem,#bf-mem,#gm-mem,[data-mgo='memory'],[data-mgo='missions'],[data-mgo='lobby']"); if(!b) return; e.stopPropagation(); e.preventDefault();
-      if(b.dataset.mgo&&b.dataset.mgo!=="memory"){ if(inRoom()&&!isHost()){ guestBlock("move everyone to another page"); return; } try{ closeAll(); }catch(x){} S.pageView=null; _ss(b.dataset.mgo); return; }
+      if(b.dataset.mgo&&b.dataset.mgo!=="memory"){ if(inRoom()&&!isHost()){ guestBlock("move everyone to another page"); return; }
+        /* v11.50: leaving a match in progress from the Mission panel waits for the guards and asks for a second tap */
+        if(S.st.screen==="play"&&S.st.run&&!S.st.report){ if(window.busyBoard&&busyBoard()){ toast("Finish the guards' turn and the pop-up on screen first"); return; }
+          if(!(b.dataset.armed&&Date.now()-(+b.dataset.armed)<5000)){ b.dataset.armed=Date.now(); b.dataset.orig=b.dataset.orig||b.textContent; b.textContent=inRoom()?"Leave the match for everyone? Tap again":"Leave the match? Tap again"; setTimeout(()=>{ try{ if(b.dataset.orig){ b.textContent=b.dataset.orig; delete b.dataset.armed; } }catch(x){} },5000); return; } }
+        try{ closeAll(); }catch(x){} S.pageView=null; _ss(b.dataset.mgo); return; }
       openView("memory"); }catch(err){} }, true);
   const _r=renderScreen; renderScreen=function(...a){
     if(S.pageView&&realAt!==null&&S.st.screen!==realAt){ S.pageView=null; }      // the host moved everyone on (mission started, report, lobby): follow them
@@ -9907,6 +9914,102 @@ document.addEventListener("visibilitychange",()=>{ try{ if(inRoom()) room.hello(
     }catch(e){} }, 2000);
   /* also reachable any time from the menu */
   new MutationObserver(()=>{ try{ const u=document.querySelector('[data-bp="unstick"]'); if(u&&!document.getElementById("bp-health")){ u.insertAdjacentHTML("afterend",`<button class="sm" id="bp-health">🩺 Game check</button>`); document.getElementById("bp-health").onclick=()=>{ try{ closeAll(); }catch(e){} openHealth(); }; } }catch(e){} }).observe(document.body,{childList:true,subtree:true});
+})();
+/* v11.45 — while a dice box is open (a noise check, an attack, a defense roll), the Turn panel's action buttons wait:
+   no Knock, attack, item or turn change can sneak in under an unfinished roll */
+(()=>{ const rollOpen=()=>{ const rb=document.getElementById("rollbox"); return !!(rb&&rb.style.display!=="none"&&rb.childElementCount>0&&getComputedStyle(rb).display!=="none"); };
+  window.rollOpen=rollOpen;
+  document.addEventListener("click",e=>{ try{ if(!rollOpen()) return; const b=e.target.closest&&e.target.closest("button"); if(!b||b.closest("#rollbox")) return;
+      const inPanel=b.closest("#tp-body,#tp,.pmenu,#pmenu,.qbar,#qbar"); if(!inPanel||b.id==="tp-x") return;
+      e.stopPropagation(); e.preventDefault(); toast("Finish the dice box first"); }catch(err){} }, true);
+  const _ra=runAction; runAction=async function(...a){ if(rollOpen()) throw "finish the dice box first"; return _ra.apply(this,a); };
+})();
+
+/* v11.46 — "That was a mistake — undo it" on a failed stage: rewind the whole guards' turn only when the failure happened
+   while the guards were moving. If it happened after (a hand fix, a time bomb, the review step), go back to the last moment
+   before it — nobody down, no failure — instead of throwing away the guards' turn too. */
+(()=>{ const _uf=undoFail;
+  const alive=st=>{ try{ return !st.report&&!st.failed&&(st.pieces||[]).every(p=>{ const T=TYPES[p.type]; return !T||T.kind!=="player"||(p.hp-(p.dmg||0))>0; }); }catch(e){ return false; } };
+  undoFail=function(){ if(inRoom()&&S.st.hostId&&!isHost()) return _uf.apply(this,arguments);
+    const f=flow(); if(f.gsnap&&f.g==="running") return _uf.apply(this,arguments);
+    for(let i=S.undo.length-1;i>=0;i--){ let st=null; try{ st=JSON.parse(S.undo[i]); }catch(e){} if(!st||!alive(st)) continue;
+      // keep the camp bookkeeping the report screen just did (the run removed from the record)
+      const camp=S.st.camp; S.redo.push(snapshot()); S.undo.length=i; S.st=st; if(camp) S.st.camp=camp; S.st.screen="play"; delete S.st.failed; delete S.st.report;
+      addLog("Stage-failed undone — play on from just before it happened"); S.st.ver++; persist(); net.sendState(); afterReplace(); return; }
+    return _uf.apply(this,arguments); };
+})();
+
+/* v11.47 — Undo / Redo (the ↶ ↷ buttons and Ctrl+Z / Ctrl+Y) wait while a pop-up, a dice box or the guards' moves are on screen.
+   Undoing under an open Guard Order card put the card back in the deck while the card was still waiting to be played. */
+(()=>{ const busy=()=>{ try{ if(S.fixOpen) return false; return !!(S.modal||(window.rollOpen&&rollOpen())||(typeof EN!=="undefined"&&EN.busy)); }catch(e){ return false; } };
+  const _u=undo, _r=redo;
+  undo=function(...a){ if(busy()){ toast("Finish the pop-up on screen first, then undo"); return; } return _u(...a); };
+  redo=function(...a){ if(busy()){ toast("Finish the pop-up on screen first, then redo"); return; } return _r(...a); };
+  try{ document.getElementById("undo").onclick=()=>undo(); document.getElementById("redo").onclick=()=>redo(); }catch(e){}
+})();
+
+/* v11.48 — during the guards' turn the dice box's red "Skip" button doesn't skip one roll: it stops the whole guards' turn
+   (every guard still to act is skipped). Say so on the button and ask for a second tap. */
+(()=>{ const rb=()=>document.getElementById("rollbox"); let armedAt=0;
+  const relabel=()=>{ try{ const b=rb()&&rb().querySelector("#rb-stop"); if(!b||b.dataset.v48) return; if(!(typeof EN!=="undefined"&&EN.busy)) return;
+      b.dataset.v48=1; b.textContent="⏹ Stop guards"; b.title="Stops the guards' turn here — every guard still to act is skipped"; }catch(e){} };
+  const start=()=>{ const el=rb(); if(!el){ setTimeout(start,500); return; } new MutationObserver(relabel).observe(el,{childList:true,subtree:true}); };
+  start();
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#rb-stop"); if(!b||!(typeof EN!=="undefined"&&EN.busy)||window.__v48bypass) return;
+    if(Date.now()-armedAt<5000){ armedAt=0; return; }
+    armedAt=Date.now(); e.stopPropagation(); e.preventDefault(); b.textContent="Skip ALL guards left? Tap again"; },true);
+})();
+
+/* v11.49 — a friend can't change another player's character: the selected-piece panel's adjust buttons, Duplicate and Remove,
+   and dragging in "fix by hand" mode only work on your own characters (the host can still fix anything) */
+(()=>{ const notMine=p=>{ try{ return !!(p&&inRoom()&&!isHost()&&isPlayer(p)&&!isMine(p)); }catch(e){ return false; } };
+  const msg=p=>`${nameOf(p)} is played by ${seatLabel(p)} — only they or the host can change ${nameOf(p)}`;
+  const block=e=>{ try{ const pane=e.target.closest&&e.target.closest("#pane-piece"); if(!pane) return; const p=P(S.sel); if(!notMine(p)) return;
+      const t=e.target.closest("button,input,select"); if(!t) return; if(t.closest("details")&&t.tagName==="SUMMARY") return;
+      if(e.type==="click"&&!t.matches("[data-act],[data-focus],#dup,#del,[data-ch],[data-unequip],[data-step],[data-face]")) return;
+      e.stopPropagation(); e.preventDefault(); toast(msg(p)); if(e.type==="change"){ try{ renderPiecePane(); }catch(err){} } }catch(err){} };
+  document.addEventListener("click",block,true); document.addEventListener("change",block,true);
+  const _rp=removePiece; removePiece=function(p,...a){ if(notMine(P(p&&p.id))){ toast(msg(p)); return; } return _rp.call(this,p,...a); };
+  const _db=dragBlock; dragBlock=function(p){ if(S.handMode&&notMine(p)) return msg(p); return _db.apply(this,arguments); };
+})();
+
+/* v11.49 — leaving the board (everyone back to lobby, restart, a new mission) waits until the guards' turn and its pop-ups are done.
+   Before, a Guard Order card left on screen could be Continued afterwards and played the old guards' turn over the lobby or a fresh board. */
+(()=>{ const busy=()=>{ try{ if(S.fixOpen) return false; return !!((typeof EN!=="undefined"&&EN.busy)||(window.rollOpen&&rollOpen())||S.modal>0); }catch(e){ return false; } };
+  const say=()=>toast("Finish the guards' turn and the pop-up on screen first (or tap ⏹ Stop guards)");
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#gm-lobby,#tp-restart,#f-restart"); if(!b||!busy()) return; e.stopPropagation(); e.preventDefault(); say(); },true);
+  const _lm=launchMission; launchMission=function(...a){ if(!room.applying&&busy()&&(S.st.screen==="play"||!S.st.screen)){ say(); return; } return _lm.apply(this,a); };
+  window.busyBoard=busy;
+})();
+
+/* v11.49 — "Restart stage" keeps the same characters (it used to rebuild the stage's default cast, adding e.g. Meryl to a Snake-only game) */
+(()=>{ const _rs=restartStage; restartStage=function(...a){ if(window.busyBoard&&busyBoard()){ toast("Finish the guards' turn and the pop-up on screen first"); return; }
+    const k=S.st.stageKey; if(S.st.camp&&S.st.brief&&S.st.brief.key===k&&!(inRoom()&&S.st.hostId&&!isHost())){ return launchMission(k,0); }
+    const had=new Set(S.st.pieces.filter(isPlayer).map(p=>p.type)); const r=_rs.apply(this,a);
+    try{ if(had.size&&S.st.pieces.some(p=>isPlayer(p)&&!had.has(p.type))) commit(s=>{ s.pieces=s.pieces.filter(p=>!isPlayer(p)||had.has(p.type)); }, "Restarted with the same characters"); }catch(e){}
+    return r; };
+})();
+
+/* v11.49 — two people on the same character take turns even when you go back through the lobby:
+   the lobby remembers who played each character last and puts the other person first */
+(()=>{ const _lm=launchMission; launchMission=function(...a){ const r=_lm.apply(this,a); try{ if(!room.applying&&(!inRoom()||isHost())&&S.st.brief&&S.st.brief.queues){ const up={}; Object.entries(S.st.brief.queues).forEach(([l,q])=>{ if(q&&q[0]) up[l]=q[0].id; }); commit(s=>{ s.lobby=s.lobby||{order:[],m:{}}; s.lobby.lastUp=Object.assign({},s.lobby.lastUp||{},up); }); } }catch(e){} return r; };
+})();
+
+/* v11.49 — the Codec number box takes numbers and a dot only */
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="cd-in"){ const v=e.target.value, c=v.replace(/[^0-9.]/g,"").slice(0,6); if(c!==v) e.target.value=c; } },true);
+
+/* v11.49 — one game, one tab. The same person opening the game in a second tab used to split the game (both tabs act as the same player
+   and ignore each other). Now the newest tab takes over and older tabs show a cover with "Use this tab instead". */
+(()=>{ if(!("BroadcastChannel" in window)) return; const TAB=Math.random().toString(36).slice(2); let passive=false; const ch=new BroadcastChannel("bt-one-tab");
+  const cover=()=>{ let c=document.getElementById("bt-tabcover"); if(!c){ c=document.createElement("div"); c.id="bt-tabcover"; c.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(6,10,12,.92);display:flex;align-items:center;justify-content:center;text-align:center;color:#dfe;font:16px Inter,system-ui,sans-serif;padding:24px";
+      c.innerHTML=`<div style="max-width:420px"><div style="font-size:42px">🗂</div><h2 style="margin:8px 0">Open in another tab</h2><p class="muted">Boardgame Table is open in another tab or window. Only one can run the game, or the two copies drift apart.</p><button class="on" id="bt-usehere" style="margin-top:10px">Use this tab instead</button></div>`;
+      document.body.appendChild(c); c.querySelector("#bt-usehere").onclick=()=>{ ch.postMessage({t:"claim",tab:TAB}); location.reload(); }; } c.style.display="flex"; };
+  const goPassive=()=>{ if(passive) return; passive=true; window.btPassive=true; cover();
+    try{ if(room&&room.clients) room.clients.forEach(c=>{ try{ c.publish=()=>{}; }catch(e){} }); }catch(e){}
+    try{ const _p=persist; persist=function(){}; }catch(e){} try{ room.push=function(){}; room.hello=function(){}; }catch(e){} };
+  ch.onmessage=ev=>{ const m=ev.data||{}; if(m.tab===TAB) return; if(m.t==="claim") goPassive(); };
+  const claim=()=>{ if(!passive) ch.postMessage({t:"claim",tab:TAB}); };
+  if(document.readyState==="complete") claim(); else window.addEventListener("load",claim);
 })();
 
 </script>
