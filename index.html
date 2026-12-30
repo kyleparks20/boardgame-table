@@ -1199,6 +1199,8 @@ button.ai-btn:hover:not(:disabled){border-color:#a78bfa!important;box-shadow:0 0
 .bgt-health .hr{border-top:1px solid #22302b;padding:10px 0}.bgt-health .hr p{margin:4px 0 8px;color:#b8c7bf;font-size:14px}
 .bgt-health .row{display:flex;gap:8px;flex-wrap:wrap}.bgt-health select{flex:1;min-width:160px;background:#141c19;color:#e6efe9;border:1px solid #2a3a34;border-radius:8px;padding:6px}
 .bgt-health .hrow{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:#b8c7bf}
+.lb-lineup{margin-top:10px;padding:10px 12px;border:1px solid rgba(47,209,143,.35);border-radius:12px;background:rgba(47,209,143,.06);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.lb-lineup .mm-muted{font-size:12px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -4097,7 +4099,7 @@ async function hurryGetAway(tgt){ const fox=S.st.pieces.find(p=>p.type==="fox");
 // Gray Fox "Cornered Fox": each time he takes damage he may add a charge to one equipment card
 async function corneredFox(fox){ const eq=(fox.equip||[]).map((e,i)=>({e,i})).filter(x=>EQUIP[x.e.k].charges!=null); if(!eq.length) return;
   const a=await enemyAsk(`Cornered Fox`,`Gray Fox took damage. He may place 1 charge on one of his equipment cards.`,[...eq.map(x=>`+1 on ${EQUIP[x.e.k].name} (${x.e.ch??0})`),"Skip"]);
-  if(a<eq.length){ const x=eq[a]; commit(st=>{ const q=st.pieces.find(p=>p.id===fox.id).equip[x.i]; q.ch=Math.min(EQUIP[q.k].charges??99,(q.ch||0)+1); }, `Cornered Fox: +1 charge on ${EQUIP[x.e.k].name}`); } }
+  if(a<eq.length){ const x=eq[a]; commit(st=>{ const fx=st.pieces.find(p=>p.id===fox.id); if(!fx||!fx.equip) return; let q=fx.equip[x.i]; if(!q||q.k!==x.e.k) q=fx.equip.find(e=>e.k===x.e.k); if(!q) return; q.ch=Math.min(EQUIP[q.k].charges??99,(q.ch||0)+1); }, `Cornered Fox: +1 charge on ${EQUIP[x.e.k].name}`); } }
 // pop-up: Focus tokens (spend / refresh) and abilities for a character
 function focusPanel(p){ if(busyModal()) return; p=P(p.id); const box=document.getElementById("rollbox"), T=TYPES[p.type], C=charOf(p), act=flow().active===p.id;
   const ab=abilityStatus(p);
@@ -4230,7 +4232,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.51";
+const APP_VERSION="11.52";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 /* BOARD GUARD — every board that arrives is checked before it can replace this device's board.
@@ -9103,9 +9105,20 @@ function autoSeat(){ if(!isHost()||!S.st.camp) return; const k=lbKey(), use=useC
     L2.m[p.id]={chars:free?[free]:[],spect:false,ready:false,t:Date.now(),v:1}; if(!L2.order.includes(p.id)) L2.order.push(p.id); }); }); }
 /* characters → the mission's runner lists, in roster order */
 function queuesFromLobby(k){ const use=useCharsOf(k).map(t=>TYPES[t].name), q={}; use.forEach(l=>q[l]=[]); const spect=[];
-  roster().forEach(r=>{ if(r.spect){ spect.push(r.id); return; } r.chars.filter(l=>use.includes(l)).forEach(l=>q[l].push({id:r.id,name:r.name})); });
-  /* v11.49: whoever played a shared character last goes after the other person */ try{ const last=((S.st.lobby||{}).lastUp)||{}; Object.keys(q).forEach(l=>{ const a=q[l]; if(a.length>1&&last[l]&&a[0].id===last[l]){ const i=a.findIndex(x=>x.id!==last[l]); if(i>0){ const [x]=a.splice(i,1); a.unshift(x); } } }); }catch(e){}
+  const want={}; use.forEach(l=>want[l]=[]); const R=roster();
+  R.forEach(r=>{ if(r.spect){ spect.push(r.id); return; } r.chars.filter(l=>use.includes(l)).forEach(l=>want[l].push({id:r.id,name:r.name})); });
+  /* v11.52: the game picks who plays what. Everyone gets one character before anyone gets two; a character only one person ticked is
+     theirs; a character several people ticked goes to whoever has played it least (so they take turns); ties go by lobby order. */
+  const played=((S.st.lobby||{}).played)||{}, cnt={}, tot=id=>Object.values(played).reduce((n,m)=>n+((m||{})[id]||0),0);
+  const order=[...use].sort((x,y)=>want[x].length-want[y].length||use.indexOf(x)-use.indexOf(y));
+  order.forEach(l=>{ const w=want[l]; if(!w.length) return; const pc=played[l]||{};
+    const rank=r=>[cnt[r.id]||0, pc[r.id]||0, tot(r.id), R.findIndex(x=>x.id===r.id)];
+    const sorted=[...w].sort((x,y)=>{ const a=rank(x), b=rank(y); for(let i=0;i<a.length;i++) if(a[i]!==b[i]) return a[i]-b[i]; return 0; });
+    const pick=sorted[0]; cnt[pick.id]=(cnt[pick.id]||0)+1;
+    const rest=w.filter(x=>x.id!==pick.id).sort((x,y)=>((pc[x.id]||0)-(pc[y.id]||0))||R.findIndex(z=>z.id===x.id)-R.findIndex(z=>z.id===y.id));
+    q[l]=[pick,...rest]; });
   return {q,spect}; }
+window.bgtQueues=k=>queuesFromLobby(k);
 function lobbyProblem(k){ const use=useCharsOf(k).map(t=>TYPES[t].name), {q}=queuesFromLobby(k), R=roster(), vr=!!LAYOUTS[k].vr;
   if(!use.some(l=>q[l].length)) return `Nobody is playing yet — pick a character`;
   if(!vr){ const first=use.findIndex(l=>!q[l].length); if(first>=0&&use.slice(first+1).some(l=>q[l].length)) return `Someone has to play ${use[first]} — this mission's characters go in order`; if(!q[use[0]].length) return `Someone has to play ${use[0]}`; }
@@ -9363,7 +9376,8 @@ function renderLobby(){ const camp=S.st.camp, guest=inRoom()&&!isHost();
         <div class="lbx-stage">${E(L.name)}</div>
         <p class="lbx-goal">🎯 ${E((WIN[k]||{}).how||L.note||"")}</p>
         <div class="lbx-mbtns">${host?`<button class="mm-btn small" id="lb-change"><span class="lbl">🗺 CHANGE STAGE</span></button>`:`<span class="mm-muted">${E(hostName())} picks the stage</span>`}<button class="mm-btn small ghost" id="lb-mem"><span class="lbl">🎒 MEMORY BOX</span></button></div></div>
-      <div class="lbx-squad"><div class="lbx-sqhead"><span class="mm-h" style="margin:0">👥 SQUAD</span><span class="mm-muted">${inRoom()?`${readyCount}/${players.length} ready`:`${players.length} playing`}</span></div>${squad}${picker}</div>
+      <div class="lbx-squad"><div class="lbx-sqhead"><span class="mm-h" style="margin:0">👥 SQUAD</span><span class="mm-muted">${inRoom()?`${readyCount}/${players.length} ready`:`${players.length} playing`}</span></div>${squad}${picker}${(()=>{ try{ const ch=use.map(t=>TYPES[t].name).filter(l=>(q[l]||[]).length); if(!ch.length) return ""; const shared=ch.some(l=>q[l].length>1); const sit=players.filter(r=>!r.spect&&!ch.some(l=>q[l][0].id===r.id)&&r.chars.length);
+      return `<div class="lb-lineup"><b>This match:</b> ${ch.map(l=>`${E(l)}: ${E(q[l][0].name)}`).join(" · ")}${sit.length?` · ${sit.map(r=>E(r.name)).join(", ")} sits out`:""}${shared?`<div class="mm-muted">Shared characters take turns after each match</div>`:""}</div>`; }catch(e){ return ""; } })()}</div>
     </div>
     <div class="lbx-foot"><div class="lbx-footin"><div class="lbx-footl"><button class="mm-btn small ghost" id="lb-leave"><span class="lbl">← BACK TO MENU</span></button></div>
       <div class="lbx-go"><span class="lbx-status">${status}</span>${go}</div></div></div>
@@ -9976,7 +9990,7 @@ document.addEventListener("visibilitychange",()=>{ try{ if(inRoom()) room.hello(
 /* v11.49 — leaving the board (everyone back to lobby, restart, a new mission) waits until the guards' turn and its pop-ups are done.
    Before, a Guard Order card left on screen could be Continued afterwards and played the old guards' turn over the lobby or a fresh board. */
 (()=>{ const busy=()=>{ try{ if(S.fixOpen) return false; return !!((typeof EN!=="undefined"&&EN.busy)||(window.rollOpen&&rollOpen())||S.modal>0); }catch(e){ return false; } };
-  const say=()=>toast("Finish the guards' turn and the pop-up on screen first (or tap ⏹ Stop guards)");
+  const say=()=>toast("Finish the guards' turn and the pop-up on screen first — or tap ⏹ Stop guards, or ☰ → Unstick if it's stuck");
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#gm-lobby,#tp-restart,#f-restart"); if(!b||!busy()) return; e.stopPropagation(); e.preventDefault(); say(); },true);
   const _lm=launchMission; launchMission=function(...a){ if(!room.applying&&busy()&&(S.st.screen==="play"||!S.st.screen)){ say(); return; } return _lm.apply(this,a); };
   window.busyBoard=busy;
@@ -9992,7 +10006,10 @@ document.addEventListener("visibilitychange",()=>{ try{ if(inRoom()) room.hello(
 
 /* v11.49 — two people on the same character take turns even when you go back through the lobby:
    the lobby remembers who played each character last and puts the other person first */
-(()=>{ const _lm=launchMission; launchMission=function(...a){ const r=_lm.apply(this,a); try{ if(!room.applying&&(!inRoom()||isHost())&&S.st.brief&&S.st.brief.queues){ const up={}; Object.entries(S.st.brief.queues).forEach(([l,q])=>{ if(q&&q[0]) up[l]=q[0].id; }); commit(s=>{ s.lobby=s.lobby||{order:[],m:{}}; s.lobby.lastUp=Object.assign({},s.lobby.lastUp||{},up); }); } }catch(e){} return r; };
+(()=>{ const _lm=launchMission; launchMission=function(...a){ const v0=S.st.ver; const r=_lm.apply(this,a); try{ if(S.st.ver!==v0&&!room.applying&&(!inRoom()||isHost())&&S.st.brief&&S.st.brief.queues){ const br=S.st.brief, k=br.key, ch=charsOf(k).map(t=>TYPES[t].name);
+      commit(s=>{ s.lobby=s.lobby||{order:[],m:{}}; const pl=s.lobby.played=s.lobby.played||{}; ch.forEach(l=>{ const w=((br.queues||{})[l]||[])[0]; if(w){ pl[l]=pl[l]||{}; pl[l][w.id]=(pl[l][w.id]||0)+1; } }); }); } }catch(e){} return r; };
+  /* "Next runner" on the results screen uses the same picking as the lobby when the lobby knows who ticked what */
+  const _rq=rotatedQueues; rotatedQueues=function(br){ try{ const L=S.st.lobby; if(br&&br.key&&L&&L.m&&Object.values(L.m).some(m=>(m.chars||[]).length)&&window.bgtQueues){ const q=bgtQueues(br.key).q; if(Object.values(q).some(a=>a.length)) return q; } }catch(e){} return _rq.apply(this,arguments); };
 })();
 
 /* v11.49 — the Codec number box takes numbers and a dot only */
@@ -10010,6 +10027,14 @@ document.addEventListener("input",e=>{ if(e.target&&e.target.id==="cd-in"){ cons
   ch.onmessage=ev=>{ const m=ev.data||{}; if(m.tab===TAB) return; if(m.t==="claim") goPassive(); };
   const claim=()=>{ if(!passive) ch.postMessage({t:"claim",tab:TAB}); };
   if(document.readyState==="complete") claim(); else window.addEventListener("load",claim);
+})();
+
+
+/* v11.52 — names: at most 24 characters, and long words wrap instead of running off panels */
+(()=>{ const cap=v=>String(v||"").slice(0,24);
+  document.addEventListener("input",e=>{ const t=e.target; if(!t||t.tagName!=="INPUT") return; const lab=(t.getAttribute("aria-label")||"")+" "+(t.placeholder||"")+" "+(t.id||""); if(!/your name|n-name|seat-me|mm-name|mm-firstname/i.test(lab)) return; if(t.value.length>24) t.value=cap(t.value); },true);
+  try{ if(S.me&&S.me.length>24){ S.me=cap(S.me); saveLS("st-name",S.me); } }catch(e){}
+  const st=document.createElement("style"); st.textContent=".tp-pl,.tp-pl *,.lb-sq,.lb-sq *,#scr .card,#scr .card *{overflow-wrap:anywhere}"; document.head.appendChild(st);
 })();
 
 </script>
