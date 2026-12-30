@@ -4221,7 +4221,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.38";
+const APP_VERSION="11.39";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 /* BOARD GUARD — every board that arrives is checked before it can replace this device's board.
@@ -9786,6 +9786,23 @@ document.addEventListener("visibilitychange",()=>{ try{ if(inRoom()) room.hello(
 })();
 /* v11.38 — in a room a guest can fix only their own characters by hand; the host can fix anyone */
 (()=>{ const _fp=fixPanel; fixPanel=function(p,...a){ try{ const q=P(p&&p.id); if(q&&inRoom()&&!isHost()&&isPlayer(q)&&!isMine(q)){ toast(`Only ${seatLabel(q)} or the host can fix ${nameOf(q)} by hand`); return; } }catch(e){} return _fp(p,...a); }; })();
+/* v11.39 — a reload (or crash) in the middle of the guards' or boss's turn no longer freezes the game:
+   the host's page notices the turn isn't running anywhere and rewinds to just before the card, so it can be flipped again */
+(()=>{ S.turnLive=0;
+  const live=fn=>async function(...a){ S.turnLive++; try{ return await fn.apply(this,a); } finally{ S.turnLive=Math.max(0,S.turnLive-1); } };
+  startGuards=live(startGuards); startBoss=live(startBoss);
+  let since=0;
+  setInterval(()=>{ try{ const st=S.st, f=st&&st.flow;
+      const dead=st&&st.screen==="play"&&!st.report&&st.phase==="Enemy"&&f&&f.g==="running"&&f.gsnap&&!EN.busy&&!S.turnLive&&!S.modal&&!S.rbHold&&!S.sim&&(!inRoom()||isHost());
+      if(!dead){ since=0; return; } if(!since){ since=Date.now(); return; }
+      if(Date.now()-since<8000) return; since=0;
+      const snap=f.gsnap; S.undo.push(snapshot()); S.redo=[]; S.st=JSON.parse(snap);
+      addLog("↶ The guard/boss turn was interrupted (page reloaded or closed) — it's been rewound to before the card: flip it again"); S.st.ver++; persist(); net.sendState(); afterReplace();
+      toast("The guards' turn was interrupted — flip the card again"); try{ openTurnPanel(true); }catch(e){}
+    }catch(e){} }, 2000);
+  /* a guest's open defense-roll box is closed when the host's board shows the guard turn is no longer running */
+  const _ar=afterReplace; afterReplace=function(...a){ const r=_ar(...a); try{ if(room.applying&&S.rrMine){ const f=S.st.flow||{}; if(!(S.st.phase==="Enemy"&&f.g==="running")){ S.rrDropped=Object.assign({},S.rrDropped,{[S.rrMine]:1}); S.rrMine=null; const box=document.getElementById("rollbox"); box.style.display="none"; S.modal=0; } } }catch(e){} return r; };
+})();
 
 </script>
 </body>
