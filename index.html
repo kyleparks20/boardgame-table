@@ -2579,7 +2579,8 @@ function saveFile(){
 }
 document.getElementById("load-file").onchange=e=>{
   const f=e.target.files[0]; if(!f) return; const rd=new FileReader();
-  rd.onload=()=>{ try{ const d=JSON.parse(rd.result); S.undo.push(snapshot()); S.st=Object.assign(defaultState(), d.state||d); S.st.ver++;
+  rd.onload=()=>{ try{ const d=JSON.parse(rd.result); S.undo.push(snapshot()); const keep=inRoom()?{hostId:S.st.hostId,lobby:S.st.lobby,kicked:S.st.kicked,closedAt:S.st.closedAt}:{}; Object.keys(keep).forEach(k=>{ if(keep[k]===undefined) delete keep[k]; });
+      S.st=Object.assign(defaultState(), d.state||d, keep); S.st.ver++; try{ if(S.st.camp) saveCamp(); }catch(_){}   // a loaded file keeps the lobby and host, and goes into the saves list
       addLog("Loaded a saved game"); if(d.bg!==undefined) setBg(d.bg,true); afterReplace(); net.sendState(); fitView(); }catch(err){ addLog("Couldn't read that file"); refresh(); } };
   rd.readAsText(f); e.target.value="";
 };
@@ -4220,7 +4221,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.28";
+const APP_VERSION="11.29";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 /* BOARD GUARD — every board that arrives is checked before it can replace this device's board.
