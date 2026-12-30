@@ -4220,7 +4220,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.27";
+const APP_VERSION="11.28";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 /* BOARD GUARD — every board that arrives is checked before it can replace this device's board.
@@ -9721,6 +9721,17 @@ setInterval(()=>{ try{ if(inRoom()&&isHost()&&S.gotRemote&&!S.awaitHost&&S.st&&S
 
 /* after a board arrives, the host checks the "defeat N guards" goal too (a finish made on another device can get lost in transit) */
 setInterval(()=>{ try{ const st=S.st, d=st&&st.defeat; if(inRoom()&&isHost()&&d&&d.goal&&(d.count||0)>=d.goal&&!st.report&&st.screen==="play"&&!S.sim&&!room.applying) forceClear(); }catch(e){} },2500);
+/* ===== v11.28 pop-up bookkeeping can't get stuck =====
+   The game counts open pop-ups to block other buttons while one is up. If that count ever drifts above what's actually on screen
+   (a pop-up replaced by another, a button pressed twice), the board would refuse taps with "Finish the pop-up on screen first".
+   Once a second, the count is reset to what's really open. */
+setInterval(()=>{ try{ if(!(S.modal>0)) return; const rb=document.getElementById("rollbox"); const rbOpen=rb&&rb.style.display!=="none"&&rb.childElementCount>0&&rb.offsetParent!==null;
+  const other=document.querySelector(".modal-ov,.intel-ov,.bgt-ask")||S.fixOpen;
+  if(!rbOpen&&!other){ S.modal=0; document.body.classList.remove("modal"); } else if(rbOpen&&!other&&S.modal>1){ S.modal=1; } }catch(e){} },1000);
+/* starting or restarting a mission clears anything left from the last one: a guard phase still marked as running, open pop-ups */
+{ const _lm=launchMission; launchMission=function(k,runIdx){ const can=!(inRoom()&&S.st.hostId&&S.st.hostId!==room.me&&!room.applying);
+    if(can){ try{ if(typeof EN!=="undefined"){ EN.busy=false; EN.stop=false; } const rb=document.getElementById("rollbox"); if(rb){ rb.style.display="none"; rb.innerHTML=""; } S.modal=0; document.body.classList.remove("modal"); if(S.pickSq){ const f=S.pickSq; S.pickSq=null; try{ showPickBar(); f.res&&f.res(null); }catch(e){} } S.curRoll=null; }catch(e){} }
+    return _lm.apply(this,arguments); }; }
 
 </script>
 </body>
