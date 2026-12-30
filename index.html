@@ -4221,7 +4221,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.40";
+const APP_VERSION="11.41";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 /* BOARD GUARD — every board that arrives is checked before it can replace this device's board.
@@ -4244,6 +4244,7 @@ function boardGuard(m){ const L=S.st, I=m.st; try{
     if(!Array.isArray(I.pieces)||!I.pieces.length) return false;
     if(I.screen!=="play"&&!(I.screen==="report"&&I.report)) I.screen=L.screen; }   // a guest opening the Memory Box or another page doesn't drag everyone off the board
   if(!fromHost&&L.screen==="play"&&L.stageKey&&I.stageKey&&I.stageKey!==L.stageKey&&L.hostId&&L.hostId!==m.from) return false;   // only the host changes the stage
+  if(!fromHost&&L.hostId&&L.hostId!==m.from&&I.hostId===L.hostId&&I.screen!==L.screen&&!(I.screen==="report"&&I.report&&!L.report)){ if(L.screen==="report"&&L.report&&I.screen==="play"&&!I.report) return false; I.screen=L.screen; }   // which page everyone is on is the host's call (a guest browsing the Memory Box or mission list stays on their own screen)
   }catch(e){} return true; }
 const room = {
   code:null, status:"", client:null, key:null, topic:null, me:(loadLS("st-id")||(()=>{ const id=Math.random().toString(36).slice(2,10); saveLS("st-id",id); return id; })()), lastRev:0, people:{}, bi:0, pushTimer:null, applying:false,
