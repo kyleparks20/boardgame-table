@@ -1191,6 +1191,14 @@ button.ai-btn:hover:not(:disabled){border-color:#a78bfa!important;box-shadow:0 0
 .lbx-tools{grid-auto-columns:minmax(max-content,1fr)!important}
 .lbx-tools>.mm-btn{min-width:max-content}
 @media (max-width:1500px){ .lbb .lbx-status{display:none} }
+/* v11.44 game check */
+.bgt-hpill{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:9000;background:#3a1d0b;color:#ffd7a8;border:1px solid #e0893a;border-radius:999px;padding:8px 16px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.5);cursor:pointer}
+.bgt-health{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.bgt-health .hc{background:#0f1513;border:1px solid #2a3a34;border-radius:14px;max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:16px;color:#e6efe9;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.bgt-health .hh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:17px}
+.bgt-health .hr{border-top:1px solid #22302b;padding:10px 0}.bgt-health .hr p{margin:4px 0 8px;color:#b8c7bf;font-size:14px}
+.bgt-health .row{display:flex;gap:8px;flex-wrap:wrap}.bgt-health select{flex:1;min-width:160px;background:#141c19;color:#e6efe9;border:1px solid #2a3a34;border-radius:8px;padding:6px}
+.bgt-health .hrow{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:#b8c7bf}
 </style>
 </head>
 <body>
@@ -4221,7 +4229,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.43";
+const APP_VERSION="11.44";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 /* BOARD GUARD — every board that arrives is checked before it can replace this device's board.
@@ -9840,6 +9848,65 @@ document.addEventListener("visibilitychange",()=>{ try{ if(inRoom()) room.hello(
     const el=document.getElementById("scr"); if(el){ el.classList.add("open");
       el.querySelectorAll("[data-go]").forEach(b=>{ b.onclick=ev=>{ ev.stopPropagation(); closeView(); }; b.textContent=real==="play"?"← Back to the board":"← Back"; b.disabled=false; b.removeAttribute("title"); });
       if(!el.querySelector(".lb-viewnote")){ const w=el.querySelector(".swrap,.topbar")||el.firstElementChild; if(w) w.insertAdjacentHTML("beforebegin",`<div class="lb-guestnote lb-viewnote">Only you are looking at this page — nobody else's screen changes.</div>`); } } };
+})();
+/* v11.44 — Game check: spots a game that has lost its campaign, mission record, host or starting gear,
+   fixes it automatically when it safely can, and otherwise shows a "Fix it" button with manual choices */
+(()=>{ const autoOn=()=>loadLS("bt-autofix")!=="off";
+  const canFixCamp=()=>!inRoom()||isHost();
+  const hostAway=()=>{ const h=S.st.hostId; if(!inRoom()||!h||h===room.me) return false; const p=room.people[h]; if(!p) return true; const ago=Date.now()-p.t; return p.away?ago>1800000:ago>120000; };
+  const savesFor=k=>Object.entries(camps()).filter(([id,v])=>v&&v.state&&v.state.camp).map(([id,v])=>({id,v,has:!!k&&(v.state.camp.unlocked||[]).includes(k)})).sort((a,b)=>(b.has-a.has)||((b.v.t||0)-(a.v.t||0)));
+  const gearFrom=p=>{ const att=(S.st.run||{}).attempt; for(let i=S.undo.length-1;i>=0;i--){ try{ const o=JSON.parse(S.undo[i]); if(o.stageKey!==S.st.stageKey||((o.run||{}).attempt!==att)) continue; const q=(o.pieces||[]).find(x=>x.id===p.id&&x.type===p.type); if(q&&Array.isArray(q.equip)&&q.equip.length) return q.equip; }catch(e){} } return null; };
+  const gearGone=p=>p.equip==null||(Array.isArray(p.equip)&&!p.equip.length&&!!gearFrom(p)&&!S.st.log.slice(0,40).some(l=>(l.m||"").includes(nameOf(p))&&/discard|drop|consum|use[sd]? up|spent|gave|hand(s|ed) over|trade/i.test(l.m)));
+  window.gameHealth=function(){ const st=S.st, out=[]; if(!st||S.menu||S.sim) return out; const inPlay=st.screen==="play"&&!st.report&&!!st.stageKey&&!S.builder;
+    if((inPlay||["lobby","briefing","report"].includes(st.screen))&&!st.camp&&(inRoom()||inPlay)) out.push({k:"camp"});
+    if(inPlay&&st.camp&&!st.run&&LAYOUTS[st.stageKey]) out.push({k:"run"});
+    if(inRoom()&&(!st.hostId||hostAway())) out.push({k:"host"});
+    if(inPlay) st.pieces.filter(p=>isPlayer(p)&&gearGone(p)).forEach(p=>out.push({k:"gear",id:p.id,auto:p.equip==null}));
+    return out; };
+  const fixCamp=id=>{ const sv=camps()[id]; if(!sv) return false; const c=JSON.parse(JSON.stringify(sv.state.camp)); c.runs=c.runs||{}; c.best=c.best||{}; commit(s=>{ s.camp=c; }, `🩺 Campaign re-attached: “${sv.name}”`); return true; };
+  const fixRun=()=>{ const k=S.st.stageKey; commit(s=>{ s.camp.runs=s.camp.runs||{}; s.camp.best=s.camp.best||{}; s.run={key:k,runners:[],idx:0,attempt:((s.camp.runs[k]||[]).length)+1}; }, "🩺 Mission record rebuilt — this run will count when it ends"); };
+  const fixGear=pid=>{ const p=P(pid), g=p&&gearFrom(p); if(!g) return false; commit(s=>{ const q=s.pieces.find(x=>x.id===pid); if(q) q.equip=JSON.parse(JSON.stringify(g)); }, `🩺 ${nameOf(p)}'s gear restored`); return true; };
+  const makeHost=id=>{ commit(s=>{ s.hostId=id; }, `🩺 ${id===room.me?S.me:((room.people[id]||{}).name||"A player")} is the host now`); try{ room.push(true); }catch(e){} };
+  /* automatic repair: only things with one clear right answer */
+  const autoFix=iss=>{ let did=0; for(const i of iss){
+      if(i.k==="camp"&&canFixCamp()){ const best=savesFor(S.st.stageKey)[0]; if(best&&best.has&&fixCamp(best.id)) did++; }
+      else if(i.k==="run"&&canFixCamp()){ fixRun(); did++; }
+      else if(i.k==="gear"&&i.auto&&canFixCamp()){ if(fixGear(i.id)) did++; }   // emptied-but-present gear might be on purpose: that one is only offered, not done
+      else if(i.k==="host"&&!S.st.hostId){ const r=roster(); if(r[0]&&r[0].id===room.me){ makeHost(room.me); did++; } } }
+    if(did) toast(`🩺 Fixed ${did} problem${did>1?"s":""} with this game automatically`); return did; };
+  /* the window */
+  const LBL={camp:"This game isn't attached to a campaign save — progress won't be recorded.",run:"The mission record is missing — finishing won't count for the campaign.",host:"This room has no host (or the host has been gone a while).",gear:"has no gear now but had some earlier in this mission (and nothing in the log says it was used up or dropped)."};
+  window.openHealth=function(){ const iss=gameHealth(); let ov=document.getElementById("health-ov"); if(ov) ov.remove();
+    ov=document.createElement("div"); ov.id="health-ov"; ov.className="bgt-health";
+    const opts=savesFor(S.st.stageKey).map(x=>`<option value="${x.id}">${esc(x.v.name)}${x.has?"":" (stage not unlocked there)"}</option>`).join("");
+    const ps=inRoom()?people():[]; const mayPickHost=inRoom()&&(isHost()||!S.st.hostId||hostAway());
+    const rows=iss.map(i=>{ if(i.k==="camp") return `<div class="hr"><b>Campaign</b><p>${LBL.camp}</p>${canFixCamp()?(opts?`<div class="row"><select id="hl-camp">${opts}</select><button class="on sm" id="hl-camp-go">Attach</button></div>`:`<p class="muted">No saves on this device to attach.</p>`):`<p class="muted">Only ${esc(hostName())} (the host) can attach a save.</p>`}</div>`;
+      if(i.k==="run") return `<div class="hr"><b>Mission record</b><p>${LBL.run}</p>${canFixCamp()?`<button class="on sm" id="hl-run">Rebuild it</button>`:`<p class="muted">The host can fix this.</p>`}</div>`;
+      if(i.k==="host") return `<div class="hr"><b>Host</b><p>${LBL.host}</p>${mayPickHost?`<div class="row">${ps.map(p=>`<button class="sm" data-hl-host="${p.id}">${p.me?"Make me host":"Make "+esc(p.name)+" host"}</button>`).join("")}</div>`:""}</div>`;
+      if(i.k==="gear"){ const p=P(i.id), g=p&&gearFrom(p); return `<div class="hr"><b>${esc(nameOf(p))}</b><p>${esc(nameOf(p))} ${LBL.gear}</p>${canFixCamp()?`<div class="row">${g?`<button class="on sm" data-hl-gear="${i.id}">Restore their gear</button>`:""}<button class="sm" data-hl-fix="${i.id}">Fix by hand</button></div>`:""}</div>`; } return ""; }).join("");
+    ov.innerHTML=`<div class="hc"><div class="hh"><b>🩺 Game check</b><button class="sm" id="hl-x">✕</button></div>
+      ${iss.length?rows:`<p>✓ Everything is connected: campaign, mission record, host and gear.</p>`}
+      <label class="hrow"><input type="checkbox" id="hl-auto" ${autoOn()?"checked":""}> Fix problems automatically when there's one clear answer</label></div>`;
+    document.body.appendChild(ov);
+    const $=s=>ov.querySelector(s), done=()=>{ refresh(); openHealth(); };
+    $("#hl-x").onclick=()=>ov.remove(); ov.onclick=e=>{ if(e.target===ov) ov.remove(); };
+    $("#hl-auto").onchange=e=>{ saveLS("bt-autofix",e.target.checked?"on":"off"); };
+    if($("#hl-camp-go")) $("#hl-camp-go").onclick=()=>{ fixCamp($("#hl-camp").value); done(); };
+    if($("#hl-run")) $("#hl-run").onclick=()=>{ fixRun(); done(); };
+    ov.querySelectorAll("[data-hl-host]").forEach(b=>b.onclick=()=>{ makeHost(b.dataset.hlHost); done(); });
+    ov.querySelectorAll("[data-hl-gear]").forEach(b=>b.onclick=()=>{ fixGear(b.dataset.hlGear); done(); });
+    ov.querySelectorAll("[data-hl-fix]").forEach(b=>b.onclick=()=>{ ov.remove(); fixPanel(P(b.dataset.hlFix)); });
+  };
+  /* the "Fix it" pill, and the checker loop */
+  const pill=document.createElement("button"); pill.id="health-pill"; pill.className="bgt-hpill"; pill.style.display="none"; pill.onclick=()=>openHealth(); document.body.appendChild(pill);
+  let seen=0;
+  setInterval(()=>{ try{ let iss=gameHealth();
+      if(iss.length){ seen++; if(seen>=3&&autoOn()&&autoFix(iss)) iss=gameHealth(); } else seen=0;   // wait ~6 s so a board that's still arriving isn't "fixed"
+      if(iss.length&&seen>=3){ pill.textContent=`⚠ ${iss.length===1?"This game needs a fix":iss.length+" things need fixing"} — Fix it`; pill.style.display=""; } else pill.style.display="none";
+      const ov=document.getElementById("health-ov"); if(ov&&!iss.length&&ov.querySelector(".hr")) openHealth();
+    }catch(e){} }, 2000);
+  /* also reachable any time from the menu */
+  new MutationObserver(()=>{ try{ const u=document.querySelector('[data-bp="unstick"]'); if(u&&!document.getElementById("bp-health")){ u.insertAdjacentHTML("afterend",`<button class="sm" id="bp-health">🩺 Game check</button>`); document.getElementById("bp-health").onclick=()=>{ try{ closeAll(); }catch(e){} openHealth(); }; } }catch(e){} }).observe(document.body,{childList:true,subtree:true});
 })();
 
 </script>
