@@ -1139,6 +1139,52 @@ button.ai-btn:hover:not(:disabled){border-color:#a78bfa!important;box-shadow:0 0
 .lbx-top{position:relative;z-index:50}.lbx-party{position:relative;z-index:51}
 .pvdd-menu{background:#12171c!important;opacity:1}
 /* close the dropdown when clicking elsewhere is handled in JS */
+
+/* ===== v11.18 cover art in real 3D ===== */
+.cv-wrap{position:relative;width:min(100%,680px);aspect-ratio:1.15;display:flex;align-items:center;justify-content:center;perspective:1400px;perspective-origin:50% 30%}
+.cv-scene{transform:scale(var(--cvz,.82));transform-style:preserve-3d}
+.cv-board{position:relative;background-size:100% 100%;border-radius:2px;transform:rotateX(58deg) rotateZ(-36deg);transform-style:preserve-3d;box-shadow:none;animation:cvTurn 14s ease-in-out infinite}
+.cv-board::after{display:none}
+.cv-board::before{content:"";position:absolute;inset:-40px;transform:translateZ(-20px);background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);filter:blur(14px)}
+.cv-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.16) 1px,transparent 1px);background-size:var(--cs) var(--cs);transform:translateZ(.5px)}
+.cv-sweep{position:absolute;inset:0;transform:translateZ(1px);background:linear-gradient(180deg,transparent 0,rgba(52,211,153,.0) 40%,rgba(52,211,153,.22) 50%,rgba(52,211,153,0) 60%,transparent 100%);background-size:100% 300%;animation:cvSweep 5s linear infinite;mix-blend-mode:screen;pointer-events:none}
+.cv-box{position:absolute;transform-style:preserve-3d}
+.cv-box .f{position:absolute;left:0;top:0;display:block;backface-visibility:visible}
+.cv-box.crate .f.top{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);filter:brightness(1.15)}
+.cv-box.crate .f.s,.cv-box.crate .f.n{background:linear-gradient(180deg,#3d4650,#232a31)}
+.cv-box.crate .f.e,.cv-box.crate .f.w{background:linear-gradient(90deg,#2c343c,#1b2127)}
+.cv-box.wall .f{background:#d9e0e6}.cv-box.wall .f.s,.cv-box.wall .f.n{background:linear-gradient(180deg,#f2f5f7,#9aa6b0)}.cv-box.wall .f.e,.cv-box.wall .f.w{background:linear-gradient(90deg,#c3ccd3,#8a959e)}
+.cv-box.rim .f{background:#18211f}.cv-box.rim .f.top{background:linear-gradient(90deg,#2a3a34,#1c2824);box-shadow:inset 0 0 0 1px rgba(52,211,153,.35)}.cv-box.rim .f.s,.cv-box.rim .f.n{background:linear-gradient(180deg,#1f2c28,#0c1211)}.cv-box.rim .f.e,.cv-box.rim .f.w{background:linear-gradient(90deg,#16201d,#0a0f0e)}
+.cv-pawn{position:absolute;width:0;height:0;transform-style:preserve-3d}
+.cv-pawn .sh{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);transform:translateZ(1px)}
+.cv-pawn .body{position:absolute;left:-16px;top:0;width:32px;height:52px;transform-origin:50% 0;transform:rotateX(-90deg) rotateY(36deg);transform-style:preserve-3d}
+.cv-pawn .body em{position:absolute;left:0;bottom:0;width:32px;height:52px;display:flex;align-items:flex-start;justify-content:center;padding-top:7px;box-sizing:border-box;font:900 15px/1 Inter,system-ui,sans-serif;font-style:normal;color:#fff;
+  clip-path:polygon(50% 0,72% 6%,80% 22%,70% 36%,64% 40%,86% 100%,14% 100%,36% 40%,30% 36%,20% 22%,28% 6%);border-radius:4px;text-shadow:0 1px 2px rgba(0,0,0,.6);animation:cvBob2 2.8s ease-in-out infinite}
+.cv-pawn.player .body em{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 70%,#000) 0,var(--c) 40%,color-mix(in srgb,var(--c) 70%,#fff) 55%,var(--c) 70%,color-mix(in srgb,var(--c) 60%,#000) 100%)}
+.cv-pawn.guard .body em{background:linear-gradient(90deg,#7a221c 0,#d8453b 40%,#f07a6f 55%,#d8453b 70%,#6d1d18 100%);animation:none}
+.cv-pawn.event .body{height:30px;left:-14px;width:28px}.cv-pawn.event .body em{width:28px;height:28px;clip-path:none;border-radius:6px;background:linear-gradient(135deg,#ffe08a,#f2c94c 50%,#c99a22);color:#2a2006;padding-top:6px;bottom:6px;box-shadow:0 0 18px rgba(242,201,76,.5)}
+.cv-cone{position:absolute;transform-origin:0 50%;background:radial-gradient(ellipse at 0 50%,rgba(255,80,70,.6),rgba(255,80,70,0) 72%);clip-path:polygon(0 50%,100% 0,100% 100%);animation:cvPulse 2.6s ease-in-out infinite;pointer-events:none}
+@keyframes cvTurn{0%,100%{transform:rotateX(58deg) rotateZ(-36deg)}50%{transform:rotateX(56deg) rotateZ(-30deg)}}
+@keyframes cvSweep{from{background-position:0 100%}to{background-position:0 -200%}}
+@keyframes cvBob2{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media (max-width:1500px){ .cv-scene{--cvz:.7} } @media (max-width:899px){ .cv-wrap{width:min(94vw,460px)} .cv-scene{--cvz:.55} }
+.cv-sweep{mix-blend-mode:normal!important;background:linear-gradient(180deg,transparent 0,rgba(52,211,153,0) 42%,rgba(52,211,153,.14) 50%,rgba(52,211,153,0) 58%,transparent 100%);background-size:100% 300%}
+.cv-board::before{filter:none!important;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent 80%)}
+.cv-pawn .body{top:-52px!important;transform-origin:50% 100%!important;transform:rotateX(-90deg) rotateY(36deg)!important}
+.cv-pawn.event .body{top:-30px!important}
+.cv-pawn .body{transform:rotateZ(36deg) rotateX(-90deg)!important;width:38px!important;height:66px!important;left:-19px!important;top:-66px!important}
+.cv-pawn .body em{width:38px!important;height:66px!important;font-size:17px!important;padding-top:9px!important}
+.cv-pawn.event .body{width:30px!important;height:40px!important;left:-15px!important;top:-40px!important}
+.cv-pawn.event .body em{width:30px!important;height:30px!important;padding-top:7px!important;font-size:15px!important}
+.cv-board{animation:cvTurn2 14s ease-in-out infinite}
+@keyframes cvTurn2{0%,100%{transform:rotateX(58deg) rotateZ(-36deg)}50%{transform:rotateX(56deg) rotateZ(-33deg)}}
+.cv-wrap{height:clamp(320px,42vw,600px);aspect-ratio:auto}
+.cv-scene{position:absolute;left:50%;top:50%;width:0;height:0}
+.cv-scene>.cv-board{position:absolute;left:-208px;top:-312px}
+@media (max-width:899px){ .cv-wrap{height:340px;margin:-10px 0 -20px} }
+
+.lbx-mapcard .lb-map,.lb-mthumb{background-size:contain!important;background-position:center!important}
+@media (max-width:899px){ .mm-hero .mm-nav .mm-grid2{grid-auto-flow:row!important;grid-template-columns:1fr!important} }
 </style>
 </head>
 <body>
@@ -2486,7 +2532,7 @@ function renderMapPane(){
     <p class="muted">The board also autosaves on this device.</p></div>`;
   const on=(id,f)=>{ const b=el.querySelector("#"+id); if(b) b.onclick=f; };
   on("preset-load",()=>{ if(confirmTwice("preset-load",el)){ const v=el.querySelector("#preset").value;
-    commit(s=>{ const n=v==="blank"?defaultState():buildPreset(v), keep={log:s.log,bgOpacity:s.bgOpacity,bgRect:s.bgRect,bgVer:s.bgVer}; Object.keys(s).forEach(k=>delete s[k]); Object.assign(s,n,keep); S.sel=null; }, v==="blank"?"Loaded a blank board":"Loaded "+LAYOUTS[v].name); stageBg(); S.zoneView=null; fitView(); } });
+    commit(s=>{ const n=v==="blank"?defaultState():buildPreset(v), keep={log:s.log,bgOpacity:s.bgOpacity,bgRect:s.bgRect,bgVer:s.bgVer,hostId:s.hostId,lobby:s.lobby,kicked:s.kicked,closedAt:s.closedAt}; Object.keys(keep).forEach(x=>{ if(keep[x]===undefined) delete keep[x]; }); Object.keys(s).forEach(k=>delete s[k]); Object.assign(s,n,keep); S.sel=null; }, v==="blank"?"Loaded a blank board":"Loaded "+LAYOUTS[v].name); stageBg(); S.zoneView=null; fitView(); } });
   on("m-apply",()=>{ const c=+el.querySelector("#m-cols").value, r=+el.querySelector("#m-rows").value; commit(s=>{ s.cols=Math.max(4,Math.min(40,c)); s.rows=Math.max(4,Math.min(40,r)); }, `Grid set to ${c}×${r}`); fitView(); });
   el.querySelector("#rowstart").onchange=e=>commit(s=>{ s.rowStart=+e.target.value; });
   on("bg-load",()=>document.getElementById("bg-file").click());
@@ -2706,7 +2752,7 @@ function saveSlot(name){ const a=getSaves(); a.unshift({id:Date.now(),name,t:Dat
 function openMenu(){ renderMenu(); const m=document.getElementById("menu"); m.classList.add("open"); m.setAttribute("aria-hidden","false"); }
 function closeMenu(){ const m=document.getElementById("menu"); m.classList.remove("open"); m.setAttribute("aria-hidden","true"); }
 function startStage(k){
-  commit(s=>{ const n=k==="blank"?defaultState():buildPreset(k); if(k!=="blank"){ prepBoss(n); if(!n.bossStage) buildReactionDeck(n); } const keep={bgOpacity:s.bgOpacity,bgRect:s.bgRect,bgVer:s.bgVer}; Object.keys(s).forEach(x=>delete s[x]); Object.assign(s,n,keep); S.sel=null; },
+  commit(s=>{ const n=k==="blank"?defaultState():buildPreset(k); if(k!=="blank"){ prepBoss(n); if(!n.bossStage) buildReactionDeck(n); } const keep={bgOpacity:s.bgOpacity,bgRect:s.bgRect,bgVer:s.bgVer,hostId:s.hostId,lobby:s.lobby,kicked:s.kicked,closedAt:s.closedAt}; Object.keys(keep).forEach(x=>{ if(keep[x]===undefined) delete keep[x]; }); Object.keys(s).forEach(x=>delete s[x]); Object.assign(s,n,keep); S.sel=null; },
     `New game: ${k==="blank"?"blank board":LAYOUTS[k].name}`);
   S.st.log=S.st.log.slice(0,1); persist(); closeMenu(); stageBg(); S.zoneView=null; if(k!=="blank"&&!LAYOUTS[k].bossStage) buildDeck(); fitView(); refresh(); if(k!=="blank") openSeats(true);
 }
@@ -3601,8 +3647,8 @@ function showFail(){ const el=document.getElementById("seats"); if(!S.st.failed)
   el.querySelector("#f-restart").onclick=()=>{ el.classList.remove("open"); restartStage(); };
   el.querySelector("#f-undo").onclick=()=>{ el.classList.remove("open"); undoFail(); };
   el.querySelector("#f-look").onclick=()=>el.classList.remove("open"); }
-function restartStage(){ const k=S.st.stageKey||Object.keys(LAYOUTS).find(k=>LAYOUTS[k].name===S.st.stage); if(!k){ toast("Start the stage again from the ☰ menu"); return; } const seats=S.st.seats; startStage(k); if(seats) commit(s=>{ s.seats=seats; }); document.getElementById("seats").classList.remove("open"); }
-function undoFail(){ const f=flow(); if(f.gsnap){ revertGuards(); } else undo(); commit(s=>{ delete s.failed; }, "Stage-failed undone — play on from before it happened"); }
+function restartStage(){ if(inRoom()&&S.st.hostId&&!isHost()){ toast(`Only ${hostName()} (the host) can restart the stage`); return; } const k=S.st.stageKey||Object.keys(LAYOUTS).find(k=>LAYOUTS[k].name===S.st.stage); if(!k){ toast("Start the stage again from the ☰ menu"); return; } const seats=S.st.seats; startStage(k); if(seats) commit(s=>{ s.seats=seats; }); document.getElementById("seats").classList.remove("open"); }
+function undoFail(){ if(inRoom()&&S.st.hostId&&!isHost()){ toast(`Only ${hostName()} (the host) can undo a failed stage`); return; } const f=flow(); if(f.gsnap){ revertGuards(); } else undo(); commit(s=>{ delete s.failed; }, "Stage-failed undone — play on from before it happened"); }
 function startTurn(p){ try{ clearNotices(); }catch(e){} if(!isMine(p)) throw `${nameOf(p)} is played by ${seatLabel(p)}`; if(S.st.failed) throw "the stage has failed — restart or undo from the Turn panel"; const f=flow(); if(f.active===p.id) return; if(f.active) throw `It's ${nameOf(P(f.active))}'s turn — end or undo it first`; if(turnDone(p)) throw `${nameOf(p)} already finished this round`;
   const snap=snapshot(); commit(st=>{ st.flow=Object.assign(st.flow||{}, {active:p.id,snap,activeAt:Date.now()}); }, `▶ ${nameOf(p)}'s turn${seatOf(p)?" ("+seatOf(p)+")":""}`);
   if(S.st.pieces.some(x=>x.type==="item"&&x.item==="timebomb"&&x.owner===p.label)) setTimeout(()=>timeBombs(P(p.id)),50); }
@@ -4168,7 +4214,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.17";
+const APP_VERSION="11.20";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 const room = {
@@ -4221,6 +4267,7 @@ const room = {
     if(!this.clients.length || this.applying) return;
     clearTimeout(this.pushTimer);
     this.pushTimer=setTimeout(()=>{ if(!this.clients.length) return;
+      if(S.awaitHost) return;   // a player who just joined waits for the host's board first, so an old board on their device can't overwrite the game
       const st=JSON.parse(JSON.stringify(S.st)); st.log=st.log.slice(0,80);
       /* revision = the time it was sent (never below anything seen), so boards from different phones order correctly
          even after someone leaves and rejoins — a counter could get stuck behind an old, higher number from the other phone */
@@ -4236,11 +4283,14 @@ const room = {
     if(m.from===this.me) return;                                   // our own echo
     const sig=m.from+":"+m.rev; if(this.seen[sig]) return; this.seen[sig]=1;   // same update via the second server
     if(this.lastRev>=0 && m.rev<this.lastRev) return;             // a stale copy
+    if(m.from!==this.me&&S.st.hostId===this.me&&m.st){                  // I'm the host and still here: nobody else can hand the game to themselves or swap the campaign
+      if(m.st.hostId&&m.st.hostId!==this.me) return;
+      if(S.st.camp&&m.st.camp&&m.st.camp.id!==S.st.camp.id) return; }
     this.lastRev=Math.max(this.lastRev,m.rev); if(m.name) this.people[m.from]={name:m.name,t:Date.now()};
     this.lastFrom=m.name||"your friend"; this.lastGot=Date.now();
     this.applying=true; const first=!S.gotRemote; S.gotRemote=true;
     let fixed=false; if(S.st.camp&&m.st.camp&&S.st.camp.id===m.st.camp.id){ const mg=mergeCamp(m.st.camp,S.st.camp); fixed=JSON.stringify(campCore(mg))!==JSON.stringify(campCore(m.st.camp)); m.st.camp=Object.assign(m.st.camp,mg); }
-    S.st=Object.assign(defaultState(), m.st); afterReplace(); remoteBg(); if(first) fitView(); this.applying=false;
+    S.st=Object.assign(defaultState(), m.st); S.awaitHost=false; afterReplace(); remoteBg(); if(first) fitView(); this.applying=false;
     if(fixed) setTimeout(()=>commit(()=>{}),300);
     toast(`Board updated by ${m.name||"your friend"}`);
   },
@@ -4415,7 +4465,7 @@ function newBrief(k){ const ps=people(), camp=S.st.camp||{}, lu=camp.lineup||{},
 function needsLoadout(k){ return charsOf(k).some(t=>CHARS[t].start.length)||((S.st.camp||{}).memory||[]).length>0; }
 function seatNameFor(lab){ const s_=queueOf(lab)[0]; return s_?s_.name:"anyone"; }
 function canEditSeat(lab){ if(!inRoom()) return true; const s_=queueOf(lab)[0]; return !s_||s_.id===room.me; }
-function launchMission(k,runIdx){ try{ clearNotices(); }catch(e){}
+function launchMission(k,runIdx){ if(inRoom()&&S.st.hostId&&S.st.hostId!==room.me&&!room.applying){ toast(`Only ${hostName()} (the host) can start or restart a mission`); return; } try{ clearNotices(); }catch(e){}
   const camp=S.st.camp, br=S.st.brief||{}, chars=charsOf(k), solo=chars.length===1, run=S.st.run&&S.st.run.key===k?S.st.run:null;
   const idx=0;
   const n=buildPreset(k); n.camp=camp; n.brief=br; n.stats=newStats(); n.screen="play"; vrSetup(n,k,chars);
@@ -4429,7 +4479,7 @@ function launchMission(k,runIdx){ try{ clearNotices(); }catch(e){}
   // loadout from the Memory Box
   n.pieces.filter(p=>TYPES[p.type].kind==="player").forEach(p=>{ ensureChar(p); const refs=(br.loadout||{})[p.label]; if(!refs) return;
     p.equip=refs.map(ref=>{ if(ref.startsWith("start:")){ const k=ref.split(":")[2]; return EQUIP[k]?{k,ch:EQUIP[k].charges}:null; } const m=camp.memory.find(x=>x.id===ref); return m&&EQUIP[m.k]?{k:m.k,ch:EQUIP[m.k].charges,mem:m.id}:null; }).filter(Boolean).slice(0,CHARS[p.type].slots); });
-  commit(s=>{ const keep={bgOpacity:s.bgOpacity,bgRect:s.bgRect,bgVer:s.bgVer}; Object.keys(s).forEach(x=>delete s[x]); Object.assign(s,n,keep); S.sel=null; },
+  commit(s=>{ const keep={bgOpacity:s.bgOpacity,bgRect:s.bgRect,bgVer:s.bgVer,hostId:s.hostId,lobby:s.lobby,kicked:s.kicked,closedAt:s.closedAt}; Object.keys(keep).forEach(x=>{ if(keep[x]===undefined) delete keep[x]; }); Object.keys(s).forEach(x=>delete s[x]); Object.assign(s,n,keep); S.sel=null; },
     `▶ Mission start: ${LAYOUTS[k].name}${runners.length?` — ${chars.map(t=>`${TYPES[t].name}: ${(n.seats[TYPES[t].name]||{}).name||"?"}`).join(", ")}`:""}`);
   S.st.log=S.st.log.slice(0,1); S.steps=[]; persist(); stageBg(); S.zoneView=null; if(!LAYOUTS[k].bossStage) buildDeck(); fitView(); closeAll(); refresh(); }
 // ---------- end of a mission ----------
@@ -8767,7 +8817,7 @@ function shareLink(code){ const t=S.st.lobby&&S.st.lobby.tok; return location.or
 window.doJoin=function(code,tok){ code=normCode(code); S.joinTok=tok||null; if(!code){ toast("That code doesn't look right — it's like TBL-AB12"); return; }
   S.invites=S.invites.filter(i=>i.code!==code); hideInviteCard();
   if(inRoom()) room.leave(true); S.gotRemote=false; saveLS("st-mode","room"); try{ localStorage.removeItem("st-host"); }catch(e){}
-  S.menu=null; S.st.screen="lobby"; S.joinedAt=Date.now(); room.join(code,false); renderScreen(); };
+  S.menu=null; S.gotRemote=false; S.awaitHost=true; setTimeout(()=>{ S.awaitHost=false; },30000); { const keepCamp=null; Object.keys(S.st).forEach(k=>delete S.st[k]); Object.assign(S.st,defaultState(),{screen:"lobby"}); } S.joinedAt=Date.now(); room.join(code,false); renderScreen(); };
 function hostOnline(){ if(inRoom()) room.leave(true); const c=room.newCode(); saveLS("st-mode","room"); S.gotRemote=true; S.joinedAt=Date.now(); room.join(c,true);
   const tok=Math.random().toString(36).slice(2,8);
   commit(s=>{ s.hostId=room.me; s.closedAt=null; s.kicked={}; s.lobby={order:[room.me],m:{},privacy:"open",tok,invited:[]}; s.screen="lobby"; }, `${S.me} opened lobby ${c}`); }
@@ -8895,14 +8945,28 @@ const BOARD_ART=(()=>{ const R=9, C=11, W=60, H=30, ox=R*W/2+20, oy=60;
 
 /* title art: Stage 1 as it's set up for the mission, tilted into an isometric view (the app's own Stage 1 board picture + its starting pieces) */
 function coverArt(){ const k="stage1", L=LAYOUTS[k]; if(!L||!(typeof BUILT_BG!=="undefined"&&BUILT_BG[k])) return BOARD_ART;
-  const rows=L.map.length, cols=L.map[0].length, D=[[0,-1],[1,0],[0,1],[-1,0]];
-  const toks=(L.pieces||[]).map(p=>{ const T=TYPES[p.type]||{}, left=(p.c+.5)/cols*100, top=(p.r+.5)/rows*100;
+  const rows=L.map.length, cols=L.map[0].length, cs=52, W=cols*cs, Hh=rows*cs, img=BUILT_BG[k], D=[[0,-1],[1,0],[0,1],[-1,0]];
+  const bgAt=(x,y)=>`background-image:url(${img});background-size:${W}px ${Hh}px;background-position:${-x}px ${-y}px`;
+  // a 3D box from flat faces: top (with the board picture on it), and the four sides
+  const box=(x,y,w,d,h,cls,topArt)=>`<div class="cv-box ${cls||""}" style="left:${x}px;top:${y}px;width:${w}px;height:${d}px">
+      <i class="f top" style="width:${w}px;height:${d}px;transform:translateZ(${h}px);${topArt?bgAt(x,y):""}"></i>
+      <i class="f s" style="width:${w}px;height:${h}px;top:${d}px;transform-origin:0 0;transform:rotateX(90deg)"></i>
+      <i class="f n" style="width:${w}px;height:${h}px;top:0;transform-origin:0 0;transform:rotateX(90deg)"></i>
+      <i class="f e" style="width:${h}px;height:${d}px;left:${w}px;transform-origin:0 0;transform:rotateY(-90deg)"></i>
+      <i class="f w" style="width:${h}px;height:${d}px;left:0;transform-origin:0 0;transform:rotateY(-90deg)"></i></div>`;
+  let solids="";
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){ const t=CHAR[L.map[r][c]]; if(t==="obstacle") solids+=box(c*cs,r*cs,cs,cs,30,"crate",true); }
+  (L.walls||[]).forEach(w=>{ const m=/^([hv]):(\d+),(\d+)/.exec(w); if(!m) return; const r=+m[2], c=+m[3], t=6, h=26;
+    solids+=m[1]==="h"?box(c*cs,r*cs-t/2,cs,t,h,"wall"):box(c*cs-t/2,r*cs,t,cs,h,"wall"); });
+  // the board's outer frame, so it reads as a raised table piece
+  const rim=6, rh=14; solids+=box(-rim,-rim,W+rim*2,rim,rh,"rim")+box(-rim,Hh,W+rim*2,rim,rh,"rim")+box(-rim,0,rim,Hh,rh,"rim")+box(W,0,rim,Hh,rh,"rim");
+  const toks=(L.pieces||[]).map(p=>{ const T=TYPES[p.type]||{}, x=(p.c+.5)*cs, y=(p.r+.5)*cs;
     if(T.kind==="guard"||p.type==="guard"){ const d=D[(p.facing??2)%4], ang=Math.atan2(d[1],d[0])*180/Math.PI;
-      return `<span class="cv-cone" style="left:${left}%;top:${top}%;transform:translate(0,-50%) rotate(${ang}deg)"></span><span class="cv-tok guard" style="left:${left}%;top:${top}%"><i></i></span>`; }
-    if(T.kind==="player") return `<span class="cv-tok player" style="left:${left}%;top:${top}%;--c:${T.color}"><i>${E(T.short)}</i></span>`;
-    if(p.type==="event") return `<span class="cv-tok event" style="left:${left}%;top:${top}%"><i>${E(p.label||"!")}</i></span>`;
+      return `<span class="cv-cone" style="left:${x}px;top:${y}px;width:${cs*3}px;height:${cs*2.4}px;transform:translate(0,-50%) translateZ(2px) rotate(${ang}deg)"></span><span class="cv-pawn guard" style="left:${x}px;top:${y}px"><b class="sh"></b><b class="body"><em></em></b></span>`; }
+    if(T.kind==="player") return `<span class="cv-pawn player" style="left:${x}px;top:${y}px;--c:${T.color}"><b class="sh"></b><b class="body"><em>${E(T.short)}</em></b></span>`;
+    if(p.type==="event") return `<span class="cv-pawn event" style="left:${x}px;top:${y}px"><b class="sh"></b><b class="body"><em>${E(p.label||"!")}</em></b></span>`;
     return ""; }).join("");
-  return `<div class="cv-wrap" role="img" aria-label="Stage 1 set up for the mission"><div class="cv-glow"></div><div class="cv-board" style="--cols:${cols};--rows:${rows};aspect-ratio:${cols}/${rows};background-image:url(${BUILT_BG[k]})"><div class="cv-grid"></div>${toks}</div></div>`; }
+  return `<div class="cv-wrap" role="img" aria-label="Stage 1 set up for the mission"><div class="cv-glow"></div><div class="cv-scene"><div class="cv-board" style="width:${W}px;height:${Hh}px;--cs:${cs}px;--cols:${cols};--rows:${rows};background-image:url(${img})"><div class="cv-grid"></div><div class="cv-sweep"></div>${solids}${toks}</div></div></div>`; }
 function renderHome(){ const inv=S.invites[0], live=inRoom(); let saved=null; try{ saved=JSON.parse(loadLS("st-room")||"null"); }catch(e){}
   const named=loadLS("st-named")||(S.me&&S.me!=="Player"&&loadLS("st-name"));
   const side=!named?`<div class="mm-card mm-floatcard"><div class="mm-h">WELCOME</div><div style="margin-bottom:10px;line-height:1.45">Pick the name friends will see. It's saved on this device, so you only do this once.</div>
@@ -9180,9 +9244,14 @@ function stageThumb(k){ if(THUMB.cache[k]) return Promise.resolve(THUMB.cache[k]
         c.fillStyle="rgba(255,255,255,.55)"; c.beginPath(); c.arc(cx,cy,CS*.16,0,7); c.fill(); });
       let u=null; try{ u=cv.toDataURL("image/jpeg",.82); }catch(e){} THUMB.cache[k]=u; res(u); };
     const src=typeof BUILT_BG!=="undefined"&&BUILT_BG[k]; if(src){ const im=new Image(); im.onload=()=>draw(im); im.onerror=()=>draw(null); im.src=src; } else draw(null); }); }
-function applyThumbs(root){ const put=(el,k)=>{ const L=LAYOUTS[k]; if(!el) return; if(!(typeof BUILT_BG!=="undefined"&&BUILT_BG[k])){ el.classList.add("nomap"); return; }
-    el.style.backgroundImage=`url(${BUILT_BG[k]})`; el.classList.remove("nomap"); if(L&&L.map){ const [r0,r1]=startZoneOf(L), rows=L.map.length, mid=(r0+r1+1)/2/rows; el.style.backgroundPosition=`center ${Math.round(Math.min(100,Math.max(0,(mid-.5)*2*50+50)))}%`; } };
-  (root||document).querySelectorAll("[data-thumb]").forEach(t=>{ const k=t.dataset.thumb; put(t.querySelector(".lb-mthumb"),k); });
+/* the real board picture, cut down to just the starting zone */
+const ZCROP={};
+function zoneCrop(k){ if(ZCROP[k]) return ZCROP[k]; const L=LAYOUTS[k], src=typeof BUILT_BG!=="undefined"&&BUILT_BG[k]; if(!L||!src) return ZCROP[k]=Promise.resolve(null);
+  return ZCROP[k]=new Promise(res=>{ const im=new Image(); im.onload=()=>{ const rows=L.map.length, [r0,r1]=startZoneOf(L); if(r0===0&&r1===rows-1){ res(src); return; }
+      const sh=im.height/rows, cv=document.createElement("canvas"); cv.width=im.width; cv.height=Math.round((r1-r0+1)*sh); cv.getContext("2d").drawImage(im,0,Math.round(r0*sh),im.width,cv.height,0,0,cv.width,cv.height);
+      try{ res(cv.toDataURL("image/jpeg",.9)); }catch(e){ res(src); } }; im.onerror=()=>res(null); im.src=src; }); }
+function applyThumbs(root){ const put=(el,k)=>{ if(!el) return; zoneCrop(k).then(u=>{ if(u){ el.style.backgroundImage=`url(${u})`; el.style.backgroundPosition="center"; el.classList.remove("nomap"); } else el.classList.add("nomap"); }); };
+  (root||document).querySelectorAll("[data-thumb]").forEach(t=>put(t.querySelector(".lb-mthumb"),t.dataset.thumb));
   put((root||document).querySelector(".lb-map"),lbKey()); }
 
 
@@ -9564,6 +9633,14 @@ window.addEventListener("pagehide",()=>{ try{ if(S.st.camp) saveCamp(); }catch(e
   new MutationObserver(ms=>{ for(const m of ms) m.addedNodes.forEach(n=>{ if(n.nodeType===1){ if(n.tagName==="BUTTON"&&/🤖/.test(n.textContent)) n.classList.add("ai-btn"); else if(n.querySelectorAll) tag(n); } }); }).observe(document.body,{childList:true,subtree:true}); tag(document); })();
 
 document.addEventListener("click",e=>{ if(S.pvOpen&&!(e.target.closest&&e.target.closest(".pvdd"))){ S.pvOpen=false; try{ renderScreen(); }catch(_){} } });
+/* ===== v11.20 "defeat N guards" stages end the moment the count is reached =====
+   Checked after every change made on this device (a kill, a knock-out, or the counter's +/−), not only on the first try,
+   so a missed or undone ending can't leave the stage running. */
+(function(){ const _c=commit; let busy=false;
+  commit=function(fn,msg,...a){ const r=_c.call(this,fn,msg,...a);
+    try{ const st=S.st, d=st&&st.defeat; if(!busy&&d&&d.goal&&(d.count||0)>=d.goal&&!st.report&&st.run&&st.camp&&!S.sim&&!room.applying){
+        busy=true; setTimeout(()=>{ try{ const s2=S.st, d2=s2.defeat; if(d2&&(d2.count||0)>=d2.goal&&!s2.report&&s2.run) finishMission("cleared",`${d2.goal} guards defeated in the ${d2.zone}`); }finally{ busy=false; } },450); } }catch(e){ busy=false; }
+    return r; }; })();
 
 </script>
 </body>
