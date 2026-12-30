@@ -4221,7 +4221,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.29";
+const APP_VERSION="11.30";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 /* BOARD GUARD — every board that arrives is checked before it can replace this device's board.
@@ -9733,6 +9733,19 @@ setInterval(()=>{ try{ if(!(S.modal>0)) return; const rb=document.getElementById
 { const _lm=launchMission; launchMission=function(k,runIdx){ const can=!(inRoom()&&S.st.hostId&&S.st.hostId!==room.me&&!room.applying);
     if(can){ try{ if(typeof EN!=="undefined"){ EN.busy=false; EN.stop=false; } const rb=document.getElementById("rollbox"); if(rb){ rb.style.display="none"; rb.innerHTML=""; } S.modal=0; document.body.classList.remove("modal"); if(S.pickSq){ const f=S.pickSq; S.pickSq=null; try{ showPickBar(); f.res&&f.res(null); }catch(e){} } S.curRoll=null; }catch(e){} }
     return _lm.apply(this,arguments); }; }
+/* ===== v11.30 Gray Fox's "Cornered Fox" prompt can't freeze the guard phase =====
+   It pops up on its own whenever he takes damage, often in the middle of an attack. It used to share the pop-up box with the attack's
+   own dialogs, so the next dialog could replace it — its question vanished and the guard phase waited for an answer forever.
+   Now it waits until the box is free, holds it while it's up, and every other dialog waits for it to be answered first. */
+(function(){ const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const rbFree=()=>{ const rb=document.getElementById("rollbox"); return !rb||rb.style.display==="none"||!rb.childElementCount; };
+  const rawAsk=enemyAsk;
+  const waitTurn=async()=>{ for(let i=0;i<600&&S.rbHold;i++) await sleep(150); };
+  ["decide","enemyAsk","cardPopup","reactionPanel","rollPrompt"].forEach(n=>{ const f=window[n]; if(typeof f!=="function") return; const w=async function(...a){ if(S.rbHold) await waitTurn(); return f.apply(this,a); }; window[n]=w; try{ eval(n+"=w"); }catch(e){} });
+  corneredFox=async function(fox){ const eq=(fox.equip||[]).map((e,i)=>({e,i})).filter(x=>EQUIP[x.e.k]&&EQUIP[x.e.k].charges!=null); if(!eq.length||S.sim) return;
+    for(let i=0;i<600&&(S.rbHold||!rbFree());i++) await sleep(150);
+    S.rbHold=true; let a; try{ a=await rawAsk(`Cornered Fox`,`Gray Fox took damage. He may place 1 charge on one of his equipment cards.`,[...eq.map(x=>`+1 on ${EQUIP[x.e.k].name} (${x.e.ch??0})`),"Skip"]); } finally { S.rbHold=false; }
+    if(a<eq.length){ const x=eq[a]; commit(st=>{ const q=st.pieces.find(p=>p.id===fox.id).equip[x.i]; q.ch=Math.min(EQUIP[q.k].charges??99,(q.ch||0)+1); }, `Cornered Fox: +1 charge on ${EQUIP[x.e.k].name}`); } };
+})();
 
 </script>
 </body>
