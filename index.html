@@ -4221,7 +4221,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.37";
+const APP_VERSION="11.38";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 /* BOARD GUARD — every board that arrives is checked before it can replace this device's board.
@@ -9784,6 +9784,8 @@ document.addEventListener("visibilitychange",()=>{ try{ if(inRoom()) room.hello(
   isMine=function(p){ const r=_im(p); if(r) return r; try{ if(inRoom()&&isHost()&&!S.builder){ const s=seatObj(p); if(s&&s.id&&s.id!==room.me&&s.id!=="local"&&gone(s.id)) return true; } }catch(e){} return r; };
   window.seatGone=gone;
 })();
+/* v11.38 — in a room a guest can fix only their own characters by hand; the host can fix anyone */
+(()=>{ const _fp=fixPanel; fixPanel=function(p,...a){ try{ const q=P(p&&p.id); if(q&&inRoom()&&!isHost()&&isPlayer(q)&&!isMine(q)){ toast(`Only ${seatLabel(q)} or the host can fix ${nameOf(q)} by hand`); return; } }catch(e){} return _fp(p,...a); }; })();
 
 </script>
 </body>
