@@ -4221,7 +4221,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.35";
+const APP_VERSION="11.36";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 /* BOARD GUARD — every board that arrives is checked before it can replace this device's board.
@@ -9771,6 +9771,12 @@ document.addEventListener("visibilitychange",()=>{ try{ if(inRoom()) room.hello(
 })();
 (()=>{ const _rg=revertGuards; revertGuards=function(...a){ if(inRoom()&&!isHost()){ toast(`Only ${hostName()} (the host) can undo the guards' turn`); return; } return _rg(...a); };
   const _rt=revertTurn; revertTurn=function(...a){ const f=flow(), p=f&&f.active&&P(f.active); if(inRoom()&&p&&!isMine(p)&&!isHost()){ toast(`Only ${seatLabel(p)} or the host can undo ${nameOf(p)}'s turn`); return; } return _rt(...a); };
+})();
+/* v11.36 — in a room, only the host can use the tools that replace or wipe the board: load a layout, change the grid size,
+   clear the map, start a new game, load a board file or switch to free play */
+(()=>{ const HOST_ONLY=new Set(["preset-load","m-apply","m-clear","m-new","load"]);
+  document.addEventListener("click",e=>{ try{ if(!inRoom()||isHost()) return; const b=e.target.closest&&e.target.closest("button"); if(!b) return;
+      if(HOST_ONLY.has(b.id)||b.dataset.bp==="free"){ e.stopPropagation(); e.preventDefault(); toast(`Only ${hostName()} (the host) can change or reset the board`); } }catch(err){} }, true);
 })();
 
 </script>
