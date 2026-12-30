@@ -4221,7 +4221,7 @@ document.getElementById("eye").onclick=()=>{ S.losAll=!S.losAll; syncEye(); refr
 setInterval(()=>{ if(document.hidden) return; const L=S.lastLOS; if((L&&(L.beams.length||L.spotted.length)) && !S.drag) render(); }, 70);
 
 // ---------- room sync over a public MQTT broker (encrypted; survives app switching) ----------
-const APP_VERSION="11.30";
+const APP_VERSION="11.31";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const MQTT_SRC="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 /* BOARD GUARD — every board that arrives is checked before it can replace this device's board.
@@ -9745,6 +9745,14 @@ setInterval(()=>{ try{ if(!(S.modal>0)) return; const rb=document.getElementById
     for(let i=0;i<600&&(S.rbHold||!rbFree());i++) await sleep(150);
     S.rbHold=true; let a; try{ a=await rawAsk(`Cornered Fox`,`Gray Fox took damage. He may place 1 charge on one of his equipment cards.`,[...eq.map(x=>`+1 on ${EQUIP[x.e.k].name} (${x.e.ch??0})`),"Skip"]); } finally { S.rbHold=false; }
     if(a<eq.length){ const x=eq[a]; commit(st=>{ const q=st.pieces.find(p=>p.id===fox.id).equip[x.i]; q.ch=Math.min(EQUIP[q.k].charges??99,(q.ch||0)+1); }, `Cornered Fox: +1 charge on ${EQUIP[x.e.k].name}`); } };
+})();
+/* v11.31 — end-of-turn effects (Ninja strikes, Wolf hides, …) must finish before the next turn, the boss or the guards start */
+(()=>{ S.endHooks=0;
+  const _etH=endTurn; endTurn=async function(...a){ S.endHooks++; S.endHooksAt=Date.now(); try{ return await _etH(...a); } finally{ S.endHooks=Math.max(0,S.endHooks-1); try{ refresh(); }catch(e){} } };
+  const busyEnd=()=>S.endHooks>0&&Date.now()-(S.endHooksAt||0)<120000;
+  const _bm=busyModal; busyModal=function(){ if(busyEnd()){ toast("Wait — the last turn's end-of-turn effects are still resolving"); return true; } return _bm(); };
+  const _stH=startTurn; startTurn=function(p,...a){ if(busyEnd()) throw "the last turn's end-of-turn effects are still resolving — answer the pop-up first"; return _stH(p,...a); };
+  const _sgH=startGuards; startGuards=async function(...a){ if(busyEnd()){ toast("Wait — the last turn's end-of-turn effects are still resolving"); return; } return _sgH(...a); };
 })();
 
 </script>
